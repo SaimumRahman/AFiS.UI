@@ -1194,6 +1194,9 @@ namespace JM.UI.Client.Pages.StockOpening
             {
                 IsProcessing = true;
                 StockOpening.Items = StockOpeningItems;
+                var userResult = await _localStorage.GetAsync<string>("UserId");
+                if (userResult.Success && int.TryParse(userResult.Value, out var userId))
+                    StockOpening.CreatedBy = userId;
                 var result = await _serviceUnitOfWork.StockOpeningService.InsertStockOpening(StockOpening);
 
                 if (result != null && result.IsSuccessStatus)

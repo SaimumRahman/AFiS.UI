@@ -362,7 +362,15 @@ namespace JM.UI.DataService.DAL.Transfer
                     throw new Exception($"Server error ({(int)response.StatusCode}): {rawBody}");
                 }
 
-                _logger.LogInformation("Received status updated successfully.");
+                var result = System.Text.Json.JsonSerializer.Deserialize<ResponseResult>(rawBody,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (result == null || !result.IsSuccessStatus)
+                {
+                    string message = result?.Message ?? "The server did not confirm the receipt.";
+                    throw new Exception(message);
+                }
+
+                _logger.LogInformation("Received status updated successfully: {Message}", result.Message);
             }
             catch (Exception ex)
             {

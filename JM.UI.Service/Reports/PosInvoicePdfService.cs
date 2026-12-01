@@ -62,7 +62,13 @@ public class PosInvoicePdfService
         // larger text is never clipped on the fixed-size thermal page.
         float heightMm = 122f + (itemCount * 8.5f) + termsHeightMm;
         var paymentCount = sale.PaymentTransactions?.Count ?? 0;
-        heightMm += paymentCount * 5.2f;
+        // Each payment row now carries its own date line underneath the method,
+        // so reserve a little more vertical space per row.
+        heightMm += paymentCount * 7.4f;
+
+        // Converted invoices show the booking reference block under the header.
+        if (!string.IsNullOrWhiteSpace(sale.BookingNo))
+            heightMm += 10f;
 
         var document = Document.Create(container =>
         {
@@ -138,6 +144,16 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
         InfoRow("Invoice No:", sale.InvoiceNo ?? "");
         InfoRow("Served by:", servedBy);
         InfoRow("Date:", sale.SalesDate != default ? sale.SalesDate.ToString("dd/MM/yyyy hh:mm tt") : DateTime.Now.ToString("dd/MM/yyyy hh:mm tt"));
+
+        // A booking that has been converted into a sale keeps its origin on the
+        // invoice, so the customer can tie the final bill back to the booking.
+        if (!string.IsNullOrWhiteSpace(sale.BookingNo))
+        {
+            InfoRow("Booking No:", sale.BookingNo);
+            if (sale.BookingDate.HasValue && sale.BookingDate.Value.Year > 1900)
+                InfoRow("Booking Date:", sale.BookingDate.Value.ToString("dd/MM/yyyy hh:mm tt"));
+        }
+
         InfoRow("Customer:", sale.CustomerName ?? "");
         InfoRow("Mobile:", sale.CustomerPhone ?? "");
 
@@ -254,9 +270,17 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
                 name = $"Account #{p.TransactionTypeId}";
 
             var refNo = string.IsNullOrWhiteSpace(p.TransactionNo) ? "" : $" ({p.TransactionNo})";
+            var paidOnLocal = p.CreatedDate?.ToLocalTime();
             col.Item().Row(row =>
             {
-                row.RelativeItem().Text($"{name}{refNo}").FontSize(9);
+                // Payment method on top, paid date/time underneath, amount right aligned.
+                row.RelativeItem().Column(c =>
+                {
+                    c.Item().Text($"{name}{refNo}").FontSize(9);
+                    if (paidOnLocal.HasValue && paidOnLocal.Value.Year > 1900)
+                        c.Item().Text(paidOnLocal.Value.ToString("dd/MM/yyyy hh:mm tt"))
+                            .FontSize(7.5f).FontColor(GreyMedium);
+                });
                 row.ConstantItem(66).AlignRight().Text($"{(p.PaidAmount ?? 0):N2}").FontSize(9);
             });
         }

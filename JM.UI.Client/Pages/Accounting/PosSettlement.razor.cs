@@ -35,8 +35,10 @@ namespace JM.UI.Client.Pages.Accounting
         protected bool ShowModal { get; set; }
         protected bool IsSaving { get; set; }
 
-        protected DateTime FromDate { get; set; } = DateTime.Today.AddDays(-7);
+        protected DateTime FromDate { get; set; } = DateTime.Today;
         protected DateTime ToDate { get; set; } = DateTime.Today;
+        protected List<string> ChannelTypes { get; set; } = new() { "All", "POS", "MFS" };
+        protected string ChannelType { get; set; } = "All";
 
         protected override async Task OnInitializedAsync()
         {
@@ -81,8 +83,10 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                Pending = (await ServiceUnitOfWork.TreasuryService.GetSettlementPendingAsync(CurrentStoreId, FromDate, ToDate))?.ToList() ?? new();
-                History = (await ServiceUnitOfWork.TreasuryService.ListSettlementAsync(CurrentStoreId, FromDate, ToDate))?.ToList() ?? new();
+                // HO verification sees every branch. The selected date range and channel
+                // type narrow the list; no branch filter is applied here.
+                Pending = (await ServiceUnitOfWork.TreasuryService.GetSettlementPendingAsync(null, FromDate, ToDate, ChannelType))?.ToList() ?? new();
+                History = (await ServiceUnitOfWork.TreasuryService.ListSettlementAsync(null, FromDate, ToDate, ChannelType))?.ToList() ?? new();
                 StateHasChanged();
             }
             catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }

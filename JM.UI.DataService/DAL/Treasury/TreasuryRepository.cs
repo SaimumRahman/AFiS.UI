@@ -19,10 +19,10 @@ namespace JM.UI.DataService.DAL.Treasury
         Task<TreasuryResultDTO> RefillPettyCashAsync(PettyCashRefillRequestDTO request);
 
         // Settlement
-        Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to);
+        Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null);
         Task<TreasuryResultDTO> PostSettlementAsync(SettlementTransferRequestDTO request);
         Task<TreasuryResultDTO> ReverseSettlementAsync(int settlementId, int userId);
-        Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to);
+        Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null);
 
         // Cash swap
         Task<List<CashSwapRowDTO>> ListCashSwapsAsync(int? storeId);
@@ -82,13 +82,14 @@ namespace JM.UI.DataService.DAL.Treasury
             return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
         }
 
-        public async Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to)
+        public async Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null)
         {
             var url = "Settlement/pending";
             var q = new List<string>();
             if (storeId.HasValue) q.Add($"storeId={storeId}");
             if (from.HasValue) q.Add($"from={from:yyyy-MM-dd}");
             if (to.HasValue) q.Add($"to={to:yyyy-MM-dd}");
+            if (!string.IsNullOrWhiteSpace(channelType)) q.Add($"channelType={Uri.EscapeDataString(channelType)}");
             if (q.Count > 0) url += "?" + string.Join("&", q);
             return await Client.GetFromJsonAsync<List<SettlementPendingRowDTO>>(url) ?? new();
         }
@@ -107,13 +108,14 @@ namespace JM.UI.DataService.DAL.Treasury
             return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
         }
 
-        public async Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to)
+        public async Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null)
         {
             var url = "Settlement/history";
             var q = new List<string>();
             if (storeId.HasValue) q.Add($"storeId={storeId}");
             if (from.HasValue) q.Add($"from={from:yyyy-MM-dd}");
             if (to.HasValue) q.Add($"to={to:yyyy-MM-dd}");
+            if (!string.IsNullOrWhiteSpace(channelType)) q.Add($"channelType={Uri.EscapeDataString(channelType)}");
             if (q.Count > 0) url += "?" + string.Join("&", q);
             return await Client.GetFromJsonAsync<List<SettlementHistoryRowDTO>>(url) ?? new();
         }

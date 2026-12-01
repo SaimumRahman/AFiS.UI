@@ -5,7 +5,7 @@ namespace JM.UI.Entities.Model.StockOpening
 {
     public class StockOpeningEntryDTO
     {
-        public int ReferenceNo { get; set; }
+        public string ReferenceNo { get; set; } = string.Empty;
         public int StoreId { get; set; }
         public string? StoreName { get; set; }
         public DateTime TransectionDate { get; set; }

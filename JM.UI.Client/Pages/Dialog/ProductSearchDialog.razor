@@ -8,6 +8,13 @@
 <RadzenStack Gap="1rem" Orientation="Orientation.Vertical" JustifyContent="JustifyContent.SpaceBetween" Style="height:100%">
     <RadzenStack Gap="0.5rem">
         <RadzenTextBox @bind-Value="SearchTerm" Placeholder="Enter barcode or product name..." @onkeydown="OnSearchKeyPress" />
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.4rem">
+            <RadzenCheckBox @bind-Value="GlobalSearch" />
+            <RadzenLabel Text="Global Search (all branches)" />
+            <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--rz-text-secondary-color)">
+                @(GlobalSearch ? "All branches" : "Own branch only")
+            </RadzenText>
+        </RadzenStack>
         <RadzenButton Text="Search" ButtonStyle="ButtonStyle.Primary" Click="PerformSearch" />
     </RadzenStack>
 
@@ -62,6 +69,7 @@
     [Parameter] public int? StoreId { get; set; }
 
     string SearchTerm { get; set; } = "";
+    bool GlobalSearch { get; set; } = false;
     bool IsLoading;
     List<ProductSearchDTO> SearchResults { get; set; } = new();
 
@@ -87,7 +95,8 @@
 
         try
         {
-            SearchResults = (await ServiceUnitOfWork.SaleService.SearchProducts(SearchTerm, StoreId)).ToList();
+            var searchStoreId = GlobalSearch ? (int?)null : StoreId;
+            SearchResults = (await ServiceUnitOfWork.SaleService.SearchProducts(SearchTerm, searchStoreId)).ToList();
         }
         catch
         {

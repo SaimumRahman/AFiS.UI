@@ -21,6 +21,11 @@
                 </RadzenFormField>
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="2">
+                <RadzenFormField Text="Type" Variant="Variant.Outlined">
+                    <RadzenDropDown Data="@ChannelTypes" @bind-Value="ChannelType" Style="width:100%" />
+                </RadzenFormField>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeMD="2">
                 <RadzenButton Text="Load" Icon="refresh" ButtonStyle="ButtonStyle.Light" Click="@Load" Style="margin-top:28px;" />
             </RadzenColumn>
         </RadzenRow>
@@ -45,7 +50,8 @@
         <RadzenDataGrid Data="@History" TItem="SettlementHistoryRowDTO" AllowPaging="true" PageSize="10">
             <Columns>
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="InvoiceNo" Title="Invoice" />
-                <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="TransactionDate" Title="Date" FormatString="{0:dd-MMM-yyyy}" />
+                <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="TransactionDate" Title="Transaction Date" FormatString="{0:dd-MMM-yyyy}" />
+                <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="CreatedDate" Title="Verified Date" FormatString="{0:dd-MMM-yyyy HH:mm}" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="BranchCode" Title="Branch" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="Channel" Title="Channel" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="SettlementAmount" Title="Settlement" FormatString="{0:N2}" />

@@ -251,6 +251,7 @@
                                     <Template Context="detail">
                                         <RadzenCheckBox TValue="bool"
                                                         Value="@(detail.IsReceived == true)"
+                                                        Disabled="@(detail.IsReceived == true || detail.IsStockPosted)"
                                                         Change="@(val => ToggleDetailReceived(master, detail, val))" />
                                     </Template>
                                 </RadzenDataGridColumn>
@@ -295,6 +296,23 @@
                                 <RadzenDataGridColumn TItem="TransferDetailDTO" Property="SalePrice" Title="Price" Width="110px" TextAlign="TextAlign.Right">
                                     <Template Context="detail">
                                         @(detail.SalePrice.ToString("N2"))
+                                    </Template>
+                                </RadzenDataGridColumn>
+
+                                <RadzenDataGridColumn TItem="TransferDetailDTO" Title="Stock" Width="110px" TextAlign="TextAlign.Center">
+                                    <Template Context="detail">
+                                        @if (detail.IsStockPosted)
+                                        {
+                                            <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Posted" />
+                                        }
+                                        else if (detail.IsReceived)
+                                        {
+                                            <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Receipt saved" />
+                                        }
+                                        else
+                                        {
+                                            <RadzenBadge BadgeStyle="BadgeStyle.Light" Text="Pending" />
+                                        }
                                     </Template>
                                 </RadzenDataGridColumn>
 

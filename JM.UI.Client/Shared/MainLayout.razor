@@ -40,6 +40,12 @@
                         {
                             <span style="margin-left: 0.5rem; padding: 2px 10px; border-radius: 999px; background: var(--rz-primary); color: #fff; font-size: 0.72rem; font-weight: 600; white-space: nowrap;">@StoreName</span>
                         }
+                        @if (!string.IsNullOrEmpty(LoggedInUserName))
+                        {
+                            <span style="margin-left: 0.4rem; padding: 2px 10px; border-radius: 999px; background: var(--rz-base-200); color: var(--rz-text-color); font-size: 0.72rem; font-weight: 600; white-space: nowrap;">
+                                <RadzenIcon Icon="person" Style="font-size:0.85rem; vertical-align:middle; margin-right:4px;" />@LoggedInUserName
+                            </span>
+                        }
                 </RadzenStack>
             </RadzenColumn>
             <RadzenColumn Size="7">
@@ -144,6 +150,7 @@
     protected int? SelectedStoreId;
     protected bool ShowStoreDropdown;
     protected string? StoreName;
+    protected string? LoggedInUserName;
 
     protected override async Task OnInitializedAsync()
     {
@@ -166,6 +173,19 @@
             var userIdResult = await _localStorage.GetAsync<string>("UserId");
             if (string.IsNullOrEmpty(userIdResult.Value) || !int.TryParse(userIdResult.Value, out var userId) || userId <= 0)
                 return;
+
+            var userInfoResult = await _localStorage.GetAsync<string>("UserInfo");
+            if (userInfoResult.Success && !string.IsNullOrEmpty(userInfoResult.Value))
+            {
+                try
+                {
+                    LoggedInUserName = JsonConvert.DeserializeObject<AuthenticatedUserResponse>(userInfoResult.Value)?.Username;
+                }
+                catch
+                {
+                    LoggedInUserName = null;
+                }
+            }
 
             var stores = await ServiceUnitOfWork.StoreService.GetStores();
             Stores = stores?.ToList() ?? new List<StoreDTO>();

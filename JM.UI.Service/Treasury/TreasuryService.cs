@@ -14,10 +14,10 @@ namespace JM.UI.Service.Treasury
         Task<List<ContraListRowDTO>> ListContraAsync(string? branchCode, DateTime from, DateTime to);
         Task<TreasuryResultDTO> RefillPettyCashAsync(PettyCashRefillRequestDTO request);
 
-        Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to);
+        Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null);
         Task<TreasuryResultDTO> PostSettlementAsync(SettlementTransferRequestDTO request);
         Task<TreasuryResultDTO> ReverseSettlementAsync(int settlementId, int userId);
-        Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to);
+        Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null);
 
         Task<List<CashSwapRowDTO>> ListCashSwapsAsync(int? storeId);
         Task<TreasuryResultDTO> SendCashSwapAsync(CashSwapSendRequestDTO request);
@@ -52,14 +52,14 @@ namespace JM.UI.Service.Treasury
         public Task<TreasuryResultDTO> RefillPettyCashAsync(PettyCashRefillRequestDTO request)
             => _repo.RefillPettyCashAsync(request);
 
-        public Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to)
-            => _repo.GetSettlementPendingAsync(storeId, from, to);
+        public Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null)
+            => _repo.GetSettlementPendingAsync(storeId, from, to, channelType);
         public Task<TreasuryResultDTO> PostSettlementAsync(SettlementTransferRequestDTO request)
             => _repo.PostSettlementAsync(request);
         public Task<TreasuryResultDTO> ReverseSettlementAsync(int settlementId, int userId)
             => _repo.ReverseSettlementAsync(settlementId, userId);
-        public Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to)
-            => _repo.ListSettlementAsync(storeId, from, to);
+        public Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null)
+            => _repo.ListSettlementAsync(storeId, from, to, channelType);
 
         public Task<List<CashSwapRowDTO>> ListCashSwapsAsync(int? storeId) => _repo.ListCashSwapsAsync(storeId);
         public Task<TreasuryResultDTO> SendCashSwapAsync(CashSwapSendRequestDTO request) => _repo.SendCashSwapAsync(request);

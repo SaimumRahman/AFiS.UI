@@ -124,6 +124,7 @@ namespace JM.UI.Client.Pages.Transfers
         private async Task InitializeTransfer()
         {
             Transfer = TransferService.CreateNewTransfer(companyId: 1, createdBy: 1);
+            Transfer.TransferDate = DateTime.Today;
             TransferDetails = new List<TransferDetailDTO>();
             CurrentDetail = TransferService.CreateNewDetailLine();
             PreviewItems = new List<TransferPreviewRow>();
@@ -265,7 +266,7 @@ namespace JM.UI.Client.Pages.Transfers
                 Transfer.StoreId = requisition.FromStore;
                 Transfer.ToStoreId = requisition.ToStore;
                 Transfer.Comments = requisition.Remarks;
-                Transfer.TransferDate = requisition.RequisitionDate;
+                Transfer.TransferDate = DateTime.Today;
 
                 PreviewItems = new List<TransferPreviewRow>();
 

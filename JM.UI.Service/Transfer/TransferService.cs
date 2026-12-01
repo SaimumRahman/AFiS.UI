@@ -105,7 +105,7 @@ namespace JM.UI.Service.Transfer
         {
             return new TransferMasterDTO
             {
-                TransferDate = DateTime.Now,
+                TransferDate = DateTime.Today,
                 IsCompleted = 0,
                 ReceiveStatusId = 1,
                 CompanyID = companyId,

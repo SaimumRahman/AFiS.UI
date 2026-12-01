@@ -17,6 +17,7 @@ namespace JM.UI.Client.Pages.StockOpening
 
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
         [Inject] public NavigationManager NavigationManager { get; set; } = default!;
+        [Inject] public NotificationService NotificationService { get; set; } = default!;
         
         protected string PageTitleOverride { get; set; } = "Stock Openings";
 
@@ -33,6 +34,10 @@ namespace JM.UI.Client.Pages.StockOpening
                 IsLoading = true;
                 StateHasChanged();
                 StockOpenings = await _serviceUnitOfWork.StockOpeningService.GetAllStockOpenings();
+            }
+            catch (Exception ex)
+            {
+                NotificationService.Notify(NotificationSeverity.Error, "Load Failed", ex.Message, 5000);
             }
             finally
             {

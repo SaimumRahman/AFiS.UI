@@ -33,6 +33,8 @@ public class TransferDetailDTO
     public decimal TotalAmount { get; set; }
     public string? SerialNo { get; set; }
     public bool IsReceived { get; set; }
+    public bool IsStockPosted { get; set; }
+    public DateTime? StockPostedAt { get; set; }
 
     // ── Audit ──
     public DateTime CreatedAt { get; set; }

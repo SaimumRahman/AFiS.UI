@@ -60,6 +60,11 @@ namespace JM.UI.Entities.Model.SalesPOS
         public int? CounterId { get; set; }
         public DateTime? BusinessDate { get; set; }
 
+        // Booking conversion provenance.
+        public int? SourceBookingMasterId { get; set; }
+        public string? BookingNo { get; set; }
+        public DateTime? BookingDate { get; set; }
+
         public List<SaleDetailDTO> SaleDetails { get; set; } = new();
         public List<PaymentTransactionDTO> PaymentTransactions { get; set; } = new();
         public List<ReturnedItemDTO> ReturnedItems { get; set; } = new();

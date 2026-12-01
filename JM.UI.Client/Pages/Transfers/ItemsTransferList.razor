@@ -106,18 +106,31 @@
                     </Template>
                 </RadzenDataGridColumn>
 
-                <!-- Dispatch Status + Dispatched By / Dispatched Date -->
-                <RadzenDataGridColumn TItem="TransferMasterDTO" Property="IsDispatched" Title="Dispatched" Width="200px" TextAlign="TextAlign.Center">
+                <!-- Dispatch status -->
+                <RadzenDataGridColumn TItem="TransferMasterDTO" Property="IsDispatched" Title="Dispatched" Width="100px" TextAlign="TextAlign.Center">
                     <Template Context="transfer">
-                        <RadzenStack Orientation="Orientation.Vertical" AlignItems="AlignItems.Center" Gap="0.1rem">
-                            <RadzenBadge Text="@(transfer.IsDispatched ? "Yes" : "No")" />
-                            <RadzenText TextStyle="TextStyle.Caption" Style="font-weight: 600;">
-                                @(string.IsNullOrWhiteSpace(transfer.DispatchedByName) ? "—" : transfer.DispatchedByName)
-                            </RadzenText>
-                            <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-secondary-color);">
-                                @(transfer.DispatchedDate.HasValue ? transfer.DispatchedDate.Value.ToString("dd MMM yyyy HH:mm") : "—")
-                            </RadzenText>
-                        </RadzenStack>
+                        <RadzenBadge Text="@(transfer.IsDispatched ? "Yes" : "No")" />
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <!-- Dispatch date -->
+                <RadzenDataGridColumn TItem="TransferMasterDTO" Property="DispatchedDate" Title="Dispatch Date" Width="130px" TextAlign="TextAlign.Center">
+                    <Template Context="transfer">
+                        @(transfer.DispatchedDate.HasValue ? transfer.DispatchedDate.Value.ToString("dd MMM yyyy") : "—")
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <!-- Dispatch username -->
+                <RadzenDataGridColumn TItem="TransferMasterDTO" Property="DispatchedByName" Title="Dispatched By" Width="160px">
+                    <Template Context="transfer">
+                        @(string.IsNullOrWhiteSpace(transfer.DispatchedByName) ? "—" : transfer.DispatchedByName)
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <!-- Dispatch timestamp -->
+                <RadzenDataGridColumn TItem="TransferMasterDTO" Property="DispatchedDate" Title="Dispatch Timestamp" Width="180px" TextAlign="TextAlign.Center">
+                    <Template Context="transfer">
+                        @(transfer.DispatchedDate.HasValue ? transfer.DispatchedDate.Value.ToString("dd MMM yyyy HH:mm:ss") : "—")
                     </Template>
                 </RadzenDataGridColumn>
 

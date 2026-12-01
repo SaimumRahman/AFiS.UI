@@ -321,12 +321,14 @@ namespace JM.UI.Client.Pages.Transfer
                 //     .UpdateDetailReceivedStatus(receivedDetailIds, 1);
                 // if (!detailResult.IsSuccessStatus) { ... return; }
 
-                // For masters where all details are now received, update master status
+                // Only a master whose every active detail is received can be
+                // marked fully received. The API re-checks this in SQL.
                 var fullyReceivedMasterIds = Transfers
-    .Where(t => t.Details != null &&
-                t.Details.Any(d => receivedDetailIds.Contains(d.TransferDetailID)))
-    .Select(t => t.TransferId)
-    .ToList();
+                    .Where(t => t.Details != null &&
+                                t.Details.Any() &&
+                                t.Details.All(d => d.IsReceived == true))
+                    .Select(t => t.TransferId)
+                    .ToList();
 
                 if (fullyReceivedMasterIds.Any())
                 {

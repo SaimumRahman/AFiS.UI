@@ -11,7 +11,7 @@ namespace JM.UI.Client.Services
             new Example
             {
                 Name = "Dashboard",
-                Path = "/",
+                Path = "/Dashboard",
                 Icon = "\ue88a"
             },
             new Example
@@ -247,9 +247,18 @@ namespace JM.UI.Client.Services
                             }
                         }
                     },
+                    new Example
+                    {
+                        Name        = "Stock Opening",
+                        Path        = "/StockOpeningList",
+                        Icon        = "\ue8f9",
+                        Title       = "Stock Opening",
+                        Description = "Create and review opening stock batches",
+                        Tags        = new[] { "stock", "opening", "inventory" }
+                    },
                 }
             },
- 
+  
             // ─────────────────────────────────────────
             // 5. Purchases
             // ─────────────────────────────────────────
@@ -567,6 +576,15 @@ namespace JM.UI.Client.Services
                 Icon = "\ue8f9",
                 Children = new[]
                 {
+                     new Example
+                    {
+                        Name        = "Current Stock",
+                        Path        = "/CurrentStockReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Current Stock Report",
+                        Description = "Current stock quantity and value by branch, group and product type",
+                        Tags        = new[] { "stock", "current", "inventory", "report" }
+                    },
                      new Example
                     {
                         Name        = "Stock Ledger",

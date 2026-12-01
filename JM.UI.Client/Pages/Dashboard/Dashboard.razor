@@ -1,4 +1,5 @@
 @page "/Dashboard"
+@page "/AdminDashboard"
 @using JM.UI.Entities.Model.Dashboard
 @using JM.UI.Entities.Model.Stores
 @using JM.UI.Entities.Model.Todo
@@ -58,6 +59,10 @@
         </div>
 
         <div style="height:20px"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
+            <!-- ── Main content (left) ── -->
+            <div style="flex:1 1 680px;min-width:0;display:flex;flex-direction:column;gap:14px">
 
         <!-- KPI strip -->
         <div style="display:flex;flex-wrap:wrap;gap:14px">
@@ -223,10 +228,11 @@
             @if (Data.LowStock.Count == 0) { <div style="padding:12px;color:#5B636D;font-size:13px">No low-stock items.</div> }
         </section>
 
-        <div style="height:20px"></div>
+            </div>
 
-        <!-- To-Do panel -->
-        <section class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+            <!-- To-Do panel (right) -->
+            <aside style="flex:0 0 340px;width:340px;position:sticky;top:12px;align-self:flex-start">
+                <section class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
                 <h2 style="margin:0;font-size:18px;font-weight:700">To-Do</h2>
                 <a href="/TodoDashboard" style="text-decoration:none;font-size:13px;font-weight:600;color:#7A5420">View all @TodoTotal</a>
@@ -248,5 +254,7 @@
                 @if (TodoItems.Count == 0) { <div style="font-size:13px;color:#5B636D">No open tasks.</div> }
             </div>
         </section>
+            </aside>
+        </div>
     }
 </div>

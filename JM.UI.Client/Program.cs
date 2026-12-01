@@ -87,7 +87,13 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(optio
 builder.Services.AddScoped<CircuitHandlerService>();
 builder.Services.AddScoped<CircuitHandler>(sp => sp.GetRequiredService<CircuitHandlerService>());
 builder.Services.AddScoped<ITokenProvider, CircuitTokenProvider>();
-builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddHttpClient<ITokenService, TokenService>((serviceProvider, client) =>
+{
+    var apiSettings = serviceProvider.GetRequiredService<IOptions<AppSetting>>().Value;
+    client.BaseAddress = new Uri(apiSettings.BaseUrlAuth);
+    client.Timeout = TimeSpan.FromSeconds(apiSettings.Timeout);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(@"C:\Staging\AFiS\keys"))

@@ -11,5 +11,6 @@ namespace JM.UI.Entities.Model.SalesPOS
         public decimal? PaidAmount { get; set; }
         public int TransactionTypeId { get; set; }
         public int CreatedBy { get; set; }
+        public DateTime? CreatedDate { get; set; }
     }
 }

@@ -64,7 +64,7 @@ namespace JM.UI.DataService.DAL.StockOpenings
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all stock openings");
-                return new List<StockOpeningEntryDTO>();
+                throw;
             }
         }
     }

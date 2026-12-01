@@ -1523,6 +1523,12 @@ namespace JM.UI.Client.Pages.SalesPOS
             {
                 if (sale == null || sale.SaleDetails == null || sale.SaleDetails.Count == 0) return;
 
+                // A sale loaded back from the API carries CreatedDate, not SalesDate;
+                // fall back to it so the printed invoice shows the sale date rather
+                // than the moment the PDF was generated.
+                if (sale.SalesDate == default && sale.CreatedDate != default)
+                    sale.SalesDate = sale.CreatedDate;
+
                 var store = Stores.FirstOrDefault(s => s.Id == sale.StoreId);
 
                 // Resolve payment method display names (0 = Cash, otherwise the financial
@@ -1615,13 +1621,30 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                     {
                         notificationService.Notify(NotificationSeverity.Success, "Payment Saved",
                             saveResult.Message, 4000);
-                        if (sale != null)
+
+                        // When the due was cleared and the booking was delivered, the
+                        // server returns the new sale id. Reload it so the printed
+                        // document is the sale invoice (new INV number, booking
+                        // reference and the complete payment history), not the booking.
+                        int convertedSaleId = int.TryParse(saveResult.Id, out var parsedSaleId) ? parsedSaleId : 0;
+                        SaleMasterDTO? printableSale = sale;
+                        if (convertedSaleId > 0)
+                        {
+                            printableSale = await _serviceUnitOfWork.SaleService.GetSaleById(convertedSaleId) ?? sale;
+                        }
+                        else if (sale != null)
                         {
                             var existingPaid = sale.PaymentTransactions?.Sum(p => p.PaidAmount ?? 0) ?? 0;
                             sale.PaidAmount = existingPaid + paymentResult.Payments.Sum(p => p.PaidAmount ?? 0);
                             sale.DueAmount = Math.Max(0, sale.NetAmount - (sale.PaidAmount ?? 0));
-                            await DownloadPosInvoice(sale);
+                            sale.PaymentTransactions = (sale.PaymentTransactions ?? new List<PaymentTransactionDTO>())
+                                .Concat(paymentResult.Payments)
+                                .ToList();
                         }
+
+                        if (printableSale != null)
+                            await DownloadPosInvoice(printableSale);
+
                         ExpandedInvoiceDetails.Remove(booking.SaleMasterId);
                         await LoadBookings();
                         StateHasChanged();
@@ -1664,6 +1687,17 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Delivered",
                         $"Invoice {booking.InvoiceNo} converted to sale.", 4000);
+
+                    // Print the converted sale invoice (with booking reference and the
+                    // full advance + final payment history) instead of the booking.
+                    int convertedSaleId = int.TryParse(saveResult.Id, out var parsedSaleId) ? parsedSaleId : 0;
+                    if (convertedSaleId > 0)
+                    {
+                        var convertedSale = await _serviceUnitOfWork.SaleService.GetSaleById(convertedSaleId);
+                        if (convertedSale != null)
+                            await DownloadPosInvoice(convertedSale);
+                    }
+
                     await LoadBookings();
                     StateHasChanged();
                 }
