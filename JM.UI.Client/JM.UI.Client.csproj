@@ -50,4 +50,18 @@
       <HintPath>..\dll\JM.Infrastructure.dll</HintPath>
     </Reference>
   </ItemGroup>
+
+  <!--
+    Live publish hygiene: drop appsettings.Development.json from the output.
+    It carries the localhost API URLs (localhost:9000 / localhost:2000) used for
+    local debugging; if the deployed site ever runs in the Development
+    environment it would load that file and every login would fail with
+    "connection refused". With the file gone the app always falls back to
+    appsettings.json, which points at 172.30.40.32.
+  -->
+  <Target Name="RemoveDevelopmentConfigFromLivePublish"
+          AfterTargets="CopyFilesToPublishDirectory"
+          Condition="'$(EnvironmentName)' == 'Production'">
+    <Delete Files="$(PublishDir)appsettings.Development.json" />
+  </Target>
 </Project>

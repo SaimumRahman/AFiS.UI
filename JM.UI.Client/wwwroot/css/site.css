@@ -3,23 +3,6 @@ a.ui-button:hover {
     text-decoration: none;
 }
 
-/* Zoom out the whole system to look like the browser zoomed to 80% (scale = 0.80). */
-@supports (zoom: 0.80) {
-    html {
-        zoom: 0.80;
-    }
-}
-
-/* Fallback for browsers without `zoom` support (e.g. Firefox ESR). */
-@supports not (zoom: 0.80) {
-    html {
-        transform: scale(0.80);
-        transform-origin: top left;
-        width: 125%;
-        height: 125%;
-    }
-}
-
 /*
 Visual Studio-like style based on original C# coloring by Jason Diamond <jason@diamond.name>
 */
