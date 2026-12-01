@@ -196,84 +196,22 @@ public partial class GroupRoutePermissionAddComponent : AddEditPageBase
         {
             IsProcessing = true;
 
-            // Determine routes to add and remove
-            var routesToAdd = SelectedRouteIds.Except(ExistingRouteIds).ToList();
-            var routesToRemove = ExistingRouteIds.Except(SelectedRouteIds).ToList();
+            // T7.2: transactional bulk save — single round-trip.
+            var result = await _serviceUnitOfWork
+                .GroupRoutePermissionService
+                .BulkSaveGroupRoutePermission(SelectedGroupId.Value, SelectedRouteIds.ToList());
 
-            int addedCount = 0;
-            int removedCount = 0;
-            var errors = new List<string>();
-
-            // Remove unselected permissions. Only this group's rows are read (instead of
-            // the whole table) and EVERY row for a revoked route is deleted, so any
-            // duplicate rows left over from the old bug are cleaned up too.
-            if (routesToRemove.Any())
-            {
-                var groupPermissions = await _serviceUnitOfWork
-                    .GroupRoutePermissionService
-                    .GetGroupRoutePermissionByGroupId(SelectedGroupId.Value)
-                    ?? new List<GroupRoutePermissionModelDTO?>();
-
-                var permissionsToDelete = groupPermissions
-                    .Where(p => p is not null && routesToRemove.Contains(p!.RouteId))
-                    .Select(p => p!)
-                    .ToList();
-
-                foreach (var permission in permissionsToDelete)
-                {
-                    var result = await _serviceUnitOfWork.GroupRoutePermissionService.DeleteGroupRoutePermission(permission.Id);
-                    if (result.IsSuccessStatus)
-                    {
-                        removedCount++;
-                    }
-                    else
-                    {
-                        errors.Add($"Failed to remove route {permission.RouteId}");
-                    }
-                }
-            }
-
-            // Add new permissions
-            if (routesToAdd.Any())
-            {
-                foreach (var routeId in routesToAdd)
-                {
-                    var permission = new GroupRoutePermissionModelDTO
-                    {
-                        GroupId = SelectedGroupId.Value,
-                        RouteId = routeId
-                    };
-
-                    var result = await _serviceUnitOfWork.GroupRoutePermissionService.SaveUpdateGroupRoutePermission(permission);
-                    if (result.IsSuccessStatus)
-                    {
-                        addedCount++;
-                    }
-                    else
-                    {
-                        errors.Add($"Failed to add route {routeId}");
-                    }
-                }
-            }
-
-            // Show result notification
-            if (errors.Any())
-            {
-                notificationService.Notify(NotificationSeverity.Warning, "Partial Success",
-                    $"Added: {addedCount}, Removed: {removedCount}. Errors: {string.Join(", ", errors)}");
-            }
-            else if (addedCount > 0 || removedCount > 0)
+            if (result.IsSuccessStatus)
             {
                 notificationService.Notify(NotificationSeverity.Success, "Success",
-                    $"Permissions saved successfully! Added: {addedCount}, Removed: {removedCount}");
+                    $"Permissions saved successfully! {result.Message}");
             }
             else
             {
-                notificationService.Notify(NotificationSeverity.Info, "No Changes",
-                    "No changes were made to the permissions.");
+                notificationService.Notify(NotificationSeverity.Warning, "Partial Success",
+                    result.Message);
             }
 
-            // Reload existing permissions
             await OnGroupChanged(SelectedGroupId);
         }
         catch (Exception ex)

@@ -2,63 +2,120 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Newtonsoft.Json;
+using System.Collections.Concurrent;
 
 namespace JM.UI.Client.Services
 {
     public class PermissionService : IPermissionService
     {
-        private readonly ProtectedSessionStorage _session;
         private readonly ProtectedLocalStorage _localStorage;
+        // T4.2: single-flight + circuit-scoped cache. Login writes "Permissions" to
+        // ProtectedLocalStorage, so both CanAccessRoute and CanPerformAction read from it
+        // (the old CanPerformAction read ProtectedSessionStorage and was always false).
+        private Task<HashSet<string>>? _routeLoad;
+        private Task<Dictionary<string, HashSet<string>>>? _actionLoad;
+        private HashSet<string>? _lastKnownRoutes;
+        private Dictionary<string, HashSet<string>>? _lastKnownActions;
 
-        public PermissionService(ProtectedSessionStorage session, ProtectedLocalStorage protectedLocalStorage)
+        public PermissionService(ProtectedLocalStorage localStorage)
         {
-            _session = session;
-            _localStorage = protectedLocalStorage;
+            _localStorage = localStorage;
+        }
+
+        // Circuit-scoped route set. Empty set (not null) on failure = fail closed.
+        private async Task<HashSet<string>> LoadRoutesAsync()
+        {
+            if (_routeLoad != null) return await _routeLoad;
+            _routeLoad = LoadRoutesCoreAsync();
+            try { return await _routeLoad; }
+            catch { _routeLoad = null; throw; }
+        }
+
+        private async Task<HashSet<string>> LoadRoutesCoreAsync()
+        {
+            try
+            {
+                var storageResult = await _localStorage.GetAsync<string>("Permissions");
+                if (string.IsNullOrWhiteSpace(storageResult.Value))
+                {
+                    // Fail closed: no permissions -> empty set (never the full tree).
+                    return _lastKnownRoutes ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                }
+                var permissions = JsonConvert.DeserializeObject<List<GroupRoutePermissionModelDTO>>(storageResult.Value);
+                if (permissions == null)
+                {
+                    return _lastKnownRoutes ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                }
+                var set = new HashSet<string>(permissions.Select(p => p.Route), StringComparer.OrdinalIgnoreCase);
+                _lastKnownRoutes = set;
+                return set;
+            }
+            catch
+            {
+                // D12: last-known-good, else empty. Never fall back to the full tree.
+                return _lastKnownRoutes ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        private async Task<Dictionary<string, HashSet<string>>> LoadActionsAsync()
+        {
+            if (_actionLoad != null) return await _actionLoad;
+            _actionLoad = LoadActionsCoreAsync();
+            try { return await _actionLoad; }
+            catch { _actionLoad = null; throw; }
+        }
+
+        private async Task<Dictionary<string, HashSet<string>>> LoadActionsCoreAsync()
+        {
+            try
+            {
+                var storageResult = await _localStorage.GetAsync<string>("Permissions");
+                if (string.IsNullOrWhiteSpace(storageResult.Value))
+                {
+                    return _lastKnownActions ?? new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+                }
+                var permissions = JsonConvert.DeserializeObject<List<GroupRoutePermissionModelDTO>>(storageResult.Value);
+                if (permissions == null)
+                {
+                    return _lastKnownActions ?? new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+                }
+                var map = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in permissions)
+                {
+                    if (string.IsNullOrWhiteSpace(p.Route)) continue;
+                    if (!map.TryGetValue(p.Route, out var actions))
+                    {
+                        actions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        map[p.Route] = actions;
+                    }
+                    if (!string.IsNullOrWhiteSpace(p.Action))
+                        actions.Add(p.Action);
+                }
+                _lastKnownActions = map;
+                return map;
+            }
+            catch
+            {
+                return _lastKnownActions ?? new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            }
         }
 
         public async Task<bool> CanAccessRoute(string route)
         {
-            try
-            {
-                // Read from ProtectedLocalStorage
-                var storageResult = await _localStorage.GetAsync<string>("Permissions");
-
-                // Check if we got something back and it's not empty/null
-                if (string.IsNullOrWhiteSpace(storageResult.Value))
-                {
-                    return false;
-                }
-
-                // Deserialize the JSON string back to the list
-                var permissions = JsonConvert.DeserializeObject<List<GroupRoutePermissionModelDTO>>(storageResult.Value);
-
-                // Safety check in case deserialization failed
-                if (permissions == null)
-                {
-                    return false;
-                }
-
-                // Check if any permission allows this route
-                return permissions.Any(p => p.Route == route);
-            }
-            catch (Exception ex)
-            {
-                // Optional: log the error in development
-                // Console.WriteLine($"Error reading permissions: {ex.Message}");
-                return false;
-            }
+            if (string.IsNullOrWhiteSpace(route)) return false;
+            var routes = await LoadRoutesAsync();
+            return routes.Contains(route);
         }
 
         public async Task<bool> CanPerformAction(string route, string action)
         {
-            var result = await _session.GetAsync<string>("Permissions");
-            if (!result.Success) return false;
-
-            var permissions = JsonConvert.DeserializeObject<List<GroupRoutePermissionModelDTO>>(result.Value);
-            return permissions.Any(p =>
-                p.Route == route &&
-                p.Action.Equals(action, StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(route) || string.IsNullOrWhiteSpace(action)) return false;
+            var map = await LoadActionsAsync();
+            if (!map.TryGetValue(route, out var actions)) return false;
+            return actions.Contains(action);
         }
-    }
 
+        // Exposed helpers for the menu/guard to reuse the cached set without re-reading.
+        public async Task<HashSet<string>> GetPermittedRoutesAsync() => await LoadRoutesAsync();
+    }
 }

@@ -5,24 +5,19 @@
 @using Newtonsoft.Json
 @inject IPermissionService permissionService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject ITokenService TokenService
 @inject NavigationManager navigationManager
 @inject ProtectedLocalStorage sessionStorage
 @inject INavigationGuardService NavigationGuard
 @inject DialogService DialogService
 @implements IDisposable
 
-@if (!_permissionChecked)
+@if (_guardError)
 {
     <div class="rz-text-align-center rz-p-12">
-        <div class="rz-mt-12">
-            <i class="rzi rzi-refresh rzi-spin" style="font-size: 48px;"></i>
-            <div class="rz-mt-4">Checking authorization...</div>
-        </div>
+        <h3>Authorization check failed</h3>
+        <p>Please reload the page. If the problem persists, contact support.</p>
     </div>
-}
-else if (_isAuthenticated && !_hasRouteAccess)
-{
-    <div></div>
 }
 else
 {
@@ -63,11 +58,10 @@ else
 }
 
 @code {
-    private bool _permissionChecked;
-    private bool _hasRouteAccess;
-    private bool _isAuthenticated;
+    private bool _guardError;
     private CancellationTokenSource _cts = new();
     private IDisposable? _locationChangingHandler;
+    private static readonly TimeSpan GuardTimeout = TimeSpan.FromSeconds(20);
 
     protected override void OnInitialized()
     {
@@ -77,14 +71,20 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // Seed the in-memory token BEFORE the router renders MainLayout, so the
+        // first authenticated API call finds a token without hitting ProtectedLocalStorage
+        // (which cannot be read during a static/prerender pass and would 401).
+        await TokenService.InitializeTokenAsync();
         await CheckRoutePermissionAsync(_cts.Token);
-        StateHasChanged();
     }
 
     private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        await _cts.CancelAsync();
+        // T4.3: cancel the previous token without leaking the old CTS.
+        var oldCts = _cts;
         _cts = new CancellationTokenSource();
+        try { await oldCts.CancelAsync(); } catch { }
+        oldCts.Dispose();
 
         try
         {
@@ -92,11 +92,43 @@ else
             await InvokeAsync(StateHasChanged);
         }
         catch (OperationCanceledException) { }
-        catch { }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Routes guard error: {ex.Message}");
+            _guardError = true;
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     private async ValueTask OnLocationChanging(LocationChangingContext context)
     {
+        // T4.3: prevent navigation to a route the user cannot access, so the
+        // denied page is never constructed (no wasted API calls).
+        try
+        {
+            var target = "/" + navigationManager.ToBaseRelativePath(context.TargetLocation).Split('?')[0];
+            target = NormalizeRoutePath(target);
+            if (target != "/" && !IsPublicRoute(target))
+            {
+                var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+                if (authState.User.Identity?.IsAuthenticated == true)
+                {
+                    var uid = await GetUserInfoAsync();
+                    if (uid != 0) // 0 = not logged in; auth state already handled above
+                    {
+                        var allowed = await permissionService.CanAccessRoute(target);
+                        if (!allowed)
+                        {
+                            context.PreventNavigation();
+                            await InvokeAsync(() => navigationManager.NavigateTo("/UnAuthorized"));
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        catch { /* never block navigation on a guard error */ }
+
         if (!NavigationGuard.IsGuardActive)
             return;
 
@@ -120,50 +152,38 @@ else
 
     private async Task CheckRoutePermissionAsync(CancellationToken ct)
     {
+        _guardError = false;
+
         try
         {
-            _permissionChecked = false;
-            _hasRouteAccess = false;
-            _isAuthenticated = false;
-
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            // T4.3 step 3: bound the guard so a hanging call can never leave the
+            // spinner on forever; a timeout falls through to the visible error page.
+            var authState = await AuthStateProvider
+                .GetAuthenticationStateAsync()
+                .WaitAsync(GuardTimeout, ct);
             ct.ThrowIfCancellationRequested();
 
             var user = authState.User;
             if (user.Identity?.IsAuthenticated != true)
-            {
-                _permissionChecked = true;
                 return;
-            }
-
-            _isAuthenticated = true;
 
             var userId = await GetUserInfoAsync();
             ct.ThrowIfCancellationRequested();
 
-            if (userId == 1)
-            {
-                _hasRouteAccess = true;
-                _permissionChecked = true;
-                return;
-            }
+            // T4.3: hardcoded UserId == 1 bypass removed (D8/D14). Admin access now
+            // comes from group membership (4016 Admin, IsSystem = 1) via the permission set.
 
             var relativePath = navigationManager.ToBaseRelativePath(navigationManager.Uri);
             var routePath = "/" + relativePath.Split('?')[0];
             routePath = NormalizeRoutePath(routePath);
 
-            if (routePath == "/" || routePath == "/dashboard" || routePath == "/UnAuthorized")
-            {
-                _hasRouteAccess = true;
-                _permissionChecked = true;
+            if (IsPublicRoute(routePath))
                 return;
-            }
 
-            var hasAccess = await permissionService.CanAccessRoute(routePath);
+            var hasAccess = await permissionService
+                .CanAccessRoute(routePath)
+                .WaitAsync(GuardTimeout, ct);
             ct.ThrowIfCancellationRequested();
-
-            _hasRouteAccess = hasAccess;
-            _permissionChecked = true;
 
             if (!hasAccess)
                 await InvokeAsync(() => navigationManager.NavigateTo("/UnAuthorized"));
@@ -171,6 +191,11 @@ else
         catch (OperationCanceledException)
         {
             throw;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Routes guard error: {ex.Message}");
+            _guardError = true;
         }
     }
 
@@ -192,6 +217,14 @@ else
         }
         return 0;
     }
+
+    // "/Dashboard" routes are public (no permission row needed). Route paths are
+    // compared case-insensitively: the guard builds "/Dashboard", the plan text used
+    // "/dashboard", and a case-sensitive compare silently skipped the short-circuit.
+    private static bool IsPublicRoute(string routePath) =>
+        string.Equals(routePath, "/", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(routePath, "/dashboard", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(routePath, "/Unauthorized", StringComparison.OrdinalIgnoreCase);
 
     private string NormalizeRoutePath(string path)
     {

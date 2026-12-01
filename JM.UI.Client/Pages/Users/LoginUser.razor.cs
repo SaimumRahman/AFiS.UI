@@ -61,6 +61,11 @@ namespace JM.UI.Client.Pages.Users
                         return;
                     }
 
+                    // T1.4: set the token BEFORE any authenticated call (GetEmployeeBySurname).
+                    await tokenService.SetTokenAsync(response.Token);
+                    await tokenService.SetRefreshTokenAsync(response.RefreshToken);
+                    await _localStorage.SetAsync("Credentials", response.Token);
+
                     var dataUser = await serviceUnitOfWork.EmployeeService
                                        .GetEmployeeBySurname(loginRequestDAO.LoginId);
 
@@ -71,9 +76,7 @@ namespace JM.UI.Client.Pages.Users
                     Console.WriteLine($"Company ID: {response.CompanyId}");
                     Console.WriteLine("═══════════════════════════════════");
 
-                    // Save token using TokenService
-                    await tokenService.SetTokenAsync(response.Token);
-                    await tokenService.SetRefreshTokenAsync(response.RefreshToken);
+                    // Token already saved above (before GetEmployeeBySurname). Save the rest.
                     await sessionStorage.SetAsync("UserId", response.UserId.ToString());
                     await sessionStorage.SetAsync("UserInfo", JsonConvert.SerializeObject(response));
                     await _localStorage.SetAsync("UserId", response.UserId.ToString());

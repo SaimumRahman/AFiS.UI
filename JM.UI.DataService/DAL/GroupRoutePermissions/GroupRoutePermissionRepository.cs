@@ -279,5 +279,32 @@ namespace JM.UI.DataService.DAL.GroupRoutePermissions
                 throw new Exception("Unexpected error saving group route permission: " + ex.Message, ex);
             }
         }
+
+        public async Task<ResponseResult> BulkSaveGroupRoutePermission(int groupId, List<int> routeIds)
+        {
+            try
+            {
+                _logger.LogInformation("Starting bulk save group route permissions for group {GroupId}", groupId);
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var requestBody = new { GroupId = groupId, RouteIds = routeIds };
+                var content = JsonContent.Create(requestBody);
+                var response = await httpClient.PostAsync("GroupRoutePermissions/bulk-save", content);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<ResponseResult>();
+                return result ?? new ResponseResult { IsSuccessStatus = false, Message = "No response from server" };
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "HTTP request failed during bulk save group route permission");
+                return new ResponseResult { IsSuccessStatus = false, Message = $"Failed to bulk save: {ex.Message}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error during bulk save group route permission");
+                return new ResponseResult { IsSuccessStatus = false, Message = $"Unexpected error: {ex.Message}" };
+            }
+        }
     }
 }

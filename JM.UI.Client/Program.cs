@@ -95,9 +95,11 @@ builder.Services.AddHttpClient<ITokenService, TokenService>((serviceProvider, cl
     client.DefaultRequestHeaders.Add("Accept", "application/json");
 });
 builder.Services.AddScoped<IPermissionService, PermissionService>();
+// T2.5: key path from configuration (no hard-coded path).
+var dpKeyPath = builder.Configuration["DataProtection:KeyPath"] ?? @"C:\Staging\AFiS\keys";
 builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(@"C:\Staging\AFiS\keys"))
-    .SetApplicationName("JM-AFiS-ERP");
+    .PersistKeysToFileSystem(new DirectoryInfo(dpKeyPath))
+    .SetApplicationName(builder.Configuration["DataProtection:ApplicationName"] ?? "JM-AFiS-ERP");
 
 builder.Services.AddHttpClient("MainApi", (serviceProvider, client) =>
 {
@@ -105,7 +107,10 @@ builder.Services.AddHttpClient("MainApi", (serviceProvider, client) =>
     client.BaseAddress = new Uri(apiSettings.BaseUrl);
     client.Timeout = TimeSpan.FromSeconds(apiSettings.Timeout);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
-});
+})
+    // Attach the bearer token asynchronously (via TokenService.GetTokenAsync, which
+    // falls back to ProtectedLocalStorage without blocking the circuit dispatcher).
+    .AddHttpMessageHandler<AuthTokenHandler>();
 
 builder.Services.AddScoped<AuthTokenHandler>();
 builder.Services.AddHttpClient("AuthApi", (serviceProvider, client) =>

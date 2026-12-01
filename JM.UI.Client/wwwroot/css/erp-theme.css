@@ -1,0 +1,112 @@
+/* =========================================================================
+   AFiS ERP — Modern theme overrides (loaded after the Radzen base theme)
+   A clean, slightly colorful ERP palette on top of Material 3.
+   ========================================================================= */
+
+:root {
+    /* Brand / primary — modern indigo */
+    --rz-primary: #4F46E5 !important;
+    --rz-primary-light: #6D68EC !important;
+    --rz-primary-lighter: rgba(79, 70, 229, 0.12) !important;
+    --rz-primary-dark: #4338CA !important;
+    --rz-primary-darker: #3730A3 !important;
+
+    /* Accent / secondary — fresh sky/cyan (replaces the default pink) */
+    --rz-secondary: #0EA5E9 !important;
+    --rz-secondary-light: #38BDF8 !important;
+    --rz-secondary-lighter: rgba(14, 165, 233, 0.12) !important;
+    --rz-secondary-dark: #0284C7 !important;
+    --rz-secondary-darker: #0369A1 !important;
+
+    /* Semantic colors */
+    --rz-success: #10B981 !important;
+    --rz-success-light: #34D399 !important;
+    --rz-success-lighter: rgba(16, 185, 129, 0.14) !important;
+    --rz-success-dark: #059669 !important;
+    --rz-success-darker: #047857 !important;
+
+    --rz-warning: #F59E0B !important;
+    --rz-warning-light: #FBBF24 !important;
+    --rz-warning-lighter: rgba(245, 158, 11, 0.16) !important;
+    --rz-warning-dark: #D97706 !important;
+    --rz-warning-darker: #B45309 !important;
+
+    --rz-danger: #EF4444 !important;
+    --rz-danger-light: #F87171 !important;
+    --rz-danger-lighter: rgba(239, 68, 68, 0.14) !important;
+    --rz-danger-dark: #DC2626 !important;
+    --rz-danger-darker: #B91C1C !important;
+
+    --rz-info: #3B82F6 !important;
+    --rz-info-light: #60A5FA !important;
+    --rz-info-lighter: rgba(59, 130, 246, 0.16) !important;
+    --rz-info-dark: #2563EB !important;
+    --rz-info-darker: #1D4ED8 !important;
+}
+
+/* Softer, more rounded surfaces for a modern ERP feel */
+:root {
+    --rz-border-radius: 0.5rem !important;
+    --rz-card-border-radius: 0.75rem !important;
+}
+
+/* Modern gradient header */
+.rz-header {
+    background: linear-gradient(90deg, #1E1B4B 0%, #4F46E5 55%, #7C3AED 100%) !important;
+    color: #fff !important;
+}
+
+.rz-header a,
+.rz-header .rz-link,
+.rz-header .rz-profile-menu-toggle-button {
+    color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.rz-header .rz-icon {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Sidebar background with a subtle tint */
+.rz-sidebar {
+    background: linear-gradient(180deg, #ffffff 0%, #F5F6FB 100%) !important;
+    border-inline-end: 1px solid rgba(79, 70, 229, 0.08) !important;
+}
+
+/* Active menu item pops with the accent color */
+.rz-navigation-item-wrapper-active .rz-navigation-item-link,
+.rz-panel-menu .rz-navigation-item-link[aria-current="page"] {
+    background: linear-gradient(90deg, var(--rz-primary-lighter), transparent) !important;
+    color: var(--rz-primary-dark) !important;
+    font-weight: 600;
+}
+
+/* Data grid header — clean with a subtle primary tint */
+.rz-data-grid .rz-grid-table thead th,
+.rz-datagrid-header {
+    background: #F1F3FD !important;
+    color: #1E1B4B !important;
+    font-weight: 600;
+}
+
+/* Primary buttons — slight gradient for a modern touch */
+.rz-button.rz-button-primary,
+.rz-button.rz-state-primary {
+    background: linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%) !important;
+    border: none !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28) !important;
+}
+
+.rz-button.rz-button-primary:hover,
+.rz-button.rz-state-primary:hover {
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.38) !important;
+}
+
+/* Cards — softer shadow */
+.rz-card {
+    box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06), 0 6px 20px rgba(30, 27, 75, 0.05) !important;
+}
+
+/* Notification / toast radius */
+.rz-notification {
+    border-radius: 0.65rem !important;
+}

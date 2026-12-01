@@ -1,6 +1,7 @@
 ﻿@using JM.UI.Client.Services
 @using JM.UI.Client.Pages.Dialog.Common
 @using JM.UI.Entities.Models
+@using JM.UI.Entities.Model.Navigation
 @using JM.UI.Entities.Model.Stores
 @using JM.UI.Entities.Model.Users
 @using JM.UI.Service.UnitOfWork
@@ -369,23 +370,14 @@ private async Task PerformLogout()
         Console.WriteLine("═══════════════════════════════════");
         Console.WriteLine("🔓 Attempting logout...");
 
-        // Clear token using TokenService
+        // T3.3: single logout path - ClearTokenAsync now clears everything
+        // (Credentials, RefreshToken, UserId, UserInfo, CompanyId, Permissions, StoreId).
         await tokenService.ClearTokenAsync();
-
-        Console.WriteLine("✅ Token cleared successfully");
-
-        // Clear all session storage
-        await sessionStorage.DeleteAsync("UserId");
-        await sessionStorage.DeleteAsync("UserInfo");
-        await sessionStorage.DeleteAsync("CompanyId");
-
-        Console.WriteLine("✅ All session data cleared");
 
         // Notify authentication state changed
         if (AuthStateProvider is CustomAuthenticationStateProvider customAuthProvider)
         {
             customAuthProvider.NotifyUserLogout();
-            Console.WriteLine("✅ Authentication state updated");
         }
 
         Console.WriteLine("✅ Logout successful!");

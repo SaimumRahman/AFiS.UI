@@ -1,11 +1,12 @@
 @using JM.UI.Client.Services
-@using JM.UI.Entities.Model.GroupRoutePermission
-@using JM.UI.Entities.Models
+@using JM.UI.Entities.Model.Navigation
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
-@using Newtonsoft.Json
+@using System.Net.Http.Json
 
-@inject ExampleService ExampleService
+@inject IHttpClientFactory HttpClientFactory
+@inject ITokenService TokenService
 @inject ProtectedLocalStorage _localStorage
+@inject NavigationManager NavigationManager
 
 <div style="padding: 1rem">
     <RadzenTextBox id="find"
@@ -19,142 +20,151 @@
 
 <div style="flex: 1; overflow: auto">
     <RadzenPanelMenu Match="NavLinkMatch.Prefix" Multiple="false">
-
-        @if (examples != null)
+        @if (_menu != null)
         {
-            @foreach (var category in examples)
-            {
-                if (category.Children != null)
-                {
-                    <NavigationItem @key=category Example=@category>
-
-                        @foreach (var example in category.Children)
-                        {
-                            if (example.Children != null)
-                            {
-                                <NavigationItem @key=example Example=@example>
-
-                                    @foreach (var child in example.Children)
-                                    {
-                                        <NavigationItem @key=child Example=@child />
-                                    }
-
-                                </NavigationItem>
-                            }
-                            else
-                            {
-                                <NavigationItem @key=example Example=@example />
-                            }
-                        }
-
-                    </NavigationItem>
-                }
-                else
-                {
-                    <NavigationItem @key=category Example=@category />
-                }
-            }
+            @RenderMenu(_filteredMenu)
         }
-
     </RadzenPanelMenu>
 </div>
 
 @code {
-
-    IEnumerable<Example> examples;
-    private bool _firstRender = true;
+    private List<MenuItemDTO> _menu = new();
+    private List<MenuItemDTO> _filteredMenu = new();
+    private List<MenuItemDTO> _lastKnownMenu = new();
+    private string _searchTerm = string.Empty;
+    private bool _loaded;
 
     protected override async Task OnInitializedAsync()
     {
-        // Set examples to all examples during initialization
-        // Permission filtering will happen in OnAfterRenderAsync when JS interop is available
-        examples = ExampleService.Examples;
+        // Fail-closed: empty until loaded.
+        _menu = new List<MenuItemDTO>();
+        _filteredMenu = new List<MenuItemDTO>();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            _firstRender = false;
-
-            if (await GetUserInfoAsync() == 1)
-            {
-                return;
-            }
-
-            var storageResult = await _localStorage.GetAsync<string>("Permissions");
-
-            if (string.IsNullOrWhiteSpace(storageResult.Value))
-            {
-                return;
-            }
-
-            var permissions = JsonConvert.DeserializeObject<List<GroupRoutePermissionModelDTO>>(storageResult.Value);
-
-            if (permissions != null && permissions.Any())
-            {
-                var permittedRoutes = permissions
-                    .Select(p => p.Route)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var allExamples = ExampleService.Examples;
-
-                examples = FilterExamples(allExamples, permittedRoutes).ToList();
-                await InvokeAsync(StateHasChanged);
-            }
+            await LoadMenuAsync();
+            await InvokeAsync(StateHasChanged);
         }
     }
 
+    private async Task LoadMenuAsync()
+    {
+        try
+        {
+            await TokenService.InitializeTokenAsync();
+            var client = HttpClientFactory.CreateClient("MainApi");
+            var token = await TokenService.GetTokenAsync();
+            if (!string.IsNullOrEmpty(token))
+            {
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            }
+            var response = await client.GetAsync("api/Navigation/menu");
+            if (response.IsSuccessStatusCode)
+            {
+                var items = await response.Content.ReadFromJsonAsync<List<MenuItemDTO>>();
+                if (items != null && items.Any())
+                {
+                    _menu = items;
+                    _lastKnownMenu = items;
+                }
+                else
+                {
+                    // Fail closed: empty (or last-known-good).
+                    _menu = _lastKnownMenu.Any() ? _lastKnownMenu : new List<MenuItemDTO>();
+                }
+            }
+            else
+            {
+                _menu = _lastKnownMenu.Any() ? _lastKnownMenu : new List<MenuItemDTO>();
+            }
+        }
+        catch
+        {
+            // Fail closed: last-known-good, else empty. Never the full tree.
+            _menu = _lastKnownMenu.Any() ? _lastKnownMenu : new List<MenuItemDTO>();
+        }
 
-    private IEnumerable<Example> FilterExamples(IEnumerable<Example> source, HashSet<string> permittedRoutes)
+        ApplyFilter();
+        _loaded = true;
+    }
+
+    private void ApplyFilter()
+    {
+        _filteredMenu = string.IsNullOrWhiteSpace(_searchTerm)
+            ? _menu
+            : FilterByText(_menu, _searchTerm).ToList();
+    }
+
+    private IEnumerable<MenuItemDTO> FilterByText(IEnumerable<MenuItemDTO> source, string term)
     {
         foreach (var item in source)
         {
-            var filteredChildren = item.Children != null
-                ? FilterExamples(item.Children, permittedRoutes).ToList()
-                : new List<Example>();
-
-            if (permittedRoutes.Contains(item.Path) || filteredChildren.Any())
+            var childMatches = item.Children != null ? FilterByText(item.Children, term).ToList() : new List<MenuItemDTO>();
+            var selfMatch = (item.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+                         || (item.Path?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+                         || (item.Tags != null && item.Tags.Any(t => t.Contains(term, StringComparison.OrdinalIgnoreCase)));
+            if (selfMatch || childMatches.Any())
             {
-                yield return new Example
+                yield return new MenuItemDTO
                 {
-                    New = item.New,
-                    Updated = item.Updated,
-                    Pro = item.Pro,
+                    RouteId = item.RouteId,
+                    RouteKey = item.RouteKey,
                     Name = item.Name,
-                    Icon = item.Icon,
                     Path = item.Path,
-                    Title = item.Title,
-                    Description = item.Description,
-                    Expanded = item.Expanded,
+                    Icon = item.Icon,
+                    SortOrder = item.SortOrder,
+                    IsNew = item.IsNew,
+                    IsUpdated = item.IsUpdated,
+                    IsPro = item.IsPro,
                     Tags = item.Tags,
-                    Toc = item.Toc,
-                    Children = filteredChildren
+                    Children = selfMatch ? item.Children : childMatches
                 };
             }
         }
     }
 
-
     void FilterPanelMenu(ChangeEventArgs args)
     {
-        var term = args.Value?.ToString();
-
-        examples = string.IsNullOrWhiteSpace(term)
-            ? ExampleService.Examples
-            : ExampleService.Filter(term);
+        _searchTerm = args.Value?.ToString() ?? string.Empty;
+        ApplyFilter();
+        StateHasChanged();
     }
-    private async Task<int> GetUserInfoAsync()
+
+    private RenderFragment RenderMenu(List<MenuItemDTO> items) => builder =>
     {
-        // Try to get UserId from claims
-        var userInfoResult = await _localStorage.GetAsync<string>("UserId");
-
-        if (!string.IsNullOrEmpty(userInfoResult.Value))
+        foreach (var item in items)
         {
-            var userInfo = JsonConvert.DeserializeObject<string>(userInfoResult.Value);
-            var sd = userInfo.ToString();
-            return Convert.ToInt32(sd);
+            if (item.Children != null && item.Children.Any())
+            {
+                builder.OpenComponent<RadzenPanelMenuItem>(0);
+                builder.AddAttribute(1, "Text", item.Name);
+                builder.AddAttribute(2, "Icon", item.Icon);
+                builder.AddAttribute(3, "Expanded", false);
+                builder.AddAttribute(4, "ChildContent", (RenderFragment)(childBuilder =>
+                {
+                    childBuilder.AddContent(0, RenderMenu(item.Children));
+                }));
+                builder.CloseComponent();
+            }
+            else
+            {
+                builder.OpenComponent<RadzenPanelMenuItem>(0);
+                builder.AddAttribute(1, "Text", item.Name);
+                builder.AddAttribute(2, "Icon", item.Icon);
+                if (!string.IsNullOrEmpty(item.Path))
+                {
+                    builder.AddAttribute(3, "Path", GetUrl(item.Path));
+                }
+                builder.CloseComponent();
+            }
         }
+    };
 
-        return 0;
+    string GetUrl(string path)
+    {
+        return $"{path}{new Uri(NavigationManager.Uri).Query}";
     }
 }
