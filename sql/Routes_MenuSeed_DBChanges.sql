@@ -4,7 +4,7 @@ SET ANSI_NULLS ON;
 GO
 UPDATE dbo.Routes SET
   RouteKey = '/Dashboard',
-  Icon = N'εóè',
+  Icon = N'home',
   SortOrder = 1,
   IsMenuItem = 1,
   MenuTitle = N'Dashboard',
@@ -16,7 +16,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/Dashboard' OR RouteName = N'Dashboard';
 UPDATE dbo.Routes SET
   RouteKey = '/AdminDashboard',
-  Icon = N'εóè',
+  Icon = N'dashboard',
   SortOrder = 2,
   IsMenuItem = 1,
   MenuTitle = N'Admin MD Dashboard',
@@ -28,10 +28,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/AdminDashboard' OR RouteName = N'Admin MD Dashboard';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Company Setup' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Company Setup', NULL, 1, 'CAT:Company Setup:0', NULL, N'εƒ▒', 3, 0, N'Company Setup', NULL, NULL, 0, 0, 0);
+VALUES (N'Company Setup', NULL, 1, 'CAT:Company Setup:0', NULL, N'domain', 3, 0, N'Company Setup', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/CompanyList',
-  Icon = N'εƒ▒',
+  Icon = N'business',
   SortOrder = 4,
   IsMenuItem = 1,
   MenuTitle = N'Companies',
@@ -43,7 +43,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CompanyList' OR RouteName = N'Companies';
 UPDATE dbo.Routes SET
   RouteKey = '/StoreList',
-  Icon = N'εú┤',
+  Icon = N'storefront',
   SortOrder = 5,
   IsMenuItem = 1,
   MenuTitle = N'Branches',
@@ -55,7 +55,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/StoreList' OR RouteName = N'Branches / Stores';
 UPDATE dbo.Routes SET
   RouteKey = '/CostCenterList',
-  Icon = N'ε¿╗',
+  Icon = N'apartment',
   SortOrder = 6,
   IsMenuItem = 1,
   MenuTitle = N'Cost Centers',
@@ -67,10 +67,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CostCenterList' OR RouteName = N'Cost Centers';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Discount' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Discount', NULL, 1, 'CAT:Discount:0', NULL, N'εúÆ', 7, 0, N'Discount', NULL, NULL, 0, 0, 0);
+VALUES (N'Discount', NULL, 1, 'CAT:Discount:0', NULL, N'percent', 7, 0, N'Discount', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/DiscountManagerList',
-  Icon = N'εúÆ',
+  Icon = N'percent',
   SortOrder = 8,
   IsMenuItem = 1,
   MenuTitle = N'General Discount',
@@ -82,7 +82,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/DiscountManagerList' OR RouteName = N'General Discount';
 UPDATE dbo.Routes SET
   RouteKey = '/CouponList',
-  Icon = N'εúÆ',
+  Icon = N'confirmation_number',
   SortOrder = 9,
   IsMenuItem = 1,
   MenuTitle = N'Coupons',
@@ -94,10 +94,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CouponList' OR RouteName = N'Coupon Setup';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Human Resources' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Human Resources', NULL, 1, 'CAT:Human Resources:0', NULL, N'εƒ╜', 10, 0, N'Human Resources', NULL, NULL, 0, 0, 0);
+VALUES (N'Human Resources', NULL, 1, 'CAT:Human Resources:0', NULL, N'groups', 10, 0, N'Human Resources', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/EmployeeList',
-  Icon = N'εƒ╜',
+  Icon = N'badge',
   SortOrder = 11,
   IsMenuItem = 1,
   MenuTitle = N'Employees',
@@ -109,7 +109,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/EmployeeList' OR RouteName = N'Employees';
 UPDATE dbo.Routes SET
   RouteKey = '/DesignationList',
-  Icon = N'ε¥ë',
+  Icon = N'badge',
   SortOrder = 12,
   IsMenuItem = 1,
   MenuTitle = N'Designations',
@@ -121,7 +121,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/DesignationList' OR RouteName = N'Designations';
 UPDATE dbo.Routes SET
   RouteKey = '/ShiftList',
-  Icon = N'εúû',
+  Icon = N'schedule',
   SortOrder = 13,
   IsMenuItem = 1,
   MenuTitle = N'Work Shifts',
@@ -133,7 +133,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ShiftList' OR RouteName = N'Shifts';
 UPDATE dbo.Routes SET
   RouteKey = '/CustomerDetailsList',
-  Icon = N'εƒ╜',
+  Icon = N'people',
   SortOrder = 14,
   IsMenuItem = 1,
   MenuTitle = N'Customer Details',
@@ -145,7 +145,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CustomerDetailsList' OR RouteName = N'Customer Details';
 UPDATE dbo.Routes SET
   RouteKey = '/MembershipTypeList',
-  Icon = N'εƒ╜',
+  Icon = N'card_membership',
   SortOrder = 15,
   IsMenuItem = 1,
   MenuTitle = N'Membership Types',
@@ -157,7 +157,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/MembershipTypeList' OR RouteName = N'Membership Types';
 UPDATE dbo.Routes SET
   RouteKey = '/TodoDashboard',
-  Icon = N'εú»',
+  Icon = N'checklist',
   SortOrder = 16,
   IsMenuItem = 1,
   MenuTitle = N'To-Do List Dashboard',
@@ -169,13 +169,13 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/TodoDashboard' OR RouteName = N'To Do List';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Products & Inventory' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Products & Inventory', NULL, 1, 'CAT:Products & Inventory:0', NULL, N'εúÆ', 17, 0, N'Products & Inventory', NULL, NULL, 0, 0, 0);
+VALUES (N'Products & Inventory', NULL, 1, 'CAT:Products & Inventory:0', NULL, N'inventory_2', 17, 0, N'Products & Inventory', NULL, NULL, 0, 0, 0);
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Item Attributes' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Item Attributes', NULL, 1, 'CAT:Item Attributes:1', NULL, N'εúÆ', 18, 0, N'Item Attributes', N'Manage product attributes like colors, groups and designs', N'attribute,product,inventory', 0, 0, 0);
+VALUES (N'Item Attributes', NULL, 1, 'CAT:Item Attributes:1', NULL, N'category', 18, 0, N'Item Attributes', N'Manage product attributes like colors, groups and designs', N'attribute,product,inventory', 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/ColorsList',
-  Icon = N'εÅ¿',
+  Icon = N'palette',
   SortOrder = 19,
   IsMenuItem = 1,
   MenuTitle = N'Colors',
@@ -187,7 +187,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ColorsList' OR RouteName = N'Colors';
 UPDATE dbo.Routes SET
   RouteKey = '/GroupsList',
-  Icon = N'εƒ╜',
+  Icon = N'groups',
   SortOrder = 20,
   IsMenuItem = 1,
   MenuTitle = N'Groups',
@@ -199,7 +199,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/GroupsList' OR RouteName = N'Groups';
 UPDATE dbo.Routes SET
   RouteKey = '/SubGroupsList',
-  Icon = N'εù¢',
+  Icon = N'category',
   SortOrder = 21,
   IsMenuItem = 1,
   MenuTitle = N'SubGroups',
@@ -211,7 +211,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SubGroupsList' OR RouteName = N'Products';
 UPDATE dbo.Routes SET
   RouteKey = '/DesignsList',
-  Icon = N'εÉƒ',
+  Icon = N'design_services',
   SortOrder = 22,
   IsMenuItem = 1,
   MenuTitle = N'Designs',
@@ -223,7 +223,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/DesignsList' OR RouteName = N'Sub Products';
 UPDATE dbo.Routes SET
   RouteKey = '/MesurementUnitsList',
-  Icon = N'εÉ£',
+  Icon = N'straighten',
   SortOrder = 23,
   IsMenuItem = 1,
   MenuTitle = N'Measurement Units',
@@ -235,7 +235,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/MesurementUnitsList' OR RouteName = N'Measurement Units';
 UPDATE dbo.Routes SET
   RouteKey = '/ItemsList',
-  Icon = N'εå╜',
+  Icon = N'inventory',
   SortOrder = 24,
   IsMenuItem = 1,
   MenuTitle = N'Items',
@@ -247,7 +247,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ItemsList' OR RouteName = N'Items';
 UPDATE dbo.Routes SET
   RouteKey = '/SizesList',
-  Icon = N'εúÆ',
+  Icon = N'straighten',
   SortOrder = 25,
   IsMenuItem = 1,
   MenuTitle = N'Sizes',
@@ -259,7 +259,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SizesList' OR RouteName = N'Sizes';
 UPDATE dbo.Routes SET
   RouteKey = '/StockOpeningList',
-  Icon = N'εú╣',
+  Icon = N'inventory',
   SortOrder = 26,
   IsMenuItem = 1,
   MenuTitle = N'Stock Opening',
@@ -271,10 +271,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/StockOpeningList' OR RouteName = N'Stock Opening';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Purchases' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Purchases', NULL, 1, 'CAT:Purchases:0', NULL, N'εúî', 27, 0, N'Purchases', NULL, NULL, 0, 0, 0);
+VALUES (N'Purchases', NULL, 1, 'CAT:Purchases:0', NULL, N'shopping_cart', 27, 0, N'Purchases', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/PurchaseList',
-  Icon = N'εúî',
+  Icon = N'shopping_cart',
   SortOrder = 28,
   IsMenuItem = 1,
   MenuTitle = N'Purchase Entry',
@@ -286,7 +286,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/PurchaseList' OR RouteName = N'Purchase';
 UPDATE dbo.Routes SET
   RouteKey = '/PurchaseDraftList',
-  Icon = N'εúî',
+  Icon = N'shopping_cart',
   SortOrder = 29,
   IsMenuItem = 1,
   MenuTitle = N'Purchase Drafts',
@@ -298,7 +298,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/PurchaseDraftList' OR RouteName = N'Purchase Drafts';
 UPDATE dbo.Routes SET
   RouteKey = '/BarcodePrint',
-  Icon = N'εí│',
+  Icon = N'qr_code_scanner',
   SortOrder = 30,
   IsMenuItem = 1,
   MenuTitle = N'Barcode Print',
@@ -310,10 +310,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/BarcodePrint' OR RouteName = N'Barcode Print';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Transfer' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Transfer', NULL, 1, 'CAT:Transfer:0', NULL, N'εÉè', 31, 0, N'Transfer', NULL, NULL, 0, 0, 0);
+VALUES (N'Transfer', NULL, 1, 'CAT:Transfer:0', NULL, N'local_shipping', 31, 0, N'Transfer', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/ItemTransferEntry',
-  Icon = N'εÉè',
+  Icon = N'local_shipping',
   SortOrder = 32,
   IsMenuItem = 1,
   MenuTitle = N'New Item Transfer',
@@ -325,7 +325,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ItemTransferEntry' OR RouteName = N'New Transfer';
 UPDATE dbo.Routes SET
   RouteKey = '/ItemsTransferList',
-  Icon = N'εÉè',
+  Icon = N'local_shipping',
   SortOrder = 33,
   IsMenuItem = 1,
   MenuTitle = N'Items Transfer List',
@@ -337,7 +337,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ItemsTransferList' OR RouteName = N'Transfer List';
 UPDATE dbo.Routes SET
   RouteKey = '/UndispatchedTransferList',
-  Icon = N'εÉè',
+  Icon = N'local_shipping',
   SortOrder = 34,
   IsMenuItem = 1,
   MenuTitle = N'Undispatched Transfer List',
@@ -349,7 +349,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/UndispatchedTransferList' OR RouteName = N'Dispatch';
 UPDATE dbo.Routes SET
   RouteKey = '/DispatchedTransferList',
-  Icon = N'εÉè',
+  Icon = N'local_shipping',
   SortOrder = 35,
   IsMenuItem = 1,
   MenuTitle = N'Dispatched Transfer List',
@@ -361,7 +361,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/DispatchedTransferList' OR RouteName = N'TR Receive';
 UPDATE dbo.Routes SET
   RouteKey = '/InvRequisitionList',
-  Icon = N'εí│',
+  Icon = N'description',
   SortOrder = 36,
   IsMenuItem = 1,
   MenuTitle = N'Requisition',
@@ -373,10 +373,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/InvRequisitionList' OR RouteName = N'Requisition';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Sales' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Sales', NULL, 1, 'CAT:Sales:0', NULL, N'εòÿ', 37, 0, N'Sales', NULL, NULL, 0, 0, 0);
+VALUES (N'Sales', NULL, 1, 'CAT:Sales:0', NULL, N'point_of_sale', 37, 0, N'Sales', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/SalesPOS',
-  Icon = N'εòÿ',
+  Icon = N'point_of_sale',
   SortOrder = 38,
   IsMenuItem = 1,
   MenuTitle = N'POS',
@@ -388,7 +388,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SalesPOS' OR RouteName = N'POS';
 UPDATE dbo.Routes SET
   RouteKey = '/CounterClosing',
-  Icon = N'εòÿ',
+  Icon = N'point_of_sale',
   SortOrder = 39,
   IsMenuItem = 1,
   MenuTitle = N'POS',
@@ -400,10 +400,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CounterClosing' OR RouteName = N'Counter Closing';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Suppliers' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Suppliers', NULL, 1, 'CAT:Suppliers:0', NULL, N'εòÿ', 40, 0, N'Suppliers', NULL, NULL, 0, 0, 0);
+VALUES (N'Suppliers', NULL, 1, 'CAT:Suppliers:0', NULL, N'storefront', 40, 0, N'Suppliers', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/SuppliersList',
-  Icon = N'εòÿ',
+  Icon = N'storefront',
   SortOrder = 41,
   IsMenuItem = 1,
   MenuTitle = N'Suppliers',
@@ -415,7 +415,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SuppliersList' OR RouteName = N'Suppliers';
 UPDATE dbo.Routes SET
   RouteKey = '/SupplierPaymentsList',
-  Icon = N'εóí',
+  Icon = N'payments',
   SortOrder = 42,
   IsMenuItem = 1,
   MenuTitle = N'Supplier Payments',
@@ -427,7 +427,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SupplierPaymentsList' OR RouteName = N'Supplier Payments';
 UPDATE dbo.Routes SET
   RouteKey = '/SupplierLedger',
-  Icon = N'εú┤',
+  Icon = N'account_balance',
   SortOrder = 43,
   IsMenuItem = 1,
   MenuTitle = N'Supplier Ledger',
@@ -439,7 +439,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SupplierLedger' OR RouteName = N'Supplier Ledger';
 UPDATE dbo.Routes SET
   RouteKey = '/SupplierOutstanding',
-  Icon = N'εí¥',
+  Icon = N'request_quote',
   SortOrder = 44,
   IsMenuItem = 1,
   MenuTitle = N'Supplier Outstanding',
@@ -451,10 +451,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SupplierOutstanding' OR RouteName = N'Outstanding';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Accounting Setup' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Accounting Setup', NULL, 1, 'CAT:Accounting Setup:0', NULL, N'εó░', 45, 0, N'Accounting Setup', NULL, NULL, 0, 0, 0);
+VALUES (N'Accounting Setup', NULL, 1, 'CAT:Accounting Setup:0', NULL, N'account_balance', 45, 0, N'Accounting Setup', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/FinancialAccountsList',
-  Icon = N'εó░',
+  Icon = N'account_balance',
   SortOrder = 46,
   IsMenuItem = 1,
   MenuTitle = N'Account Groups',
@@ -466,7 +466,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/FinancialAccountsList' OR RouteName = N'Financial Accounts';
 UPDATE dbo.Routes SET
   RouteKey = '/ChartOfAccountsList',
-  Icon = N'εó░',
+  Icon = N'account_balance',
   SortOrder = 47,
   IsMenuItem = 1,
   MenuTitle = N'Chart of Accounts',
@@ -478,7 +478,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ChartOfAccountsList' OR RouteName = N'Chart of Accounts';
 UPDATE dbo.Routes SET
   RouteKey = '/BanksList',
-  Icon = N'εó░',
+  Icon = N'account_balance',
   SortOrder = 48,
   IsMenuItem = 1,
   MenuTitle = N'Account Groups',
@@ -490,7 +490,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/BanksList' OR RouteName = N'Banks';
 UPDATE dbo.Routes SET
   RouteKey = '/DailyExpenses',
-  Icon = N'εó░',
+  Icon = N'receipt_long',
   SortOrder = 49,
   IsMenuItem = 1,
   MenuTitle = N'Daily Expenses',
@@ -502,7 +502,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/DailyExpenses' OR RouteName = N'Daily Expense Entry';
 UPDATE dbo.Routes SET
   RouteKey = '/PostLedger',
-  Icon = N'εó░',
+  Icon = N'receipt_long',
   SortOrder = 50,
   IsMenuItem = 1,
   MenuTitle = N'Post Ledger',
@@ -514,7 +514,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/PostLedger' OR RouteName = N'Post Ledger';
 UPDATE dbo.Routes SET
   RouteKey = '/OpeningBalance',
-  Icon = N'εó░',
+  Icon = N'account_balance',
   SortOrder = 51,
   IsMenuItem = 1,
   MenuTitle = N'Opening Balance',
@@ -526,7 +526,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/OpeningBalance' OR RouteName = N'Opening Balance';
 UPDATE dbo.Routes SET
   RouteKey = '/ManualJournalList',
-  Icon = N'εó░',
+  Icon = N'menu_book',
   SortOrder = 52,
   IsMenuItem = 1,
   MenuTitle = N'Manual Journal',
@@ -538,7 +538,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ManualJournalList' OR RouteName = N'Manual Journal';
 UPDATE dbo.Routes SET
   RouteKey = '/ContraEntry',
-  Icon = N'εó░',
+  Icon = N'swap_horiz',
   SortOrder = 53,
   IsMenuItem = 1,
   MenuTitle = N'Contra Entry',
@@ -550,7 +550,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ContraEntry' OR RouteName = N'Contra Entry';
 UPDATE dbo.Routes SET
   RouteKey = '/PosSettlement',
-  Icon = N'εó░',
+  Icon = N'payments',
   SortOrder = 54,
   IsMenuItem = 1,
   MenuTitle = N'POS / MFS Settlement',
@@ -562,7 +562,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/PosSettlement' OR RouteName = N'POS / MFS Settlement';
 UPDATE dbo.Routes SET
   RouteKey = '/CashSwap',
-  Icon = N'εó░',
+  Icon = N'swap_horiz',
   SortOrder = 55,
   IsMenuItem = 1,
   MenuTitle = N'Cash Swap',
@@ -574,7 +574,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CashSwap' OR RouteName = N'Cash Swap';
 UPDATE dbo.Routes SET
   RouteKey = '/BranchLoan',
-  Icon = N'εó░',
+  Icon = N'account_balance',
   SortOrder = 56,
   IsMenuItem = 1,
   MenuTitle = N'Branch Loan',
@@ -586,10 +586,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/BranchLoan' OR RouteName = N'Branch Loan';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'CRM' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'CRM', NULL, 1, 'CAT:CRM:0', NULL, N'εó░', 57, 0, N'CRM', NULL, NULL, 0, 0, 0);
+VALUES (N'CRM', NULL, 1, 'CAT:CRM:0', NULL, N'people', 57, 0, N'CRM', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/CustomerDetailsList',
-  Icon = N'εó░',
+  Icon = N'people',
   SortOrder = 58,
   IsMenuItem = 1,
   MenuTitle = N'Account Groups',
@@ -601,10 +601,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CustomerDetailsList' OR RouteName = N'Registration';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Stock Reports' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Stock Reports', NULL, 1, 'CAT:Stock Reports:0', NULL, N'εú╣', 59, 0, N'Stock Reports', NULL, NULL, 0, 0, 0);
+VALUES (N'Stock Reports', NULL, 1, 'CAT:Stock Reports:0', NULL, N'inventory', 59, 0, N'Stock Reports', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/CurrentStockReport',
-  Icon = N'εú╣',
+  Icon = N'inventory',
   SortOrder = 60,
   IsMenuItem = 1,
   MenuTitle = N'Current Stock Report',
@@ -616,7 +616,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CurrentStockReport' OR RouteName = N'Current Stock';
 UPDATE dbo.Routes SET
   RouteKey = '/StockLedger',
-  Icon = N'εú╣',
+  Icon = N'inventory',
   SortOrder = 61,
   IsMenuItem = 1,
   MenuTitle = N'Stock Ledger',
@@ -628,7 +628,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/StockLedger' OR RouteName = N'Stock Ledger';
 UPDATE dbo.Routes SET
   RouteKey = '/ItemStatement',
-  Icon = N'εú╣',
+  Icon = N'inventory',
   SortOrder = 62,
   IsMenuItem = 1,
   MenuTitle = N'Item Statement',
@@ -640,7 +640,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ItemStatement' OR RouteName = N'Item Statement';
 UPDATE dbo.Routes SET
   RouteKey = '/ProfitLossReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 63,
   IsMenuItem = 1,
   MenuTitle = N'Profit / Loss Report',
@@ -652,7 +652,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ProfitLossReport' OR RouteName = N'Profit / Loss';
 UPDATE dbo.Routes SET
   RouteKey = '/BookingReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 64,
   IsMenuItem = 1,
   MenuTitle = N'Booking Report',
@@ -664,7 +664,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/BookingReport' OR RouteName = N'Booking Report';
 UPDATE dbo.Routes SET
   RouteKey = '/CustomerSalesReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 65,
   IsMenuItem = 1,
   MenuTitle = N'Customer-wise Sales Report',
@@ -676,7 +676,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CustomerSalesReport' OR RouteName = N'Customer-wise Sales Report';
 UPDATE dbo.Routes SET
   RouteKey = '/CustomerWiseSalesDetailReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 66,
   IsMenuItem = 1,
   MenuTitle = N'Customer-wise Sales - Detail Report',
@@ -688,7 +688,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CustomerWiseSalesDetailReport' OR RouteName = N'Customer-wise Sales Detail';
 UPDATE dbo.Routes SET
   RouteKey = '/ExchangeReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 67,
   IsMenuItem = 1,
   MenuTitle = N'Exchange Report',
@@ -700,7 +700,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ExchangeReport' OR RouteName = N'Exchange Report';
 UPDATE dbo.Routes SET
   RouteKey = '/GroupWiseSalesSummaryReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 68,
   IsMenuItem = 1,
   MenuTitle = N'Group-wise Sales Summary Report',
@@ -712,7 +712,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/GroupWiseSalesSummaryReport' OR RouteName = N'Group-wise Sales Summary';
 UPDATE dbo.Routes SET
   RouteKey = '/GroupWiseSalesDetailsReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 69,
   IsMenuItem = 1,
   MenuTitle = N'Group-wise Sales - Details Report',
@@ -724,7 +724,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/GroupWiseSalesDetailsReport' OR RouteName = N'Group-wise Sales Details';
 UPDATE dbo.Routes SET
   RouteKey = '/InvoiceWiseSaleSummaryReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 70,
   IsMenuItem = 1,
   MenuTitle = N'Invoice-wise Sale Summary Report',
@@ -736,7 +736,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/InvoiceWiseSaleSummaryReport' OR RouteName = N'Invoice-wise Sale Summary';
 UPDATE dbo.Routes SET
   RouteKey = '/PayTypeWiseSalesDetailsReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 71,
   IsMenuItem = 1,
   MenuTitle = N'Pay Type-wise Sales - Details Report',
@@ -748,7 +748,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/PayTypeWiseSalesDetailsReport' OR RouteName = N'Pay Type-wise Sales Details';
 UPDATE dbo.Routes SET
   RouteKey = '/PurchaseDetailReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 72,
   IsMenuItem = 1,
   MenuTitle = N'Purchase Detail Report',
@@ -760,7 +760,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/PurchaseDetailReport' OR RouteName = N'Purchase Detail';
 UPDATE dbo.Routes SET
   RouteKey = '/SalesmanWiseDetailedReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 73,
   IsMenuItem = 1,
   MenuTitle = N'Salesman-wise Detailed Report',
@@ -772,7 +772,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SalesmanWiseDetailedReport' OR RouteName = N'Salesman-wise Detailed';
 UPDATE dbo.Routes SET
   RouteKey = '/SalesmanWiseSummaryReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 74,
   IsMenuItem = 1,
   MenuTitle = N'Salesman-wise Summary Report',
@@ -784,7 +784,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SalesmanWiseSummaryReport' OR RouteName = N'Salesman-wise Summary';
 UPDATE dbo.Routes SET
   RouteKey = '/SalesComparisonReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 75,
   IsMenuItem = 1,
   MenuTitle = N'Branch Sales Comparison Report',
@@ -796,7 +796,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SalesComparisonReport' OR RouteName = N'Branch Sales Comparison';
 UPDATE dbo.Routes SET
   RouteKey = '/SalesBookingReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 76,
   IsMenuItem = 1,
   MenuTitle = N'Sales & Booking Report',
@@ -808,7 +808,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SalesBookingReport' OR RouteName = N'Sales & Booking Report';
 UPDATE dbo.Routes SET
   RouteKey = '/SaleAnalysisReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 77,
   IsMenuItem = 1,
   MenuTitle = N'Sale Analysis Report (Fast / Slow Selling)',
@@ -820,7 +820,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SaleAnalysisReport' OR RouteName = N'Sale Analysis Report';
 UPDATE dbo.Routes SET
   RouteKey = '/CollectionSummaryReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 78,
   IsMenuItem = 1,
   MenuTitle = N'Collection Summary',
@@ -832,7 +832,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/CollectionSummaryReport' OR RouteName = N'Collection Summary';
 UPDATE dbo.Routes SET
   RouteKey = '/StockAgingReport',
-  Icon = N'εú╣',
+  Icon = N'assessment',
   SortOrder = 79,
   IsMenuItem = 1,
   MenuTitle = N'Stock Aging Report',
@@ -844,10 +844,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/StockAgingReport' OR RouteName = N'Stock Aging';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Accounting Reports' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Accounting Reports', NULL, 1, 'CAT:Accounting Reports:0', NULL, N'εó░', 80, 0, N'Accounting Reports', NULL, NULL, 0, 0, 0);
+VALUES (N'Accounting Reports', NULL, 1, 'CAT:Accounting Reports:0', NULL, N'assessment', 80, 0, N'Accounting Reports', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/AccountingTrialBalance',
-  Icon = N'εó░',
+  Icon = N'assessment',
   SortOrder = 81,
   IsMenuItem = 1,
   MenuTitle = N'Trial Balance',
@@ -859,7 +859,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/AccountingTrialBalance' OR RouteName = N'Trial Balance';
 UPDATE dbo.Routes SET
   RouteKey = '/AccountingGeneralLedger',
-  Icon = N'εó░',
+  Icon = N'assessment',
   SortOrder = 82,
   IsMenuItem = 1,
   MenuTitle = N'General Ledger',
@@ -871,7 +871,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/AccountingGeneralLedger' OR RouteName = N'General Ledger';
 UPDATE dbo.Routes SET
   RouteKey = '/AccountingPartyBalance',
-  Icon = N'εó░',
+  Icon = N'assessment',
   SortOrder = 83,
   IsMenuItem = 1,
   MenuTitle = N'Party Balance',
@@ -883,7 +883,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/AccountingPartyBalance' OR RouteName = N'Party Balance';
 UPDATE dbo.Routes SET
   RouteKey = '/AccountingBalanceRollup',
-  Icon = N'εó░',
+  Icon = N'assessment',
   SortOrder = 84,
   IsMenuItem = 1,
   MenuTitle = N'Balance Rollup (Group Summary)',
@@ -895,10 +895,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/AccountingBalanceRollup' OR RouteName = N'Balance Rollup';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Security & Access' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Security & Access', NULL, 1, 'CAT:Security & Access:0', NULL, N'εóù', 85, 0, N'Security & Access', NULL, NULL, 0, 0, 0);
+VALUES (N'Security & Access', NULL, 1, 'CAT:Security & Access:0', NULL, N'security', 85, 0, N'Security & Access', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/GroupRoleList',
-  Icon = N'εúô',
+  Icon = N'admin_panel_settings',
   SortOrder = 86,
   IsMenuItem = 1,
   MenuTitle = N'Group Roles',
@@ -910,7 +910,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/GroupRoleList' OR RouteName = N'Group Roles';
 UPDATE dbo.Routes SET
   RouteKey = '/UserGroupList',
-  Icon = N'εƒ╜',
+  Icon = N'groups',
   SortOrder = 87,
   IsMenuItem = 1,
   MenuTitle = N'User Group Assignment',
@@ -922,7 +922,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/UserGroupList' OR RouteName = N'User Groups';
 UPDATE dbo.Routes SET
   RouteKey = '/GroupRoutePermissionAdd',
-  Icon = N'εƒ╜',
+  Icon = N'route',
   SortOrder = 88,
   IsMenuItem = 1,
   MenuTitle = N'Route Permissions',
@@ -934,7 +934,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/GroupRoutePermissionAdd' OR RouteName = N'Route Permissions';
 UPDATE dbo.Routes SET
   RouteKey = '/GroupActionPermissionsAdd',
-  Icon = N'εƒ╜',
+  Icon = N'rule',
   SortOrder = 89,
   IsMenuItem = 1,
   MenuTitle = N'Action Permissions',
@@ -946,10 +946,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/GroupActionPermissionsAdd' OR RouteName = N'Action Permissions';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Appearance' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Appearance', NULL, 1, 'CAT:Appearance:0', NULL, N'εÅ¿', 90, 0, N'Appearance', NULL, NULL, 0, 0, 0);
+VALUES (N'Appearance', NULL, 1, 'CAT:Appearance:0', NULL, N'palette', 90, 0, N'Appearance', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/ColorsList',
-  Icon = N'εÅ¿',
+  Icon = N'palette',
   SortOrder = 91,
   IsMenuItem = 1,
   MenuTitle = N'Color Settings',
@@ -961,10 +961,10 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/ColorsList' OR RouteName = N'Colors';
 IF NOT EXISTS (SELECT 1 FROM dbo.Routes WHERE RouteName = N'Settings' AND RoutePath IS NULL)
 INSERT INTO dbo.Routes (RouteName, RoutePath, IsActive, RouteKey, ParentRouteId, Icon, SortOrder, IsMenuItem, MenuTitle, MenuDescription, SearchTags, IsNew, IsUpdated, IsPro)
-VALUES (N'Settings', NULL, 1, 'CAT:Settings:0', NULL, N'εó╕', 92, 0, N'Settings', NULL, NULL, 0, 0, 0);
+VALUES (N'Settings', NULL, 1, 'CAT:Settings:0', NULL, N'settings', 92, 0, N'Settings', NULL, NULL, 0, 0, 0);
 UPDATE dbo.Routes SET
   RouteKey = '/SmsSettings',
-  Icon = N'εé░',
+  Icon = N'sms',
   SortOrder = 93,
   IsMenuItem = 1,
   MenuTitle = N'SMS Settings',
@@ -976,7 +976,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SmsSettings' OR RouteName = N'SMS Settings';
 UPDATE dbo.Routes SET
   RouteKey = '/SmsLog',
-  Icon = N'εóÄ',
+  Icon = N'sms',
   SortOrder = 94,
   IsMenuItem = 1,
   MenuTitle = N'SMS Log',
@@ -988,7 +988,7 @@ UPDATE dbo.Routes SET
 WHERE RoutePath = N'/SmsLog' OR RouteName = N'SMS Log';
 UPDATE dbo.Routes SET
   RouteKey = '/AuditLog',
-  Icon = N'εóÄ',
+  Icon = N'fact_check',
   SortOrder = 95,
   IsMenuItem = 1,
   MenuTitle = N'Audit Log',
