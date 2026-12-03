@@ -68,7 +68,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Discount",
+                Name = "Discounts & Promotions",
                 Icon = "\ue8d2",
                 Children = new[]
                 {
@@ -168,7 +168,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Products & Inventory",
+                Name = "Catalog & Inventory",
                 Icon = "\ue8d2",
                 Children = new[]
                 {
@@ -309,7 +309,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Transfer",
+                Name = "Stock Transfers",
                 Icon = "\ue40a",
                 Children = new[]
                 {
@@ -345,7 +345,7 @@ namespace JM.UI.Client.Services
                         Name        = "TR Receive",
                         Path        = "/DispatchedTransferList",
                         Icon        = "\ue40a",
-                        Title       = "Dispatched Transfer List",
+                        Title       = "Receive Transfer",
                         Description = "Manage completed dispatched transfers",
                         Tags        = new[] { "transfer", "dispatched", "inventory" }
                     },
@@ -366,7 +366,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Sales",
+                Name = "Sales & Expense",
                 Icon = "\ue558",
                 Children = new[]
                 {
@@ -381,10 +381,10 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
-                        Name        = "Counter Closing",
+                        Name        = "Day-End Closing",
                         Path        = "/CounterClosing",
                         Icon        = "\ue558",
-                        Title       = "POS",
+                        Title       = "Day-End Closing",
                         Description = "Manage vendor and supplier records",
                         Tags        = new[] { "supplier", "vendor" }
                     }
@@ -444,16 +444,16 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Accounting Setup",
+                Name = "Accounting Transaction",
                 Icon = "\ue8b0",
                 Children = new[]
                 {
                     new Example
                     {
-                        Name        = "Financial Accounts",
+                        Name        = "MFS / POS Setup",
                         Path        = "/FinancialAccountsList",
                         Icon        = "\ue8b0",
-                        Title       = "Account Groups",
+                        Title       = "MFS / POS Setup",
                         Description = "Organize accounts into categories and groups",
                         Tags        = new[] { "account", "group", "finance", "coa" }
                     },
@@ -468,28 +468,28 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
-                        Name        = "Banks",
+                        Name        = "Bank Account",
                         Path        = "/BanksList",
                         Icon        = "\ue8b0",
-                        Title       = "Account Groups",
+                        Title       = "Bank Account",
                         Description = "Organize accounts into categories and groups",
                         Tags        = new[] { "account", "group", "finance", "coa" }
                     },
                     new Example
                     {
-                        Name        = "Daily Expense Entry",
+                        Name        = "Expense Entry",
                         Path        = "/DailyExpenses",
                         Icon        = "\ue8b0",
-                        Title       = "Daily Expenses",
+                        Title       = "Expense Entry",
                         Description = "Record and track daily business expenses",
                         Tags        = new[] { "expense", "daily", "billing", "finance" }
                     },
                     new Example
                     {
-                        Name        = "Post Ledger",
+                        Name        = "Verify Expense",
                         Path        = "/PostLedger",
                         Icon        = "\ue8b0",
-                        Title       = "Post Ledger",
+                        Title       = "Verify Expense",
                         Description = "Review and post the day's daily expenses to the general ledger",
                         Tags        = new[] { "ledger", "post", "expense", "finance", "gl", "voucher" }
                     },
@@ -557,10 +557,10 @@ namespace JM.UI.Client.Services
                 {
                     new Example
                     {
-                        Name        = "Registration",
+                        Name        = "Customer Management",
                         Path        = "/CustomerDetailsList",
                         Icon        = "\ue8b0",
-                        Title       = "Account Groups",
+                        Title       = "Customer Management",
                         Description = "Organize accounts into categories and groups",
                         Tags        = new[] { "account", "group", "finance", "coa" }
                     }
@@ -572,7 +572,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Stock Reports",
+                Name = "Stock Report",
                 Icon = "\ue8f9",
                 Children = new[]
                 {
@@ -713,10 +713,10 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
-                        Name        = "Branch Sales Comparison",
+                        Name        = "Sales Comparison Report",
                         Path        = "/SalesComparisonReport",
                         Icon        = "\ue8f9",
-                        Title       = "Branch Sales Comparison Report",
+                        Title       = "Sales Comparison Report",
                         Description = "Per-period (day/month) gross, discount and net sales for each selected branch with a combined total column and a YTD row",
                         Tags        = new[] { "sales", "report", "branch", "comparison", "discount", "ytd" }
                     },
@@ -764,7 +764,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Accounting Reports",
+                Name = "Financial & Accounting Reports",
                 Icon = "\ue8b0",
                 Children = new[]
                 {
@@ -878,7 +878,7 @@ namespace JM.UI.Client.Services
             // Settings
             new Example
             {
-                Name = "Settings",
+                Name = "System & Logs",
                 Icon = "\ue8b8",
                 Children = new[]
                 {
