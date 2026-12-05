@@ -21,9 +21,13 @@ namespace JM.UI.Service.Reports
             var printedAt = DateTime.Now;
             var opening = p != null ? p.OpeningCash : 0m;
             var cashSales = p != null ? p.CashIncome : 0m;
-            var expenses = p != null ? p.CashOut : 0m;
+            var expenses = p != null ? (p.CashExpense + p.SupplierCashOut) : 0m;
             if (expenses == 0m && p != null && p.Expenses != null) expenses = p.Expenses.Sum(e => e.Amount);
-            var closing = opening + cashSales - expenses;
+            var otherIn = p?.OtherCashIn ?? 0m;
+            var otherOut = p?.OtherCashOut ?? 0m;
+            var manualIn = p?.ManualCashIn ?? 0m;
+            var manualOut = p?.ManualCashOut ?? 0m;
+            var closing = p != null && p.ExpectedCash != 0 ? p.ExpectedCash : (opening + cashSales + otherIn + manualIn - expenses - otherOut - manualOut);
             var counted = p != null ? (p.ActualCash ?? 0m) : 0m;
             var variance = counted - closing;
             var netSales = Sum(p?.SummaryRows, r => r.NetTotal);
@@ -140,6 +144,35 @@ namespace JM.UI.Service.Reports
                                 f.Cell().AlignRight().Text(expenses.ToString("N0")).Bold();
                             });
                         });
+
+                        col.Item().PaddingTop(8).Text("BRANCH CASH MOVEMENTS (GL)").Bold().FontSize(10);
+                        col.Item().PaddingTop(2).Table(t =>
+                        {
+                            t.ColumnsDefinition(cd =>
+                            {
+                                cd.ConstantColumn(45); cd.ConstantColumn(55); cd.ConstantColumn(60); cd.RelativeColumn(2f); cd.ConstantColumn(60); cd.ConstantColumn(60);
+                            });
+                            t.Header(h =>
+                            {
+                                foreach (var txt in new[] { "Type", "Voucher #", "Date", "Description", "Cash In", "Cash Out" })
+                                    h.Cell().Background(QuestPDF.Helpers.Colors.Grey.Lighten3).Text(txt).Bold().FontSize(8);
+                            });
+                            foreach (var r0 in (p.CashLedgerRows ?? new List<CounterCashLedgerRowDTO>()))
+                            {
+                                t.Cell().Text(r0.VoucherType).FontSize(8);
+                                t.Cell().Text(r0.VoucherNo.ToString()).FontSize(8);
+                                t.Cell().Text(r0.EntryDate.ToString("dd-MMM-yyyy")).FontSize(8);
+                                t.Cell().Text(r0.Narration).FontSize(8);
+                                t.Cell().AlignRight().Text(r0.CashIn > 0 ? r0.CashIn.ToString("N0") : "-").FontSize(8);
+                                t.Cell().AlignRight().Text(r0.CashOut > 0 ? r0.CashOut.ToString("N0") : "-").FontSize(8);
+                            }
+                            t.Footer(f =>
+                            {
+                                f.Cell().Text("TOTAL").Bold(); f.Cell().Text(""); f.Cell().Text(""); f.Cell().Text("");
+                                f.Cell().AlignRight().Text(otherIn.ToString("N0")).Bold();
+                                f.Cell().AlignRight().Text(otherOut.ToString("N0")).Bold();
+                            });
+                        });
                     });
 
                     page.Footer().Row(r =>
@@ -238,9 +271,14 @@ namespace JM.UI.Service.Reports
                             rr("    MFS", mfsTotal.ToString("N0"), false, false);
                             rr("    Bank POS", bankTotal.ToString("N0"), false, false);
                             rr("    Cash", cashSales.ToString("N0"), false, false);
-                            rr("Cash + Opening Balance", (opening + cashSales).ToString("N0"), true, true);
-                            rr("Less: Expenses", $"({expenses:N0})", false, false);
+                            rr("Less: Expenses / Supplier cash payments", $"({expenses:N0})", false, false);
+                            rr("Add: Branch cash received (treasury)", otherIn.ToString("N0"), false, false);
+                            rr("Less: Branch cash paid (treasury)", $"({otherOut:N0})", false, false);
+                            rr("Add: Manual cash in", manualIn.ToString("N0"), false, false);
+                            rr("Less: Manual cash out", $"({manualOut:N0})", false, false);
                             rr("CLOSING BALANCE", closing.ToString("N0"), true, true);
+                            rr("Counted Cash", counted.ToString("N0"), false, false);
+                            rr("Difference", variance.ToString("N0"), true, variance != 0);
                         });
 
                         col.Item().PaddingTop(8).Text("2 - SALESMAN DETAILS").Bold().FontSize(10);

@@ -113,6 +113,8 @@ namespace JM.UI.Client.Pages.SalesPOS
         // GroupsRole.MaxDiscount caps the invoice discount % this user may give.
         // NULL = no limit (user in no group, or the group sets no limit).
         protected int CurrentUserId { get; set; }
+        protected bool HasCounterAssigned { get; set; } = true;
+        protected string? CounterWarning { get; set; }
         protected decimal? MaxInvoiceDiscountPercent { get; set; }
 
         // Effective invoice discount of the current cart as a percentage of SubTotal,
@@ -220,6 +222,7 @@ namespace JM.UI.Client.Pages.SalesPOS
             await LoadSystemGroupFlag();
             Sale.InvoiceNo = await _serviceUnitOfWork.SaleService.GetNewInvoiceNo(Sale.StoreId ?? 0);
             await LoadEmployeesByStore();
+            await CheckCounterAssignment();
         }
 
         /// <summary>
@@ -282,6 +285,36 @@ namespace JM.UI.Client.Pages.SalesPOS
         }
         protected List<string> PaymentTypeOptions { get; set; } = new() { "Cash", "MFS", "Card" };
         protected List<string> DiscountTypeOptions { get; set; } = new() { "Percentage", "Flat" };
+
+        private async Task CheckCounterAssignment()
+        {
+            HasCounterAssigned = true;
+            CounterWarning = null;
+            if (!Sale.StoreId.HasValue || Sale.StoreId.Value <= 0) return;
+
+            try
+            {
+                var counters = (await _serviceUnitOfWork.CounterClosingService.GetCounters(Sale.StoreId.Value))?.ToList();
+                HasCounterAssigned = counters != null && counters.Any(c => c.IsActive);
+                if (!HasCounterAssigned)
+                {
+                    CounterWarning = "You cannot make a sale because no counter is assigned to your store. Please contact an administrator to assign a counter.";
+                    notificationService.Notify(NotificationSeverity.Error, "No Counter Assigned", CounterWarning, 10000);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[DEBUG] CheckCounterAssignment failed: {ex.Message}");
+            }
+        }
+
+        private bool EnsureCounterAssigned()
+        {
+            if (HasCounterAssigned) return true;
+            notificationService.Notify(NotificationSeverity.Error, "No Counter Assigned",
+                CounterWarning ?? "You cannot make a sale because no counter is assigned to your store.", 8000);
+            return false;
+        }
 
         protected async Task LoadLookupData()
         {
@@ -739,6 +772,9 @@ namespace JM.UI.Client.Pages.SalesPOS
 
         protected async Task AddProductToCart(ProductSearchDTO product, decimal qty, decimal? unitPrice = null)
         {
+            if (!EnsureCounterAssigned())
+                return;
+
             // Final guard for every caller (barcode, product search, dialog): the cart
             // is single-branch, so an item from another branch is refused outright.
             if (RejectDifferentBranch(product))
@@ -1373,6 +1409,9 @@ namespace JM.UI.Client.Pages.SalesPOS
         // ── Payment Modal ──
         protected async Task OpenPaymentModal()
         {
+            if (!EnsureCounterAssigned())
+                return;
+
             // The invoice discount may not exceed the cap configured on the group of
             // the signed-in user (Group Roles -> Maximum Discount). The server repeats
             // this check on save; this is the user-facing guard.
@@ -1824,6 +1863,9 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
         // ── Hold Draft ──
         protected async Task HoldAsDraft()
         {
+            if (!EnsureCounterAssigned())
+                return;
+
             // Customer is mandatory for drafts too.
             if (SelectedCustomer == null)
             {

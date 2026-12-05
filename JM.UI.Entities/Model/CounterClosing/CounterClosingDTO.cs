@@ -1,9 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace JM.UI.Entities.Model.CounterClosing
 {
-    /// <summary>A physical sales counter belonging to a store.</summary>
     public class CounterDTO
     {
         public int Id { get; set; }
@@ -15,7 +14,6 @@ namespace JM.UI.Entities.Model.CounterClosing
         public bool IsActive { get; set; }
     }
 
-    /// <summary>Create / edit payload for a counter (manager only).</summary>
     public class SaveCounterDTO
     {
         public int Id { get; set; }
@@ -28,7 +26,6 @@ namespace JM.UI.Entities.Model.CounterClosing
         public string? UserName { get; set; }
     }
 
-    /// <summary>Cash / card / MFS total for one payment method.</summary>
     public class CounterPaymentSummaryDTO
     {
         public int TransactionTypeId { get; set; }
@@ -38,7 +35,6 @@ namespace JM.UI.Entities.Model.CounterClosing
         public int Count { get; set; }
     }
 
-    /// <summary>One invoice / return document shown in the day's transaction grid.</summary>
     public class CounterTransactionDTO
     {
         public int SaleMasterId { get; set; }
@@ -56,7 +52,6 @@ namespace JM.UI.Entities.Model.CounterClosing
         public string? CustomerName { get; set; }
     }
 
-    /// <summary>One cashier row in the counter-closing summary table.</summary>
     public class CounterClosingSummaryRowDTO
     {
         public string ServedBy { get; set; } = string.Empty;
@@ -95,10 +90,18 @@ namespace JM.UI.Entities.Model.CounterClosing
         public string? Reason { get; set; }
     }
 
-    /// <summary>
-    /// Everything the closing screen needs for one (counter, business day):
-    /// transactions, per-method totals and the server-computed expected cash.
-    /// </summary>
+    public class CounterCashLedgerRowDTO
+    {
+        public long EntryId { get; set; }
+        public string VoucherType { get; set; } = string.Empty;
+        public int VoucherNo { get; set; }
+        public DateTime EntryDate { get; set; }
+        public string SourceSystem { get; set; } = string.Empty;
+        public string Narration { get; set; } = string.Empty;
+        public decimal CashIn { get; set; }
+        public decimal CashOut { get; set; }
+    }
+
     public class CounterClosingPreviewDTO
     {
         public int StoreId { get; set; }
@@ -131,6 +134,10 @@ namespace JM.UI.Entities.Model.CounterClosing
         public decimal MfsAmount { get; set; }
         public decimal CashExpense { get; set; }
         public decimal SupplierCashOut { get; set; }
+        public decimal OtherCashIn { get; set; }
+        public decimal OtherCashOut { get; set; }
+        public decimal ManualCashIn { get; set; }
+        public decimal ManualCashOut { get; set; }
         public decimal ClosingBalance { get; set; }
 
         public int CashTransactionCount { get; set; }
@@ -146,9 +153,9 @@ namespace JM.UI.Entities.Model.CounterClosing
         public List<CounterSalesmanSummaryDTO> SalesmanSummary { get; set; } = new();
         public List<CounterExpenseRowDTO> Expenses { get; set; } = new();
         public List<CounterCashMovementDTO> CashMovements { get; set; } = new();
+        public List<CounterCashLedgerRowDTO> CashLedgerRows { get; set; } = new();
     }
 
-    /// <summary>A stored closing record (history grid).</summary>
     public class CounterClosingDTO
     {
         public long Id { get; set; }
@@ -173,6 +180,10 @@ namespace JM.UI.Entities.Model.CounterClosing
         public decimal MfsAmount { get; set; }
         public decimal CashExpense { get; set; }
         public decimal SupplierCashOut { get; set; }
+        public decimal OtherCashIn { get; set; }
+        public decimal OtherCashOut { get; set; }
+        public decimal ManualCashIn { get; set; }
+        public decimal ManualCashOut { get; set; }
         public bool IsAutoClosed { get; set; }
 
         public string? Note { get; set; }
@@ -187,7 +198,6 @@ namespace JM.UI.Entities.Model.CounterClosing
         public string? ReopenReason { get; set; }
     }
 
-    /// <summary>Payload for closing a counter.</summary>
     public class SubmitCounterCloseDTO
     {
         public int StoreId { get; set; }
@@ -200,7 +210,6 @@ namespace JM.UI.Entities.Model.CounterClosing
         public List<CounterCashMovementDTO> CashMovements { get; set; } = new();
     }
 
-    /// <summary>Payload for an admin reopen (audited).</summary>
     public class ReopenCounterCloseDTO
     {
         public long ClosingId { get; set; }

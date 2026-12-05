@@ -5,6 +5,13 @@
 @attribute [Authorize]
 <PageTitle>@PageTitle</PageTitle>
 
+@if (!HasCounterAssigned)
+{
+    <RadzenAlert AlertStyle="AlertStyle.Danger" AllowClose="false" Shade="Shade.Lighter" Style="margin:10px 16px;">
+        <strong>No counter assigned.</strong> @CounterWarning
+    </RadzenAlert>
+}
+
 <style>
     .pos-root {
         display: flex;
