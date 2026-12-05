@@ -21,6 +21,7 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected List<CashSwapRowDTO> Swaps { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
+        protected IEnumerable<StoreDTO> ToStores => Stores.Where(s => s.Id != FromStoreId);
 
         protected int FromStoreId { get; set; }
         protected int ToStoreId { get; set; }
@@ -44,6 +45,8 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected async Task OnFromStoreChanged(object value)
         {
+            if (ToStoreId == FromStoreId)
+                ToStoreId = 0;
             await LoadFromBalance();
         }
 
@@ -69,6 +72,9 @@ namespace JM.UI.Client.Pages.Accounting
                 Stores = stores
                     .Where(s => !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase))
                     .ToList();
+
+                if (ToStoreId == 0 || ToStoreId == FromStoreId)
+                    ToStoreId = Stores.FirstOrDefault(s => s.Id != FromStoreId)?.Id ?? 0;
             }
             catch (Exception ex)
             {
@@ -126,9 +132,14 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected async Task Receive(CashSwapRowDTO row)
         {
+            if (row.ToStoreId != CurrentStoreId)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Not allowed", "Only the receiver branch can accept this cash swap.");
+                return;
+            }
             try
             {
-                var res = await ServiceUnitOfWork.TreasuryService.ReceiveCashSwapAsync(new CashSwapActionRequestDTO { SwapId = row.SwapId, UserId = CurrentUserId });
+                var res = await ServiceUnitOfWork.TreasuryService.ReceiveCashSwapAsync(new CashSwapActionRequestDTO { SwapId = row.SwapId, UserId = CurrentUserId, StoreId = CurrentStoreId });
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Received", res.Message); await Load(); }
                 else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
             }

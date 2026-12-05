@@ -132,6 +132,7 @@ namespace JM.UI.Entities.Model.Treasury
     {
         public int SwapId { get; set; }
         public int UserId { get; set; }
+        public int StoreId { get; set; }
     }
 
     // ============================ BRANCH LOAN ============================
@@ -167,6 +168,7 @@ namespace JM.UI.Entities.Model.Treasury
     {
         public int LoanId { get; set; }
         public int UserId { get; set; }
+        public int StoreId { get; set; }
         public DateTime? EntryDate { get; set; }
     }
 

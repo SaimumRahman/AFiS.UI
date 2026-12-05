@@ -6,7 +6,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
 <Project>
   <PropertyGroup>
     <_PublishTargetUrl>D:\ENGR_Project\Mahbub_Asian_Tailor\Source\AFiS_ERP\Publish\LiveUI</_PublishTargetUrl>
-    <History>True|2026-12-03T13:45:45.1644485Z||;True|2026-12-03T19:36:21.9964621+06:00||;</History>
+    <History>True|2026-12-05T14:59:50.4792284Z||;True|2026-12-03T19:45:45.1644485+06:00||;True|2026-12-03T19:36:21.9964621+06:00||;</History>
     <LastFailureDetails />
   </PropertyGroup>
 </Project>

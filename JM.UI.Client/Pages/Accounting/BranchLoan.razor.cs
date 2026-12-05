@@ -22,6 +22,7 @@ namespace JM.UI.Client.Pages.Accounting
         protected List<BranchLoanRowDTO> Loans { get; set; } = new();
         protected List<BranchLoanAuditRowDTO> Audit { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
+        protected IEnumerable<StoreDTO> ReceiverStores => Stores.Where(s => s.Id != SenderStoreId);
 
         protected int SenderStoreId { get; set; }
         protected int ReceiverStoreId { get; set; }
@@ -51,6 +52,8 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected async Task OnSenderStoreChanged(object value)
         {
+            if (ReceiverStoreId == SenderStoreId)
+                ReceiverStoreId = 0;
             await LoadSenderBalance();
         }
 
@@ -76,6 +79,9 @@ namespace JM.UI.Client.Pages.Accounting
                 Stores = stores
                     .Where(s => !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase))
                     .ToList();
+
+                if (ReceiverStoreId == 0 || ReceiverStoreId == SenderStoreId)
+                    ReceiverStoreId = Stores.FirstOrDefault(s => s.Id != SenderStoreId)?.Id ?? 0;
             }
             catch (Exception ex)
             {
@@ -144,9 +150,14 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected async Task Accept(BranchLoanRowDTO row)
         {
+            if (row.ReceiverStoreId != CurrentStoreId)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Not allowed", "Only the receiver branch can accept this loan.");
+                return;
+            }
             try
             {
-                var res = await ServiceUnitOfWork.TreasuryService.AcceptBranchLoanAsync(new BranchLoanAcceptRequestDTO { LoanId = row.LoanId, UserId = CurrentUserId, EntryDate = DateTime.Now });
+                var res = await ServiceUnitOfWork.TreasuryService.AcceptBranchLoanAsync(new BranchLoanAcceptRequestDTO { LoanId = row.LoanId, UserId = CurrentUserId, StoreId = CurrentStoreId, EntryDate = DateTime.Now });
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Accepted", res.Message); await Load(); }
                 else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
             }

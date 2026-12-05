@@ -18,7 +18,7 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="3">
                 <RadzenFormField Text="To Branch" Variant="Variant.Outlined">
-                    <RadzenDropDown Data="@Stores" TextProperty="Name" ValueProperty="Id" @bind-Value="ToStoreId" Style="width:100%" AllowFiltering="true" />
+                    <RadzenDropDown Data="@ToStores" TextProperty="Name" ValueProperty="Id" @bind-Value="ToStoreId" Style="width:100%" AllowFiltering="true" Placeholder="Select branch" />
                 </RadzenFormField>
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="3">
@@ -47,7 +47,14 @@
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="SentDate" Title="Sent" FormatString="{0:dd-MMM-yyyy HH:mm}" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Title="Action">
                     <Template Context="r">
-                        <RadzenButton Text="Accept" Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" Click="@(() => Receive(r))" />
+                        @if (r.ToStoreId == CurrentStoreId)
+                        {
+                            <RadzenButton Text="Accept" Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" Click="@(() => Receive(r))" />
+                        }
+                        else
+                        {
+                            <span style="color:#64748b;font-size:0.8rem;">Waiting for receiver</span>
+                        }
                         <RadzenButton Text="Cancel" Icon="close" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => Cancel(r))" Class="ml-1" />
                     </Template>
                 </RadzenDataGridColumn>
