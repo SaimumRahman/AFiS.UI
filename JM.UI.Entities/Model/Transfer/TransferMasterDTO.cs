@@ -27,6 +27,7 @@ public class TransferMasterDTO
     // ── Audit ──
     public DateTime CreatedAt { get; set; }
     public int CreatedBy { get; set; }
+    public string? CreatedByName { get; set; }
     public string? CreatedRemarks { get; set; }
     public string? UpdatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }
