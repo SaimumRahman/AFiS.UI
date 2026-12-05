@@ -33,6 +33,7 @@ namespace JM.UI.Client.Pages.SalesPOS
         protected bool IsBookingMode => _currentMode == "Booking";
         protected bool IsInvoicesMode => _currentMode == "Invoices";
         protected bool IsDraftMode => _currentMode == "Draft";
+        protected int? EditingDraftSaleMasterId => (Sale?.SaleMasterId > 0 && Sale?.IsDraft == true) ? Sale.SaleMasterId : null;
         protected string PageTitle => $"Sales POS - {_currentMode}";
 
         // ── Lookup Data ──
@@ -628,7 +629,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                     return;
                 }
 
-                var product = await _serviceUnitOfWork.SaleService.SearchByBarcode(barcode, Sale.StoreId);
+                var product = await _serviceUnitOfWork.SaleService.SearchByBarcode(barcode, Sale.StoreId, EditingDraftSaleMasterId);
                 if (product == null || product.ItemId == 0 || product.StockQuantity == 0)
                 {
                     var storeName = Stores.FirstOrDefault(s => s.Id == Sale.StoreId)?.Name ?? "current store";
@@ -647,6 +648,16 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // The barcode lookup is always scoped to the current sale's branch,
                 // so a product without an explicit store belongs to that branch.
                 product.StoreId ??= Sale.StoreId;
+
+                var available = product.AvailableQuantity ?? product.StockQuantity;
+                if (available <= 0)
+                {
+                    var storeName = Stores.FirstOrDefault(s => s.Id == product.StoreId)?.Name ?? "this branch";
+                    notificationService.Notify(NotificationSeverity.Warning, "No Saleable Balance",
+                        $"'{product.ProductName ?? product.Barcode}' has no saleable balance in {storeName}. Physical {product.StockQuantity:N2}, booked {product.BookedQty:N2}, draft {product.DraftQty:N2}, in transit {product.OnHoldQty:N2}.",
+                        6000);
+                    return;
+                }
 
                 SearchedProduct = product;
                 await PromptQuantityAndAdd(product);
@@ -747,14 +758,19 @@ namespace JM.UI.Client.Pages.SalesPOS
                 c.ItemId == product.ItemId && c.StoreId == product.StoreId);
 
             var inCartQty = existing?.Qty ?? 0;
-            if (inCartQty + qty > product.StockQuantity)
+            var sellableBalance = product.AvailableQuantity ?? product.StockQuantity;
+            if (inCartQty + qty > sellableBalance)
             {
-                var remaining = product.StockQuantity - inCartQty;
-                notificationService.Notify(NotificationSeverity.Error, "Insufficient Stock",
+                var remaining = sellableBalance - inCartQty;
+                var storeName = GetStoreName(product.StoreId);
+                var detail = product.AvailableQuantity.HasValue
+                    ? $" Physical {product.StockQuantity:N2}, booked {product.BookedQty:N2}, draft {product.DraftQty:N2}, in transit {product.OnHoldQty:N2}."
+                    : string.Empty;
+                notificationService.Notify(NotificationSeverity.Error, "Insufficient Balance",
                     remaining > 0
-                        ? $"Only {remaining:N2} more available in {GetStoreName(product.StoreId)}. You already have {inCartQty:N2} in the cart."
-                        : $"No more stock available in {GetStoreName(product.StoreId)}. You already have {inCartQty:N2} in the cart.",
-                    5000);
+                        ? $"Only {remaining:N2} more can be sold in {storeName}. You already have {inCartQty:N2} in the cart.{detail}"
+                        : $"No saleable balance remaining in {storeName}. You already have {inCartQty:N2} in the cart.{detail}",
+                    6000);
                 return;
             }
 
@@ -818,11 +834,15 @@ namespace JM.UI.Client.Pages.SalesPOS
         // ── Search Product Modal ──
         protected async Task OpenProductSearch()
         {
+            var parameters = new Dictionary<string, object>
+            {
+                { "StoreId", Sale.StoreId ?? 0 }
+            };
+            if (EditingDraftSaleMasterId.HasValue)
+                parameters["ExcludeDraftSaleMasterId"] = EditingDraftSaleMasterId.Value;
+
             var product = await dialogService.OpenAsync<ProductSearchDialog>("Product Search",
-                new Dictionary<string, object>
-                {
-                    { "StoreId", Sale.StoreId }
-                },
+                parameters,
                 new DialogOptions { Width = "1000px", Height = "700px" });
             if (product is ProductSearchDTO selected && selected.ItemId > 0)
             {
@@ -832,8 +852,16 @@ namespace JM.UI.Client.Pages.SalesPOS
 
         protected async Task OpenProductSearchWithTerm(string term)
         {
+            var parameters = new Dictionary<string, object>
+            {
+                { "Barcode", term },
+                { "StoreId", Sale.StoreId ?? 0 }
+            };
+            if (EditingDraftSaleMasterId.HasValue)
+                parameters["ExcludeDraftSaleMasterId"] = EditingDraftSaleMasterId.Value;
+
             var product = await dialogService.OpenAsync<ProductSearchDialog>("Product Search",
-                new Dictionary<string, object> { { "Barcode", term }, { "StoreId", Sale.StoreId } },
+                parameters,
                 new DialogOptions { Width = "700px", Height = "550px" });
             if (product is ProductSearchDTO selected && selected.ItemId > 0)
             {

@@ -139,7 +139,7 @@ namespace JM.UI.Service.SalesPOS
         }
 
 
-        public async Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int? storeId)
+        public async Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int? storeId, int? excludeDraftSaleMasterId = null)
         {
             if (string.IsNullOrWhiteSpace(returnRefNo))
                 throw new ArgumentException("Barcode/reference number must be provided.", nameof(returnRefNo));
@@ -147,12 +147,12 @@ namespace JM.UI.Service.SalesPOS
             if (!storeId.HasValue || storeId.Value <= 0)
                 throw new ArgumentException("A valid store is required to search a barcode.", nameof(storeId));
 
-            return await _repositoryUnitOfWork.SaleRepository.SearchByBarcode(returnRefNo, storeId.Value);
+            return await _repositoryUnitOfWork.SaleRepository.SearchByBarcode(returnRefNo, storeId.Value, excludeDraftSaleMasterId);
         }
 
-        public async Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null)
+        public async Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null, int? excludeDraftSaleMasterId = null)
         {
-            return await _repositoryUnitOfWork.SaleRepository.SearchProducts(term, storeId);
+            return await _repositoryUnitOfWork.SaleRepository.SearchProducts(term, storeId, excludeDraftSaleMasterId);
         }
 
         public async Task<decimal?> GetItemVat(int itemId)

@@ -497,14 +497,17 @@ namespace JM.UI.DataService.DAL.SalesPOS
             }
         }
      
-        public async Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int storeId)
+        public async Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int storeId, int? excludeDraftSaleMasterId = null)
         {
             try
             {
                 _logger.LogInformation("Searching by barcode: {Barcode} in store: {StoreId}", returnRefNo, storeId);
 
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var response = await httpClient.GetAsync($"api/SalePOS/search-barcode/{Uri.EscapeDataString(returnRefNo)}/{storeId}");
+                var url = $"api/SalePOS/search-barcode/{Uri.EscapeDataString(returnRefNo)}/{storeId}";
+                if (excludeDraftSaleMasterId.HasValue && excludeDraftSaleMasterId.Value > 0)
+                    url += $"?excludeDraftSaleMasterId={excludeDraftSaleMasterId.Value}";
+                var response = await httpClient.GetAsync(url);
 
                 if (!response.IsSuccessStatusCode)
                     return null;
@@ -518,7 +521,7 @@ namespace JM.UI.DataService.DAL.SalesPOS
             }
         }
 
-        public async Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null)
+        public async Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null, int? excludeDraftSaleMasterId = null)
         {
             try
             {
@@ -528,6 +531,8 @@ namespace JM.UI.DataService.DAL.SalesPOS
                 var url = $"api/SalePOS/search-products?term={Uri.EscapeDataString(term)}";
                 if (storeId.HasValue && storeId.Value > 0)
                     url += $"&storeId={storeId.Value}";
+                if (excludeDraftSaleMasterId.HasValue && excludeDraftSaleMasterId.Value > 0)
+                    url += $"&excludeDraftSaleMasterId={excludeDraftSaleMasterId.Value}";
                 var response = await httpClient.GetAsync(url);
                 response.EnsureSuccessStatusCode();
 

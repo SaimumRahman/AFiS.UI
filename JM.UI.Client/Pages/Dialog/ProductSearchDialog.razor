@@ -35,7 +35,21 @@
                         <span style="font-weight:600">@p.UnitPrice.ToString("N2")</span>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="ProductSearchDTO" Property="StockQuantity" Title="Stock"/>
+                <RadzenDataGridColumn TItem="ProductSearchDTO" Title="Available" Sortable="false">
+                    <Template Context="p">
+                        @{
+                            var available = p.AvailableQuantity ?? p.StockQuantity;
+                            var insufficient = available <= 0;
+                        }
+                        <div style="font-weight:600;color:@(insufficient ? "#c62828" : "#1b7d3a")">@available.ToString("N2")</div>
+                        @if (p.AvailableQuantity.HasValue)
+                        {
+                            <div style="font-size:0.68rem;color:#666;line-height:1.25">
+                                Physical @p.StockQuantity.ToString("N2") · Booked @p.BookedQty.ToString("N2") · Draft @p.DraftQty.ToString("N2") · In transit @p.OnHoldQty.ToString("N2")
+                            </div>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="ProductSearchDTO" Property="StoreName" Title="Store">
                     <Template Context="p">
                         <span>@p.StoreName</span>
@@ -45,10 +59,20 @@
                         }
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="ProductSearchDTO" Width="90px" Sortable="false" Filterable="false">
+                <RadzenDataGridColumn TItem="ProductSearchDTO" Width="110px" Sortable="false" Filterable="false">
                     <Template Context="p">
-                        <RadzenButton Text="Add" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success"
-                                      Click="@(() => { DialogService.Close(p); })" />
+                        @{
+                            var available = p.AvailableQuantity ?? p.StockQuantity;
+                        }
+                        @if (available > 0)
+                        {
+                            <RadzenButton Text="Add" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success"
+                                          Click="@(() => { DialogService.Close(p); })" />
+                        }
+                        else
+                        {
+                            <span style="color:#c62828;font-size:0.75rem;font-weight:600">No balance</span>
+                        }
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -67,6 +91,7 @@
 @code {
     [Parameter] public string Barcode { get; set; } = "";
     [Parameter] public int? StoreId { get; set; }
+    [Parameter] public int? ExcludeDraftSaleMasterId { get; set; }
 
     string SearchTerm { get; set; } = "";
     bool GlobalSearch { get; set; } = false;
@@ -96,7 +121,7 @@
         try
         {
             var searchStoreId = GlobalSearch ? (int?)null : StoreId;
-            SearchResults = (await ServiceUnitOfWork.SaleService.SearchProducts(SearchTerm, searchStoreId)).ToList();
+            SearchResults = (await ServiceUnitOfWork.SaleService.SearchProducts(SearchTerm, searchStoreId, ExcludeDraftSaleMasterId)).ToList();
         }
         catch
         {

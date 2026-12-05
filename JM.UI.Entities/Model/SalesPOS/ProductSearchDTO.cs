@@ -8,6 +8,15 @@ namespace JM.UI.Entities.Model.SalesPOS
         public string? ReturnRefNo { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal StockQuantity { get; set; }
+
+        /// <summary>
+        /// Saleable balance at the owning branch (Physical - Booked - Draft - In transit).
+        /// Null when availability was not computed; callers should fall back to StockQuantity.
+        /// </summary>
+        public decimal? AvailableQuantity { get; set; }
+        public decimal BookedQty { get; set; }
+        public decimal DraftQty { get; set; }
+        public decimal OnHoldQty { get; set; }
         public int? UomId { get; set; }
         public string? UomName { get; set; }
         public string? StoreName { get; set; }

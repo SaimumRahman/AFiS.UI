@@ -26,8 +26,8 @@ namespace JM.UI.DataService.DAL.SalesPOS
         Task<SaleMasterDTO?> GetSaleByInvoiceNo(string invoiceNo);
         Task<string> GetNewInvoiceNo(int storeId, DateTime? saleDate = null);
         Task<string> GetNewExchangeInvoiceNo();
-        Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int storeId);
-        Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null);
+        Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int storeId, int? excludeDraftSaleMasterId = null);
+        Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null, int? excludeDraftSaleMasterId = null);
 
         /// <summary>VAT (%) configured on the item's group; null when no group/VAT is set.</summary>
         Task<decimal?> GetItemVat(int itemId);

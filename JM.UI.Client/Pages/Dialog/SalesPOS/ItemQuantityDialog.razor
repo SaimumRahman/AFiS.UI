@@ -29,8 +29,19 @@
         </div>
 
         <div>
-            <div style="font-size:0.75rem;color:#666;margin-bottom:2px">Stock Available</div>
-            <div style="font-weight:600;color:#28a745">@Product?.StockQuantity.ToString("N2")</div>
+            <div style="font-size:0.75rem;color:#666;margin-bottom:2px">Stock on Hand</div>
+            <div style="font-weight:600;color:#555">@Product?.StockQuantity.ToString("N2")</div>
+        </div>
+
+        <div>
+            <div style="font-size:0.75rem;color:#666;margin-bottom:2px">Available to Sell</div>
+            <div style="font-weight:700;color:@(AvailableToSell > 0 ? "#1b7d3a" : "#c62828")">@AvailableToSell.ToString("N2")</div>
+            @if (HasAvailabilityBreakdown)
+            {
+                <div style="font-size:0.72rem;color:#666;margin-top:2px;line-height:1.35">
+                    Physical @PhysicalStock.ToString("N2") · Booked @BookedQty.ToString("N2") · Draft @DraftQty.ToString("N2") · In transit @OnHoldQty.ToString("N2")
+                </div>
+            }
         </div>
 
         @if (Product?.HasDiscount == true && (Product?.Discount ?? 0) > 0)
@@ -43,17 +54,11 @@
             </div>
         }
 
-        @if (RemainingQty > 0)
+        @if (ExistingQty > 0)
         {
             <div>
-                <div style="font-size:0.75rem;color:#666;margin-bottom:2px">Remaining Available</div>
-                <div style="font-weight:600;color:#ff9800">@RemainingQty.ToString(QuantityFormat)</div>
-            </div>
-        }
-        else
-        {
-            <div style="background:#fdecea;border:1px solid #f5c6cb;color:#c62828;padding:8px 10px;border-radius:6px;font-size:0.85rem">
-                No stock remaining. @ExistingQty.ToString("N2") already in the cart.
+                <div style="font-size:0.75rem;color:#666;margin-bottom:2px">Already in Cart</div>
+                <div style="font-weight:600;color:#b26a00">@ExistingQty.ToString(QuantityFormat)</div>
             </div>
         }
 
@@ -67,9 +72,27 @@
             }
         </div>
 
+        <div>
+            <div style="font-size:0.75rem;color:#666;margin-bottom:2px">Remain Balance</div>
+            <div style="font-weight:700;color:@RemainBalanceColor">@RemainBalance.ToString(QuantityFormat)</div>
+        </div>
+
+        @if (IsInsufficient)
+        {
+            <div style="background:#fdecea;border:1px solid #f5c6cb;color:#c62828;padding:8px 10px;border-radius:6px;font-size:0.85rem">
+                Insufficient balance by @InsufficientBy.ToString(QuantityFormat) (available @AvailableToSell.ToString("N2"), already in cart @ExistingQty.ToString("N2")).
+            </div>
+        }
+        else if (AvailableToSell - ExistingQty <= 0)
+        {
+            <div style="background:#fdecea;border:1px solid #f5c6cb;color:#c62828;padding:8px 10px;border-radius:6px;font-size:0.85rem">
+                No saleable balance remaining. @ExistingQty.ToString("N2") already in the cart.
+            </div>
+        }
+
         <div style="display:flex;gap:6px;justify-content:flex-end">
             <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Click="@Cancel" />
-            <RadzenButton Text="Add to Cart" ButtonStyle="ButtonStyle.Primary" Click="@Confirm" Disabled="@(Qty <= 0 || RemainingQty <= 0)" />
+            <RadzenButton Text="Add to Cart" ButtonStyle="ButtonStyle.Primary" Click="@Confirm" Disabled="@(Qty <= 0 || MaxQty <= 0 || IsInsufficient)" />
         </div>
     </RadzenStack>
 </RadzenCard>
@@ -86,11 +109,23 @@
 
     decimal Qty { get; set; } = 1;
     decimal UnitPrice { get; set; }
-    decimal RemainingQty => Math.Max(0, (Product?.StockQuantity ?? 0) - ExistingQty);
+
+    decimal PhysicalStock => Product?.StockQuantity ?? 0;
+    decimal AvailableToSell => Product?.AvailableQuantity ?? PhysicalStock;
+    decimal BookedQty => Product?.BookedQty ?? 0;
+    decimal DraftQty => Product?.DraftQty ?? 0;
+    decimal OnHoldQty => Product?.OnHoldQty ?? 0;
+    bool HasAvailabilityBreakdown => Product?.AvailableQuantity.HasValue == true;
+
+    decimal SellableBalance => Math.Max(0, AvailableToSell - ExistingQty);
+    decimal RemainBalance => AvailableToSell - ExistingQty - Qty;
+    bool IsInsufficient => RemainBalance < 0;
+    decimal InsufficientBy => IsInsufficient ? Math.Abs(RemainBalance) : 0;
+    string RemainBalanceColor => RemainBalance < 0 ? "#c62828" : (RemainBalance == 0 ? "#b26a00" : "#1b7d3a");
 
     // Yards / Meter accept decimals; every other unit is whole numbers only.
     bool AllowsDecimal => UomRules.AllowsDecimalQuantity(Product?.UomName);
-    decimal MaxQty => AllowsDecimal ? RemainingQty : Math.Floor(RemainingQty);
+    decimal MaxQty => AllowsDecimal ? SellableBalance : Math.Floor(SellableBalance);
     string QuantityStep => UomRules.StepFor(AllowsDecimal);
     string QuantityFormat => UomRules.FormatFor(AllowsDecimal);
 
@@ -165,15 +200,15 @@
             return;
         }
 
-        // Never allow more than the stock remaining for this item.
+        // Never allow more than the saleable balance for this item.
         if (Qty > MaxQty)
         {
             Qty = Math.Max(0, MaxQty);
             NotificationService.Notify(NotificationSeverity.Warning, "Stock Limit",
                 MaxQty > 0
-                    ? $"Maximum available is {MaxQty.ToString(QuantityFormat)}. Quantity has been set to {MaxQty.ToString(QuantityFormat)}."
-                    : "No stock is available for this item.",
-                4000);
+                    ? $"Maximum saleable balance is {MaxQty.ToString(QuantityFormat)} (available {AvailableToSell.ToString("N2")}, already in cart {ExistingQty.ToString("N2")}). Quantity has been set to {MaxQty.ToString(QuantityFormat)}."
+                    : $"No saleable balance for this item. Physical {PhysicalStock.ToString("N2")}, booked {BookedQty.ToString("N2")}, draft {DraftQty.ToString("N2")}, in transit {OnHoldQty.ToString("N2")}.",
+                4500);
             StateHasChanged();
             return;
         }
