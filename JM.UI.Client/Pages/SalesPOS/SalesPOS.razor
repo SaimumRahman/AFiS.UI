@@ -534,6 +534,11 @@
                                         {
                                             <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => EditInvoice(inv))" />
                                         }
+                                        @* A held draft can be discarded permanently from the Draft tab. *@
+                                        @if (IsDraftMode)
+                                        {
+                                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => DeleteDraft(inv))" />
+                                        }
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="SaleSummaryDTO" Title="" Width="70" Sortable="false" Filterable="false">

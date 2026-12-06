@@ -1821,6 +1821,43 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             }
         }
 
+        // ── Delete Draft ──
+        protected async Task DeleteDraft(SaleSummaryDTO draft)
+        {
+            if (draft == null) return;
+
+            var confirmed = await dialogService.Confirm(
+                $"Delete draft {draft.InvoiceNo}? The held items will be discarded and cannot be recovered.",
+                "Delete Draft",
+                new ConfirmOptions { OkButtonText = "Yes, Delete", CancelButtonText = "No" });
+            if (confirmed != true) return;
+
+            try
+            {
+                var result = await _serviceUnitOfWork.SaleService.DeleteSale(draft.SaleMasterId);
+
+                if (result.IsSuccessStatus)
+                {
+                    notificationService.Notify(NotificationSeverity.Success, "Draft Deleted",
+                        result.Message, 4000);
+                    ExpandedInvoiceDetails.Remove(draft.SaleMasterId);
+                    ExpandedInvoiceLoading.Remove(draft.SaleMasterId);
+                    await LoadDrafts();
+                    StateHasChanged();
+                }
+                else
+                {
+                    notificationService.Notify(NotificationSeverity.Error, "Error",
+                        result.Message, 4000);
+                }
+            }
+            catch (Exception ex)
+            {
+                notificationService.Notify(NotificationSeverity.Error, "Delete Failed",
+                    $"Error deleting draft: {ex.Message}", 4000);
+            }
+        }
+
         // ── Void Invoice ──
         protected async Task VoidInvoice(SaleSummaryDTO invoice)
         {
