@@ -29,8 +29,10 @@
                                   Click="@OpenCounterManagement" />
                     <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Light"
                                   Click="@RefreshClick" />
+                    @* The closing report is only available once the counter has been
+                       submitted and closed for the selected business day. *@
                     <RadzenButton Icon="picture_as_pdf" Text="Download PDF" ButtonStyle="ButtonStyle.Success"
-                                  Disabled="@(Preview == null)" IsBusy="@IsPrinting"
+                                  Disabled="@(Preview == null || !Preview.IsClosed)" IsBusy="@IsPrinting"
                                   Click="@PrintReport" />
                 </RadzenStack>
             </RadzenColumn>
