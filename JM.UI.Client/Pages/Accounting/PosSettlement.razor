@@ -9,6 +9,13 @@
     <RadzenCard>
         <RadzenText TextStyle="TextStyle.H4" class="mb-4">POS / MFS Settlement to Bank</RadzenText>
 
+        @if (!string.IsNullOrWhiteSpace(PageMessage))
+        {
+            <RadzenAlert AlertStyle="@(PageIsError ? AlertStyle.Danger : AlertStyle.Success)" Shade="Shade.Lighter" AllowClose="true" class="mb-3">
+                @PageMessage
+            </RadzenAlert>
+        }
+
         <RadzenRow Gap="1rem" class="mb-3">
             <RadzenColumn Size="12" SizeMD="3">
                 <RadzenFormField Text="From" Variant="Variant.Outlined">
@@ -51,9 +58,12 @@
             <Columns>
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="InvoiceNo" Title="Invoice" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="TransactionDate" Title="Transaction Date" FormatString="{0:dd-MMM-yyyy}" />
+                <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="SettlementDate" Title="Settlement Date" FormatString="{0:dd-MMM-yyyy}" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="CreatedDate" Title="Verified Date" FormatString="{0:dd-MMM-yyyy HH:mm}" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="BranchCode" Title="Branch" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="Channel" Title="Channel" />
+                <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="ReceivingAccount" Title="Receiver" />
+                <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="ReceivingAccountNo" Title="Receiver A/C No" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="SettlementAmount" Title="Settlement" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="TransferAmount" Title="Transfer" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="CommissionAmount" Title="Commission" FormatString="{0:N2}" />
@@ -65,15 +75,36 @@
     @if (ShowModal && Active != null)
     {
         <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;">
-            <div style="background:#fff;border-radius:12px;padding:20px;max-width:520px;width:90%;">
+            <div style="background:#fff;border-radius:12px;padding:20px;max-width:560px;width:92%;">
                 <RadzenText TextStyle="TextStyle.H5" class="mb-3">Transfer POS / MFS to Bank</RadzenText>
                 <div class="mb-2"><strong>@Active.InvoiceNo</strong> • @Active.TransactionDate.ToString("dd-MMM-yyyy") • @Active.BranchName • @Active.Channel</div>
                 <div class="mb-3">Settlement Amount (fixed): <strong>@SettlementAmount.ToString("N2")</strong></div>
 
+                @if (!string.IsNullOrWhiteSpace(ModalMessage))
+                {
+                    <RadzenAlert AlertStyle="@(ModalIsError ? AlertStyle.Danger : AlertStyle.Success)" Shade="Shade.Lighter" AllowClose="true" class="mb-3">
+                        @ModalMessage
+                    </RadzenAlert>
+                }
+
+                <RadzenFormField Text="Settlement Date" Variant="Variant.Outlined">
+                    <RadzenDatePicker @bind-Value="SettlementDate" DateFormat="dd-MMM-yyyy" Style="width:100%" />
+                </RadzenFormField>
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:#666; margin-top:-4px; margin-bottom:8px; display:block;">
+                    This date is posted to the ledger.
+                </RadzenText>
+
                 <RadzenFormField Text="Payment Receiving Bank" Variant="Variant.Outlined">
-                    <RadzenDropDown Data="@BankAccounts" TextProperty="AccountName" ValueProperty="Id"
+                    <RadzenDropDown Data="@BankAccounts" ValueProperty="Id"
                                     @bind-Value="ReceivingFinancialAccountId" Style="width:100%" AllowFiltering="true"
-                                    Placeholder="Select receiving bank account" />
+                                    Placeholder="Select receiving bank account">
+                        <Template Context="acct">
+                            @acct.AccountName - @acct.AccountNo
+                        </Template>
+                        <ValueTemplate Context="acct">
+                            @acct.AccountName - @acct.AccountNo
+                        </ValueTemplate>
+                    </RadzenDropDown>
                 </RadzenFormField>
                 @if (BankAccounts.Count == 0)
                 {

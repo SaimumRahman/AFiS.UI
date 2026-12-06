@@ -32,8 +32,13 @@ namespace JM.UI.Client.Pages.Accounting
         protected decimal TransferAmount { get; set; }
         protected decimal CommissionAmount { get; set; }
         protected decimal SettlementAmount { get; set; }
+        protected DateTime SettlementDate { get; set; } = DateTime.Today;
         protected bool ShowModal { get; set; }
         protected bool IsSaving { get; set; }
+        protected string? ModalMessage { get; set; }
+        protected bool ModalIsError { get; set; }
+        protected string? PageMessage { get; set; }
+        protected bool PageIsError { get; set; }
 
         protected DateTime FromDate { get; set; } = DateTime.Today;
         protected DateTime ToDate { get; set; } = DateTime.Today;
@@ -98,11 +103,14 @@ namespace JM.UI.Client.Pages.Accounting
             SettlementAmount = row.Amount;
             TransferAmount = row.Amount;
             CommissionAmount = 0;
+            SettlementDate = DateTime.Today;
             ReceivingFinancialAccountId = BankAccounts.FirstOrDefault()?.Id ?? 0;
+            ModalMessage = null;
+            ModalIsError = false;
             ShowModal = true;
         }
 
-        protected void CloseModal() { ShowModal = false; Active = null; }
+        protected void CloseModal() { ShowModal = false; Active = null; ModalMessage = null; ModalIsError = false; }
 
         protected void OnTransferInput()
         {
@@ -120,6 +128,7 @@ namespace JM.UI.Client.Pages.Accounting
         protected async Task Confirm()
         {
             if (Active == null || !IsValid) return;
+            ModalMessage = null;
             IsSaving = true;
             try
             {
@@ -132,21 +141,30 @@ namespace JM.UI.Client.Pages.Accounting
                     CommissionLedgerCode = CommissionLedgerCode,
                     TransferAmount = TransferAmount,
                     CommissionAmount = CommissionAmount,
-                    EntryDate = DateTime.Now
+                    EntryDate = SettlementDate.Date.Add(DateTime.Now.TimeOfDay)
                 };
                 var res = await ServiceUnitOfWork.TreasuryService.PostSettlementAsync(req);
                 if (res.Success)
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Settled", res.Message);
+                    PageMessage = $"Settlement posted for {Active.InvoiceNo} (Settlement Date: {SettlementDate:dd-MMM-yyyy}). {res.Message}";
+                    PageIsError = false;
                     CloseModal();
                     await Load();
                 }
                 else
                 {
+                    ModalMessage = res.Message;
+                    ModalIsError = true;
                     notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
                 }
             }
-            catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }
+            catch (Exception ex)
+            {
+                ModalMessage = ex.Message;
+                ModalIsError = true;
+                notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message);
+            }
             finally { IsSaving = false; StateHasChanged(); }
         }
     }

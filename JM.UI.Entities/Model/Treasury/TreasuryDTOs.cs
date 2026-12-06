@@ -85,12 +85,14 @@ namespace JM.UI.Entities.Model.Treasury
         public int PaymentTransactionId { get; set; }
         public string InvoiceNo { get; set; } = string.Empty;
         public DateTime TransactionDate { get; set; }
+        public DateTime? SettlementDate { get; set; }
         public string BranchCode { get; set; } = string.Empty;
         public string Channel { get; set; } = string.Empty;
         public decimal SettlementAmount { get; set; }
         public decimal TransferAmount { get; set; }
         public decimal CommissionAmount { get; set; }
         public string ReceivingAccount { get; set; } = string.Empty;
+        public string ReceivingAccountNo { get; set; } = string.Empty;
         public string CommissionLedger { get; set; } = string.Empty;
         public long EntryId { get; set; }
         public string Status { get; set; } = string.Empty;
