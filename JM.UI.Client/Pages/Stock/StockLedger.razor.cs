@@ -67,6 +67,9 @@ public partial class StockLedgerComponent : PosComponentBase, IDisposable
     /// <summary>Free-text filter: partial barcode OR partial item name.</summary>
     protected string? SearchText { get; set; }
 
+    /// <summary>Free-text filter: partial previous (old) barcode.</summary>
+    protected string? OldBarcodeSearch { get; set; }
+
     // Any user whose group is flagged IsSystem (GroupsRole.IsSystem = 1) - plus the
     // built-in super admin - may pick any store here. Everyone else is pinned to the
     // store they are signed in to.
@@ -167,6 +170,7 @@ public partial class StockLedgerComponent : PosComponentBase, IDisposable
         SelectedDesignId = null;
         SelectedBrandId = null;
         SearchText = null;
+        OldBarcodeSearch = null;
 
         FilteredSubGroups = AllSubGroups;
         FilteredDesigns = AllDesigns;
@@ -222,7 +226,7 @@ public partial class StockLedgerComponent : PosComponentBase, IDisposable
             StockLedgerList = await _serviceUnitOfWork.StockService
                 .GetStockLedger(FromDate, ToDate, null, SelectedStoreId,
                                 SelectedGroupId, SelectedSubGroupId,
-                                SelectedDesignId, SelectedBrandId, SearchText);
+                                SelectedDesignId, SelectedBrandId, SearchText, OldBarcodeSearch);
 
             BuildPivot();
         }

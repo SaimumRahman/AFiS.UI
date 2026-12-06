@@ -23,7 +23,7 @@ public class StockRepository : BaseRepository, IStockRepository
     public async Task<IEnumerable<StockLedgerDTO>> GetStockLedger(
         DateTime? fromDate, DateTime? toDate, int? itemId, int? storeId,
         int? groupId, int? subGroupId, int? designId, int? brandId,
-        string? searchTerm = null)
+        string? searchTerm = null, string? oldBarcodeSearch = null)
     {
         try
         {
@@ -40,6 +40,8 @@ public class StockRepository : BaseRepository, IStockRepository
             if (brandId.HasValue) queryParams.Add($"brandId={brandId.Value}");
             if (!string.IsNullOrWhiteSpace(searchTerm))
                 queryParams.Add($"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
+            if (!string.IsNullOrWhiteSpace(oldBarcodeSearch))
+                queryParams.Add($"oldBarcodeSearch={Uri.EscapeDataString(oldBarcodeSearch.Trim())}");
 
             var url = "Stock/ledger";
             if (queryParams.Any())

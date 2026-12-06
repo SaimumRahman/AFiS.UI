@@ -145,6 +145,10 @@
                                    Placeholder="Barcode / item name"
                                    Title="Search by partial barcode or partial item name"
                                    Style="width:190px;" />
+                    <RadzenTextBox @bind-Value="OldBarcodeSearch"
+                                   Placeholder="Previous barcode"
+                                   Title="Search by partial previous (old) barcode"
+                                   Style="width:170px;" />
                     <RadzenButton Icon="search"
                                   Text="Search"
                                   Click="@LoadStockLedger"
@@ -262,6 +266,12 @@
                     <Template Context="row">
                         <span style="cursor:pointer;" @onclick="@(() => OpenItemDetails(row))">
                             <RadzenBadge Text="@row.Barcode" BadgeStyle="BadgeStyle.Light" />
+                            @if (!string.IsNullOrWhiteSpace(row.OldBarcode))
+                            {
+                                <div style="font-size:0.7rem;color:#8a94a6;margin-top:2px;" title="Previous barcode">
+                                    Prev: @row.OldBarcode
+                                </div>
+                            }
                         </span>
                     </Template>
                 </RadzenDataGridColumn>

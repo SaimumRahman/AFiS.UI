@@ -20,13 +20,13 @@ public class StockService : IStockService
     public async Task<IEnumerable<StockLedgerDTO>> GetStockLedger(
         DateTime? fromDate, DateTime? toDate, int? itemId, int? storeId,
         int? groupId, int? subGroupId, int? designId, int? brandId,
-        string? searchTerm = null)
+        string? searchTerm = null, string? oldBarcodeSearch = null)
     {
         try
         {
             return await _unitOfWork.StockRepository
                 .GetStockLedger(fromDate, toDate, itemId, storeId,
-                                groupId, subGroupId, designId, brandId, searchTerm);
+                                groupId, subGroupId, designId, brandId, searchTerm, oldBarcodeSearch);
         }
         catch (Exception)
         {
