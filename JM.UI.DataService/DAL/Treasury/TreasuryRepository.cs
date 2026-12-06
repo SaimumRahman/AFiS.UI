@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
 using JM.UI.Entities.Model.Treasury;
 using JM.UI.DataService.DAL;
@@ -51,21 +52,49 @@ namespace JM.UI.DataService.DAL.Treasury
 
         private HttpClient Client => GetAuthenticatedClient();
 
+        // The treasury POST endpoints answer with the API's ResponseResult (IsSuccessStatus /
+        // Message / Data), not with TreasuryResultDTO (Success / Message / EntryId). Reading the
+        // response as TreasuryResultDTO left Success at its default false, so the pages showed
+        // "Failed" for actions that had already been saved. This maps the envelope properly.
+        private sealed class ApiResponseEnvelope
+        {
+            public bool IsSuccessStatus { get; set; }
+            public string? Message { get; set; }
+            public JsonElement Data { get; set; }
+        }
+
+        private static async Task<TreasuryResultDTO> MapResultAsync(HttpResponseMessage res)
+        {
+            if (!res.IsSuccessStatusCode)
+                return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
+
+            var body = await res.Content.ReadFromJsonAsync<ApiResponseEnvelope>();
+            var result = new TreasuryResultDTO
+            {
+                Success = body?.IsSuccessStatus ?? false,
+                Message = body?.Message ?? string.Empty
+            };
+
+            // EntryId (voucher id) arrives in Data when the action posted a voucher.
+            if (body is not null && body.Data.ValueKind == JsonValueKind.Number && body.Data.TryGetInt64(out var entryId))
+                result.EntryId = entryId;
+
+            return result;
+        }
+
         public async Task<List<TreasuryLedgerDTO>> GetContraAccountsAsync(int storeId, string branchCode, DateTime asOfDate)
             => await Client.GetFromJsonAsync<List<TreasuryLedgerDTO>>($"Contra/accounts?storeId={storeId}&branchCode={Uri.EscapeDataString(branchCode)}&asOfDate={asOfDate:yyyy-MM-dd}") ?? new();
 
         public async Task<TreasuryResultDTO> PostContraAsync(ContraPostRequestDTO request)
         {
             var res = await Client.PostAsJsonAsync("Contra/post", request);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> ReverseContraAsync(long entryId, int userId)
         {
             var res = await Client.PostAsync($"Contra/reverse/{entryId}?userId={userId}", null);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<List<ContraListRowDTO>> ListContraAsync(string? branchCode, DateTime from, DateTime to)
@@ -78,8 +107,7 @@ namespace JM.UI.DataService.DAL.Treasury
         public async Task<TreasuryResultDTO> RefillPettyCashAsync(PettyCashRefillRequestDTO request)
         {
             var res = await Client.PostAsJsonAsync("Contra/refill-petty-cash", request);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<List<SettlementPendingRowDTO>> GetSettlementPendingAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null)
@@ -97,15 +125,13 @@ namespace JM.UI.DataService.DAL.Treasury
         public async Task<TreasuryResultDTO> PostSettlementAsync(SettlementTransferRequestDTO request)
         {
             var res = await Client.PostAsJsonAsync("Settlement/transfer", request);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> ReverseSettlementAsync(int settlementId, int userId)
         {
             var res = await Client.PostAsync($"Settlement/reverse/{settlementId}?userId={userId}", null);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<List<SettlementHistoryRowDTO>> ListSettlementAsync(int? storeId, DateTime? from, DateTime? to, string? channelType = null)
@@ -130,22 +156,19 @@ namespace JM.UI.DataService.DAL.Treasury
         public async Task<TreasuryResultDTO> SendCashSwapAsync(CashSwapSendRequestDTO request)
         {
             var res = await Client.PostAsJsonAsync("CashSwap/send", request);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> ReceiveCashSwapAsync(CashSwapActionRequestDTO request)
         {
             var res = await Client.PostAsync($"CashSwap/receive/{request.SwapId}?userId={request.UserId}", null);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> CancelCashSwapAsync(CashSwapActionRequestDTO request)
         {
             var res = await Client.PostAsync($"CashSwap/cancel/{request.SwapId}?userId={request.UserId}", null);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<List<BranchLoanRowDTO>> ListBranchLoansAsync(int? storeId)
@@ -161,29 +184,25 @@ namespace JM.UI.DataService.DAL.Treasury
         public async Task<TreasuryResultDTO> SendBranchLoanAsync(BranchLoanSendRequestDTO request)
         {
             var res = await Client.PostAsJsonAsync("BranchLoan/send", request);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> AcceptBranchLoanAsync(BranchLoanAcceptRequestDTO request)
         {
             var res = await Client.PostAsync($"BranchLoan/accept/{request.LoanId}?userId={request.UserId}", null);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> RepayBranchLoanAsync(BranchLoanRepayRequestDTO request)
         {
             var res = await Client.PostAsJsonAsync("BranchLoan/repay", request);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> ReverseBranchLoanAsync(int loanId, int userId)
         {
             var res = await Client.PostAsync($"BranchLoan/reverse/{loanId}?userId={userId}", null);
-            if (!res.IsSuccessStatusCode) return new TreasuryResultDTO { Success = false, Message = await res.Content.ReadAsStringAsync() };
-            return await res.Content.ReadFromJsonAsync<TreasuryResultDTO>() ?? new TreasuryResultDTO { Success = true };
+            return await MapResultAsync(res);
         }
     }
 }
