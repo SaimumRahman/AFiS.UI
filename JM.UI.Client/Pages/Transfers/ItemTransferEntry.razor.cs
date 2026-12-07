@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.Colors;
+using JM.UI.Entities.Model.Colors;
 using JM.UI.Entities.Model.InvRequisition;
 using JM.UI.Entities.Model.Items;
 using JM.UI.Entities.Model.MesurementUnits;
@@ -50,7 +50,7 @@ namespace JM.UI.Client.Pages.Transfers
         protected string SharedSerialNo { get; set; } = string.Empty;
         protected string SharedCreatedRemarks { get; set; } = string.Empty;
 
-        // ── UoM quantity rules ──────────────────────────────────────────────
+        // -- UoM quantity rules ----------------------------------------------
         // Yards / Meter (and their spellings) accept decimals; every other unit is
         // whole units only. The shared qty box keeps decimals only while every
         // preview row allows them.
@@ -75,11 +75,11 @@ namespace JM.UI.Client.Pages.Transfers
         protected bool IsEditItemMode { get; set; } = false;
         protected string BarcodeSearchText { get; set; } = string.Empty;
 
-        // â”€â”€ Scan textbox (direct-to-grid, qty = 1) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Scan textbox (direct-to-grid, qty = 1) ────────────────────
         protected string ScanBarcodeText { get; set; } = string.Empty;
         protected RadzenTextBox _barcodeInputRef = default!;
 
-        // ── Purchase (SystemInvoiceNo) → preview grid ───────────────────────
+        // -- Purchase (SystemInvoiceNo) ? preview grid -----------------------
         protected string PurchaseInvoiceNo { get; set; } = string.Empty;
         protected bool IsLoadingPurchase { get; set; } = false;
         private bool _shouldFocusBarcodeInput;
@@ -90,7 +90,7 @@ namespace JM.UI.Client.Pages.Transfers
         protected RadzenDataGrid<TransferDetailDTO> ItemsGrid = default!;
 
 
-        // â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Lifecycle ─────────────────────────────────────────────────
 
         protected override async Task OnInitializedAsync()
         {
@@ -119,7 +119,7 @@ namespace JM.UI.Client.Pages.Transfers
                 await _barcodeInputRef.Element.FocusAsync();
             }
         }
-        // â”€â”€ Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Initialization ────────────────────────────────────────────
 
         private async Task InitializeTransfer()
         {
@@ -138,7 +138,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Data Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Data Loading ──────────────────────────────────────────────
         private async Task LoadLookupData()
         {
             try
@@ -197,16 +197,16 @@ namespace JM.UI.Client.Pages.Transfers
                     }
                     else
                     {
-                        Transfer.StoreId = matchedStore.Id; // âœ… e.g. 1004
+                        Transfer.StoreId = matchedStore.Id; // ✅ e.g. 1004
                     }
 
                     IsFromStoreReadOnly = true;
                 }
 
-                // â”€â”€ Build To Store list (excludes From Store and Damaged store) â”€â”€
+                // ── Build To Store list (excludes From Store and Damaged store) ──
                 RebuildToStores();
 
-                // â”€â”€ Load Lookup Lists â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Load Lookup Lists ─────────────────────────────────────────
                 Colors = await _serviceUnitOfWork.ColorsService.GetColorss()
                           ?? new List<ColorsDTO>();
                 Sizes = await _serviceUnitOfWork.SizesService.GetSizess()
@@ -214,10 +214,10 @@ namespace JM.UI.Client.Pages.Transfers
                 Units = await _serviceUnitOfWork.MesurementUnitService.GetMesurementUnits()
                           ?? new List<MesurementUnitModelDTO>();
 
-                // â”€â”€ Load Items based on store type â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Load Items based on store type ────────────────────────────
                 await LoadItemsForStore(Transfer.StoreId);
 
-                // â”€â”€ Transfer Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Transfer Types ────────────────────────────────────────────
                 var transactionTypes = (await _serviceUnitOfWork.TransferTypeService.GetTransferTypes()).ToList();
                 TransferTypes = (transactionTypes ?? new List<TransferTypeDTO>())
                     .Select(tt => new LookupItemDTO
@@ -351,7 +351,7 @@ namespace JM.UI.Client.Pages.Transfers
                 IsLoading = false;
             }
         }
-        // ── Purchase (SystemInvoiceNo) → preview grid ───────────────────────
+        // -- Purchase (SystemInvoiceNo) ? preview grid -----------------------
 
         protected async Task OnPurchaseInvoiceKeyUp(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
         {
@@ -504,7 +504,7 @@ namespace JM.UI.Client.Pages.Transfers
                 notificationService.Notify(
                     NotificationSeverity.Success,
                     "Purchase Loaded",
-                    string.Join(", ", parts) + (rounded > 0 ? $" · {rounded} qty rounded to whole units" : "") + ".");
+                    string.Join(", ", parts) + (rounded > 0 ? $" � {rounded} qty rounded to whole units" : "") + ".");
             }
             catch (Exception ex)
             {
@@ -561,7 +561,7 @@ namespace JM.UI.Client.Pages.Transfers
             }
         }
 
-        protected void OnFromStoreChanged(int? storeId)
+        protected async Task OnFromStoreChanged(int? storeId)
         {
             // Branch users cannot change From Store
             if (IsFromStoreReadOnly) return;
@@ -572,7 +572,9 @@ namespace JM.UI.Client.Pages.Transfers
             if (Transfer.ToStoreId == storeId)
                 Transfer.ToStoreId = null;
 
-            _ = LoadItemsForStore(storeId);
+            // Await the reload so the barcode dropdown never shows the previous
+            // store's items after the From Store changes.
+            await LoadItemsForStore(storeId);
 
             StateHasChanged();
         }
@@ -624,7 +626,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // �"?�"? Shared Fields Changed �+' Propagate to all preview rows �"?�"?�"?�"?�"?
+        // ?"??"? Shared Fields Changed ?+' Propagate to all preview rows ?"??"??"??"??"?
 
         protected void OnSharedFieldChanged()
         {
@@ -656,7 +658,7 @@ namespace JM.UI.Client.Pages.Transfers
             if (roundedAny)
             {
                 notificationService.Notify(NotificationSeverity.Warning, "Quantity Rounded",
-                    "Whole units only for this item's UoM — the quantity was rounded to the nearest whole number.", 4500);
+                    "Whole units only for this item's UoM � the quantity was rounded to the nearest whole number.", 4500);
             }
 
             PreviewGrid?.Reload();
@@ -668,7 +670,7 @@ namespace JM.UI.Client.Pages.Transfers
             if (row != null && NormalizePreviewQuantity(row))
             {
                 notificationService.Notify(NotificationSeverity.Warning, "Quantity Rounded",
-                    $"'{row.ItemName}' is measured in {UnitNameOf(row.UnitName, row.UnitId)} — whole units only, quantity rounded to {row.IssueQty:0}.", 4500);
+                    $"'{row.ItemName}' is measured in {UnitNameOf(row.UnitName, row.UnitId)} � whole units only, quantity rounded to {row.IssueQty:0}.", 4500);
             }
 
             PreviewGrid?.Reload();
@@ -683,7 +685,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Barcode Dropdown Search â†’ loads preview grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Barcode Dropdown Search → loads preview grid ──────────────
 
         protected async Task OnBarcodeDropdownChanged(object value)
         {
@@ -820,7 +822,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Scan Barcode Textbox â†’ direct add to final list (qty = 1) â”€
+        // ── Scan Barcode Textbox → direct add to final list (qty = 1) ─
 
         protected async Task OnScanBarcodeKeyUp(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
         {
@@ -859,7 +861,7 @@ namespace JM.UI.Client.Pages.Transfers
         private TransferPreviewRow? FindPreviewRow(string barcode)
             => PreviewItems.FirstOrDefault(r => r.Barcode == barcode);
 
-        // ── UoM quantity normalisation ──────────────────────────────────────
+        // -- UoM quantity normalisation --------------------------------------
         // A unit that is not measured by length (PCS, KG, ...) only accepts whole
         // units, so any fractional quantity is rounded to the nearest whole number.
 
@@ -962,10 +964,10 @@ namespace JM.UI.Client.Pages.Transfers
                 if (UomRules.Normalize(uomName, ref issueQty))
                 {
                     notificationService.Notify(NotificationSeverity.Warning, "Quantity Rounded",
-                        $"'{item.Name}' is measured in {uomName} — whole units only, quantity rounded to {issueQty:0}.", 4500);
+                        $"'{item.Name}' is measured in {uomName} � whole units only, quantity rounded to {issueQty:0}.", 4500);
                 }
 
-                // ✅ Already confirmed in the transfer list?
+                // ? Already confirmed in the transfer list?
                 var existingConfirmed = TransferDetails.FirstOrDefault(d => d.Barcode == itemBarcode);
                 if (existingConfirmed != null)
                 {
@@ -1001,7 +1003,7 @@ namespace JM.UI.Client.Pages.Transfers
                     return;
                 }
 
-                // ✅ Already in the preview grid?
+                // ? Already in the preview grid?
                 var existingPreview = FindPreviewRow(itemBarcode);
                 if (existingPreview != null)
                 {
@@ -1029,7 +1031,7 @@ namespace JM.UI.Client.Pages.Transfers
                 }
                 else
                 {
-                    // ✅ Fresh add → add to PREVIEW grid (not the confirmed TransferDetails list)
+                    // ? Fresh add ? add to PREVIEW grid (not the confirmed TransferDetails list)
                     if (issueQty > item.CurrentStock)
                     {
                         notificationService.Notify(
@@ -1075,7 +1077,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Add Items to Confirmed Grid (from preview) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Add Items to Confirmed Grid (from preview) ────────────────
 
         protected async Task AddItemToGrid()
         {
@@ -1085,7 +1087,7 @@ namespace JM.UI.Client.Pages.Transfers
                 return;
             }
 
-            // Whole-unit UoMs only take whole quantities — apply the rule before the
+            // Whole-unit UoMs only take whole quantities � apply the rule before the
             // zero-quantity filter so a row rounded down to 0 is skipped.
             foreach (var previewRow in PreviewItems)
                 NormalizePreviewQuantity(previewRow);
@@ -1105,18 +1107,18 @@ namespace JM.UI.Client.Pages.Transfers
 
             foreach (var row in validRows)
             {
-                // â”€â”€ Stock check (preview qty vs available stock) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Stock check (preview qty vs available stock) ──────────
                 if (row.IssueQty > row.StockQuantity)
                 {
                     hasStockWarnings = true;
                     notificationService.Notify(NotificationSeverity.Warning, "Insufficient Stock",
                         $"'{row.ItemName}' ({row.Barcode}): Issue qty ({row.IssueQty:N2}) " +
                         $"exceeds available stock ({row.StockQuantity:N0}). " +
-                        "Row kept in preview — lower the qty and try again.");
+                        "Row kept in preview � lower the qty and try again.");
                     continue;
                 }
 
-                // â”€â”€ Duplicate check â€” already in confirmed list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Duplicate check — already in confirmed list ───────────
                 var existingLine = TransferDetails.FirstOrDefault(i => i.Barcode == row.Barcode);
 
                 if (existingLine != null)
@@ -1133,7 +1135,7 @@ namespace JM.UI.Client.Pages.Transfers
                             CancelButtonText = "No"
                         }) ?? false;
 
-                    if (!confirmed) continue;   // user said No â€” skip silently
+                    if (!confirmed) continue;   // user said No — skip silently
 
                     var totalQty = existingLine.IssueQty + row.IssueQty;
                     UomRules.Normalize(UnitNameOf(existingLine.UnitName, existingLine.UnitID), ref totalQty);
@@ -1145,7 +1147,7 @@ namespace JM.UI.Client.Pages.Transfers
                         notificationService.Notify(NotificationSeverity.Warning, "Insufficient Stock",
                             $"'{row.ItemName}' ({row.Barcode}): Combined qty ({totalQty:N2}) " +
                             $"exceeds available stock ({row.StockQuantity:N0}). " +
-                            "Row kept in preview — lower the qty and try again.");
+                            "Row kept in preview � lower the qty and try again.");
                         continue;
                     }
 
@@ -1157,7 +1159,7 @@ namespace JM.UI.Client.Pages.Transfers
                     continue;
                 }
 
-                // â”€â”€ Fresh add â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Fresh add ─────────────────────────────────────────────
                 var newLine = TransferService.CreateNewDetailLine();
 
                 newLine.TransferID = Transfer.TransferId;
@@ -1187,10 +1189,10 @@ namespace JM.UI.Client.Pages.Transfers
                 processedRows.Add(row);
             }
 
-            // â”€â”€ Reload confirmed grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ── Reload confirmed grid ─────────────────────────────────────
             await ItemsGrid.Reload();
 
-            // â”€â”€ Clear preview â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ── Clear preview ─────────────────────────────────────────────
             foreach (var row in processedRows)
             {
                 PreviewItems.Remove(row);
@@ -1207,7 +1209,7 @@ namespace JM.UI.Client.Pages.Transfers
                 CurrentDetail.Barcode = null;
             }
 
-            // â”€â”€ Notification â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ── Notification ──────────────────────────────────────────────
             if (processedRows.Count == 0)
             {
                 if (!hasStockWarnings)
@@ -1226,7 +1228,7 @@ namespace JM.UI.Client.Pages.Transfers
                 string.Join(", ", parts) + ".");
         }
 
-        // â”€â”€ Edit Item in Confirmed Grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Edit Item in Confirmed Grid ───────────────────────────────
 
         protected async Task EditItem(TransferDetailDTO item)
         {
@@ -1289,7 +1291,7 @@ namespace JM.UI.Client.Pages.Transfers
             DisableItemFields = true;
 
             notificationService.Notify(NotificationSeverity.Info, "Edit Mode",
-                $"Editing '{item.ItemName}' â€” make changes then click Update.");
+                $"Editing '{item.ItemName}' — make changes then click Update.");
 
             StateHasChanged();
         }
@@ -1397,7 +1399,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Save Transfer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Save Transfer ─────────────────────────────────────────────
 
         protected async Task SaveTransfer()
         {
@@ -1496,7 +1498,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Cancel / Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Cancel / Navigation ───────────────────────────────────────
 
         protected void Cancel()
         {
@@ -1517,7 +1519,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Clear / Reset â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Clear / Reset ─────────────────────────────────────────────
 
         protected void ClearBarcodeSearch()
         {
@@ -1557,7 +1559,7 @@ namespace JM.UI.Client.Pages.Transfers
         }
 
 
-        // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Helpers ───────────────────────────────────────────────────
         private bool HasUnsavedData()
         {
             return PreviewItems.Any()
@@ -1603,8 +1605,8 @@ namespace JM.UI.Client.Pages.Transfers
             SharedSerialNo = string.Empty;
             SharedCreatedRemarks = string.Empty;
         }
-        // â”€â”€ Helper: check if a store is Head Office â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-        // â”€â”€ Helper: check if a store is Head Office â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Helper: check if a store is Head Office ───────────────────────────────
+        // ── Helper: check if a store is Head Office ───────────────────────────────
         private bool IsHeadOfficeStore(int? storeId)
         {
             if (!storeId.HasValue) return false;
@@ -1613,7 +1615,7 @@ namespace JM.UI.Client.Pages.Transfers
                    store.Name.Contains("Head Office", StringComparison.OrdinalIgnoreCase);
         }
 
-        // â”€â”€ Load items â€” all for Head Office, filtered for branch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // Load items of the selected From Store only.
         private async Task LoadItemsForStore(int? storeId)
         {
             if (!storeId.HasValue || storeId.Value == 0)
@@ -1625,20 +1627,15 @@ namespace JM.UI.Client.Pages.Transfers
 
             try
             {
-                if (IsHeadOfficeStore(storeId))
-                {
-                    // Head Office â†’ load ALL items
-                    AvailableItems = await _serviceUnitOfWork.ItemService.GetItems()
-                                     ?? new List<ItemDTO>();
-                }
-                else
-                {
-                    // Branch store â†’ load only their stock
-                    AvailableItems = await _serviceUnitOfWork.ItemService.GetItemsByStoreId(storeId.Value)
-                                     ?? new List<ItemDTO>();
-                }
+                // The barcode dropdown must only offer items of the From Store.
+                // GetItems() (the old Head Office case) joins StockMaster across
+                // every branch, which duplicated items and showed stock belonging
+                // to other stores, so every store uses the per-store query.
+                AvailableItems = await _serviceUnitOfWork.ItemService.GetItemsByStoreId(storeId.Value)
+                                 ?? new List<ItemDTO>();
 
                 // Hide items with no stock in the current store
+
                 AvailableItems = AvailableItems.Where(i => i.CurrentStock > 0).ToList();
             }
             catch (Exception ex)
