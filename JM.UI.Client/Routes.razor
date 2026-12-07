@@ -188,9 +188,12 @@ else
             if (!hasAccess)
                 await InvokeAsync(() => navigationManager.NavigateTo("/UnAuthorized"));
         }
-        catch (OperationCanceledException)
+        // A newer navigation (OnLocationChanged replaces _cts) or Dispose cancelled
+        // this check. That is not an error: the newer check owns the result, so the
+        // stale one just ends. Rethrowing here escaped OnInitializedAsync as an
+        // unhandled TaskCanceledException and killed the circuit.
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            throw;
         }
         catch (Exception ex)
         {
