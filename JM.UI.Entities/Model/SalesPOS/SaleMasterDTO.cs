@@ -39,6 +39,8 @@ namespace JM.UI.Entities.Model.SalesPOS
         public string? MembershipTypeName { get; set; }
         public int? DiscountRate { get; set; }
         public int? CreatedBy { get; set; }
+        /// <summary>"Served by" display name resolved by the API (core_users.UserName).</summary>
+        public string? CreatedByName { get; set; }
         public DateTime CreatedDate { get; set; }
         public int? LastModifiedBy { get; set; }
         public DateTime? LastModifiedDate { get; set; }

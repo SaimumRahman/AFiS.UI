@@ -113,6 +113,9 @@ namespace JM.UI.Client.Pages.SalesPOS
         // GroupsRole.MaxDiscount caps the invoice discount % this user may give.
         // NULL = no limit (user in no group, or the group sets no limit).
         protected int CurrentUserId { get; set; }
+
+        /// <summary>Login name of the signed-in user (used for the invoice "Served by" line).</summary>
+        protected string? CurrentUserName { get; set; }
         protected bool HasCounterAssigned { get; set; } = true;
         protected string? CounterWarning { get; set; }
         protected decimal? MaxInvoiceDiscountPercent { get; set; }
@@ -218,6 +221,7 @@ namespace JM.UI.Client.Pages.SalesPOS
             Sale.StoreId = localStoreId > 0 ? localStoreId : Stores.FirstOrDefault()?.Id;
             CurrentUserId = await GetLocalStorageInt("UserId");
             Sale.CreatedBy = CurrentUserId;
+            CurrentUserName = await GetLocalStorageUserName();
             await LoadInvoiceDiscountLimit();
             await LoadSystemGroupFlag();
             Sale.InvoiceNo = await _serviceUnitOfWork.SaleService.GetNewInvoiceNo(Sale.StoreId ?? 0);
@@ -282,6 +286,35 @@ namespace JM.UI.Client.Pages.SalesPOS
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// The signed-in user's login name, read from the "UserInfo" blob stored at
+        /// sign-in. Only a fallback: an invoice printed straight after saving has no
+        /// server-resolved creator name yet, while a re-opened invoice does.
+        /// </summary>
+        private async Task<string?> GetLocalStorageUserName()
+        {
+            try
+            {
+                var result = await _localStorage.GetAsync<string>("UserInfo");
+                if (result.Success && !string.IsNullOrWhiteSpace(result.Value))
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(result.Value);
+                    if (doc.RootElement.TryGetProperty("Username", out var name) ||
+                        doc.RootElement.TryGetProperty("UserName", out name))
+                    {
+                        var value = name.GetString();
+                        if (!string.IsNullOrWhiteSpace(value)) return value;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[DEBUG] GetLocalStorageUserName failed: {ex.Message}");
+            }
+
+            return null;
         }
         protected List<string> PaymentTypeOptions { get; set; } = new() { "Cash", "MFS", "Card" };
         protected List<string> DiscountTypeOptions { get; set; } = new() { "Percentage", "Flat" };
@@ -1595,6 +1628,25 @@ namespace JM.UI.Client.Pages.SalesPOS
             }
         }
 
+        /// <summary>
+        /// "Served by" text for the printed invoice. The API resolves the creator's login
+        /// name (core_users.UserName) on every read; an invoice printed immediately after
+        /// saving has no such read, so fall back to the signed-in user's own name when the
+        /// sale was created by them. Never print a raw user id.
+        /// </summary>
+        protected string ResolveServedBy(SaleMasterDTO sale)
+        {
+            if (!string.IsNullOrWhiteSpace(sale.CreatedByName))
+                return sale.CreatedByName!;
+
+            if (sale.CreatedBy.HasValue && sale.CreatedBy.Value > 0
+                && sale.CreatedBy.Value == CurrentUserId
+                && !string.IsNullOrWhiteSpace(CurrentUserName))
+                return CurrentUserName!;
+
+            return string.Empty;
+        }
+
         // ── POS Invoice PDF ──
         protected async Task DownloadPosInvoice(SaleMasterDTO sale)
         {
@@ -1633,7 +1685,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                     companyAddress: store?.Address ?? "HOSSAIN PLAZA (1ST FLOOR), BANDARTILA, CHATTOGRAM",
                     companyContact: string.Join(" | ", new[] { store?.Contact, store?.Email }.Where(x => !string.IsNullOrWhiteSpace(x))),
                     companyVat: store?.VAT ?? "",
-                    servedBy: $"{(sale.CreatedBy?.ToString() ?? "User")}",
+                    servedBy: ResolveServedBy(sale),
                     terms: store?.TermsOfService ?? "",
                     paymentTypeNames: paymentTypeNames,
                     branchName: store?.Name ?? "");
