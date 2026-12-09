@@ -220,7 +220,10 @@ namespace JM.UI.DataService.DAL.Transfer
                 _logger.LogInformation("Fetching item by exact barcode: {Barcode}", barcode);
 
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var response = await httpClient.GetAsync($"Transfer/search-barcode-exact/{Uri.EscapeDataString(barcode)}/{storeId}");
+                // The scanned code may be a ReturnRefNo containing "/" (0102N/A011), so it
+                // travels as a query parameter, never as a path segment.
+                var response = await httpClient.GetAsync(
+                    $"Transfer/search-barcode-exact?barcode={Uri.EscapeDataString(barcode ?? string.Empty)}&storeId={storeId}");
                 response.EnsureSuccessStatusCode();
 
                 return await response.Content.ReadFromJsonAsync<ItemDTO>();
@@ -242,7 +245,8 @@ namespace JM.UI.DataService.DAL.Transfer
             {
                 _logger.LogInformation("Fetching item by barcode up to color: {Barcode}", barcode);
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var response = await httpClient.GetAsync($"Transfer/search-barcode-upto-color/{Uri.EscapeDataString(barcode)}/{storeId}");
+                var response = await httpClient.GetAsync(
+                    $"Transfer/search-barcode-upto-color?barcode={Uri.EscapeDataString(barcode ?? string.Empty)}&storeId={storeId}");
                 response.EnsureSuccessStatusCode();
 
                 return await response.Content.ReadFromJsonAsync<IEnumerable<ItemDTO?>>();

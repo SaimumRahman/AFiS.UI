@@ -682,6 +682,18 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // so a product without an explicit store belongs to that branch.
                 product.StoreId ??= Sale.StoreId;
 
+                // A ReturnRefNo / barcode can resolve to a branch other than the cashier's
+                // when their own branch does not stock it. Tell them where the stock came
+                // from; the line is then added as a booking from that branch (same as the
+                // "search in other stores" flow).
+                if (product.IsOtherStore && !string.IsNullOrWhiteSpace(product.StoreName))
+                {
+                    notificationService.Notify(NotificationSeverity.Warning, "Other Branch",
+                        $"'{product.ProductName ?? product.Barcode}' is not stocked in your branch. " +
+                        $"Loaded with {product.StoreName} stock and will be added as a booking from {product.StoreName}.",
+                        6000);
+                }
+
                 var available = product.AvailableQuantity ?? product.StockQuantity;
                 if (available <= 0)
                 {

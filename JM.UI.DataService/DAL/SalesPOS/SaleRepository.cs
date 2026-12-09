@@ -504,9 +504,11 @@ namespace JM.UI.DataService.DAL.SalesPOS
                 _logger.LogInformation("Searching by barcode: {Barcode} in store: {StoreId}", returnRefNo, storeId);
 
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var url = $"api/SalePOS/search-barcode/{Uri.EscapeDataString(returnRefNo)}/{storeId}";
+                // The scanned code may be a ReturnRefNo containing "/" (0102N/A011), so it
+                // travels as a query parameter, never as a path segment.
+                var url = $"api/SalePOS/search-barcode?returnRefNo={Uri.EscapeDataString(returnRefNo ?? string.Empty)}&storeId={storeId}";
                 if (excludeDraftSaleMasterId.HasValue && excludeDraftSaleMasterId.Value > 0)
-                    url += $"?excludeDraftSaleMasterId={excludeDraftSaleMasterId.Value}";
+                    url += $"&excludeDraftSaleMasterId={excludeDraftSaleMasterId.Value}";
                 var response = await httpClient.GetAsync(url);
 
                 if (!response.IsSuccessStatusCode)

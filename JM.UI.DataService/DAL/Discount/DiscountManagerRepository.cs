@@ -215,8 +215,10 @@ namespace JM.UI.DataService.DAL.Discount
                 _logger.LogInformation("Scanning campaign barcode: {Barcode} in stores {Stores}", barcode, string.Join(",", stores));
 
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var url = $"api/DiscountManager/search-barcode/{Uri.EscapeDataString(barcode)}";
-                url += "?";
+                // The scanned code may be a ReturnRefNo containing "/" (0102N/A011), so it
+                // travels as a query parameter, never as a path segment.
+                var url = $"api/DiscountManager/search-barcode?barcode={Uri.EscapeDataString(barcode ?? string.Empty)}";
+                url += "&";
                 foreach (var s in stores)
                     url += $"storeIds={s}&";
                 url = url.TrimEnd('&');

@@ -304,7 +304,10 @@ namespace JM.UI.DataService.DAL.Purchases
                 _logger.LogInformation("Searching by barcode: {Barcode}", barcode);
 
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var response = await httpClient.GetAsync($"api/Purchase/search-barcode/{barcode}");
+                // The scanned code may be a ReturnRefNo containing "/" (0102N/A011), so it
+                // travels as a query parameter, never as a path segment.
+                var response = await httpClient.GetAsync(
+                    $"api/Purchase/search-barcode?barcode={Uri.EscapeDataString(barcode ?? string.Empty)}");
                 response.EnsureSuccessStatusCode();
 
                 var result = await response.Content.ReadFromJsonAsync<BarcodeSearchResponseDTO>();

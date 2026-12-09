@@ -242,9 +242,20 @@ namespace JM.UI.Client.Pages.InvRequisition
             var barcode = ScanBarcodeText?.Trim();
             if (string.IsNullOrWhiteSpace(barcode)) return;
 
+            if (!Requisition.FromStore.HasValue || Requisition.FromStore.Value <= 0)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "From Store Required",
+                    "Please select a 'From Store' before scanning items.");
+                ScanBarcodeText = string.Empty;
+                StateHasChanged();
+                return;
+            }
+
             try
             {
                 IsScanningBarcode = true;
+                // A scan can carry either the item barcode or the purchase ReturnRefNo
+                // (0102N/A011); the API resolves both against the From Store's stock.
                 var item = AvailableItems.FirstOrDefault(i =>
                     i.Barcode != null && i.Barcode.Equals(barcode, StringComparison.OrdinalIgnoreCase));
 
@@ -261,37 +272,57 @@ namespace JM.UI.Client.Pages.InvRequisition
                         innerEx.Message.Contains("Unexpected error") ||
                         innerEx.Message.Contains("JSON"))
                     {
-                        notificationService.Notify(NotificationSeverity.Warning, "Not Found", $"No item found with barcode '{barcode}'.");
-                        return;
+                        item = null;
                     }
                 }
 
-                var existing = RequisitionDetails.FirstOrDefault(d =>
-                    d.Barcode != null && d.Barcode.Equals(barcode, StringComparison.OrdinalIgnoreCase));
-                if (existing != null)
+                if (item == null)
                 {
-                    existing.Qty += 1;
-                    existing.Amount = existing.Qty * existing.UnitPrice;
-                    await ItemsGrid.Reload();
-                    notificationService.Notify(NotificationSeverity.Info, "Qty Updated", $"Increased qty for '{item.Name}'.");
-                    ScanBarcodeText = string.Empty;
+                    var storeName = Stores.FirstOrDefault(s => s.Id == Requisition.FromStore.Value)?.Name
+                                    ?? $"store #{Requisition.FromStore.Value}";
+                    notificationService.Notify(NotificationSeverity.Warning, "Item Not Found",
+                        $"No item found for '{barcode}' in {storeName}.");
                     return;
                 }
 
-                RequisitionDetails.Add(new InvRequisitionDetailDTO
-                {
-                    ItemID = item.Id,
-                    ItemName = item.Name,
-                    Barcode = item.Barcode ?? barcode,
-                    Qty = 1,
-                    UnitPrice = item.SalePrice,
-                    Amount = item.SalePrice,
-                    CreateOn = DateTime.Now
-                });
+                // The scan only stages the item in the preview grid (qty 1 by default);
+                // nothing reaches the requisition until "Add ... to Requisition" is pressed.
+                var previewRow = PreviewItems.FirstOrDefault(r =>
+                    r.ItemId == item.Id ||
+                    (r.Barcode != null && item.Barcode != null &&
+                     r.Barcode.Equals(item.Barcode, StringComparison.OrdinalIgnoreCase)));
 
-                await ItemsGrid.Reload();
+                if (previewRow != null)
+                {
+                    previewRow.Qty += 1;
+                    previewRow.Amount = previewRow.Qty * previewRow.UnitPrice;
+                    PreviewGrid?.Reload();
+                    StateHasChanged();
+                    notificationService.Notify(NotificationSeverity.Info, "Qty Updated",
+                        $"'{item.Name}' qty in preview is now {previewRow.Qty:N0}.");
+                }
+                else
+                {
+                    var row = new InvRequisitionPreviewRow
+                    {
+                        ItemId = item.Id,
+                        ItemName = item.Name ?? "Unknown",
+                        Barcode = item.Barcode ?? barcode,
+                        Qty = 1,
+                        UnitPrice = item.SalePrice ?? 0,
+                        Amount = item.SalePrice ?? 0,
+                        Remarks = SharedRemarks,
+                        CurrentStock = item.CurrentStock
+                    };
+
+                    PreviewItems.Add(row);
+                    PreviewGrid?.Reload();
+                    StateHasChanged();
+                    notificationService.Notify(NotificationSeverity.Success, "Added to Preview",
+                        $"'{item.Name}' loaded into the preview grid with qty 1.");
+                }
+
                 ScanBarcodeText = string.Empty;
-                notificationService.Notify(NotificationSeverity.Success, "Added", $"'{item.Name}' added with qty 1.");
             }
             catch (Exception ex)
             {
