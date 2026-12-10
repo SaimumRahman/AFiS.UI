@@ -1,3 +1,4 @@
+using JM.UI.Client.Pages.Dialog.Common;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
 using JM.UI.Service.StoreAccess;
@@ -146,15 +147,40 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected async Task Receive(CashSwapRowDTO row)
         {
-            if (row.ToStoreId != CurrentStoreId)
-            {
-                notificationService.Notify(NotificationSeverity.Warning, "Not allowed", "Only the receiver branch can accept this cash swap.");
-                return;
-            }
             try
             {
-                var res = await ServiceUnitOfWork.TreasuryService.ReceiveCashSwapAsync(new CashSwapActionRequestDTO { SwapId = row.SwapId, UserId = CurrentUserId, StoreId = CurrentStoreId });
+                // The document's own branch travels with the request; the API
+                // verifies the caller belongs to it (system-group users excepted).
+                var res = await ServiceUnitOfWork.TreasuryService.ReceiveCashSwapAsync(new CashSwapActionRequestDTO { SwapId = row.SwapId, UserId = CurrentUserId, StoreId = row.ToStoreId });
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Received", res.Message); await Load(); }
+                else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
+            }
+            catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }
+        }
+
+        protected async Task Reject(CashSwapRowDTO row)
+        {
+            try
+            {
+                var reason = await dialogService.OpenAsync<ReasonDialog>("Reject Cash Swap",
+                    new Dictionary<string, object>
+                    {
+                        { "Title", $"Reject cash swap {row.SwapNo}" },
+                        { "Message", $"The {row.Amount:N2} sent from {row.FromBranchCode} will be returned to the sender branch." },
+                        { "ConfirmText", "Reject" }
+                    },
+                    new DialogOptions { Width = "420px" }) as string;
+
+                if (string.IsNullOrWhiteSpace(reason)) return;
+
+                var res = await ServiceUnitOfWork.TreasuryService.RejectCashSwapAsync(new CashSwapActionRequestDTO
+                {
+                    SwapId = row.SwapId,
+                    UserId = CurrentUserId,
+                    StoreId = row.ToStoreId,
+                    Reason = reason
+                });
+                if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Rejected", res.Message); await Load(); }
                 else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
             }
             catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }
@@ -164,7 +190,7 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                var res = await ServiceUnitOfWork.TreasuryService.CancelCashSwapAsync(new CashSwapActionRequestDTO { SwapId = row.SwapId, UserId = CurrentUserId });
+                var res = await ServiceUnitOfWork.TreasuryService.CancelCashSwapAsync(new CashSwapActionRequestDTO { SwapId = row.SwapId, UserId = CurrentUserId, StoreId = row.FromStoreId });
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Cancelled", res.Message); await Load(); }
                 else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
             }

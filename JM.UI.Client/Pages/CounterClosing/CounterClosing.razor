@@ -328,6 +328,29 @@
                             ⚠ @Preview.PendingCount draft sale(s) still open on this counter.
                         </div>
                     }
+
+                    @if (Preview.PendingSwapOut > 0 || Preview.PendingSwapIn > 0 || Preview.PendingLoanOut > 0 || Preview.PendingLoanIn > 0)
+                    {
+                        <div class="mt-3" style="border:1px dashed var(--rz-base-400); border-radius:8px; padding:10px 12px; font-size:12px;">
+                            <div style="font-weight:600; margin-bottom:4px;">⏳ Pending treasury documents (not part of the balance)</div>
+                            @if (Preview.PendingSwapOut > 0)
+                            {
+                                <div>Cash swap out — already deducted from this branch: <strong>@Preview.PendingSwapOut.ToString("N2")</strong></div>
+                            }
+                            @if (Preview.PendingSwapIn > 0)
+                            {
+                                <div>Cash swap in — added only when accepted: <strong>@Preview.PendingSwapIn.ToString("N2")</strong></div>
+                            }
+                            @if (Preview.PendingLoanOut > 0)
+                            {
+                                <div>Branch loan out — already deducted from this branch: <strong>@Preview.PendingLoanOut.ToString("N2")</strong></div>
+                            }
+                            @if (Preview.PendingLoanIn > 0)
+                            {
+                                <div>Branch loan in — added only when accepted: <strong>@Preview.PendingLoanIn.ToString("N2")</strong></div>
+                            }
+                        </div>
+                    }
                 </RadzenColumn>
 
                 <RadzenColumn Size="12" SizeLG="5">

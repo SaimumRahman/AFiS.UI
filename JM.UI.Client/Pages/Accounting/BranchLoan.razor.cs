@@ -1,3 +1,4 @@
+using JM.UI.Client.Pages.Dialog.Common;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
 using JM.UI.Service.StoreAccess;
@@ -163,15 +164,40 @@ namespace JM.UI.Client.Pages.Accounting
 
         protected async Task Accept(BranchLoanRowDTO row)
         {
-            if (row.ReceiverStoreId != CurrentStoreId)
-            {
-                notificationService.Notify(NotificationSeverity.Warning, "Not allowed", "Only the receiver branch can accept this loan.");
-                return;
-            }
             try
             {
-                var res = await ServiceUnitOfWork.TreasuryService.AcceptBranchLoanAsync(new BranchLoanAcceptRequestDTO { LoanId = row.LoanId, UserId = CurrentUserId, StoreId = CurrentStoreId, EntryDate = DateTime.Now });
+                // The document's own branch travels with the request; the API
+                // verifies the caller belongs to it (system-group users excepted).
+                var res = await ServiceUnitOfWork.TreasuryService.AcceptBranchLoanAsync(new BranchLoanAcceptRequestDTO { LoanId = row.LoanId, UserId = CurrentUserId, StoreId = row.ReceiverStoreId, EntryDate = DateTime.Now });
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Accepted", res.Message); await Load(); }
+                else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
+            }
+            catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }
+        }
+
+        protected async Task Reject(BranchLoanRowDTO row)
+        {
+            try
+            {
+                var reason = await dialogService.OpenAsync<ReasonDialog>("Reject Branch Loan",
+                    new Dictionary<string, object>
+                    {
+                        { "Title", $"Reject branch loan {row.LoanNo}" },
+                        { "Message", $"The {row.Amount:N2} lent by {row.SenderBranchCode} will be returned to the sender branch." },
+                        { "ConfirmText", "Reject" }
+                    },
+                    new DialogOptions { Width = "420px" }) as string;
+
+                if (string.IsNullOrWhiteSpace(reason)) return;
+
+                var res = await ServiceUnitOfWork.TreasuryService.RejectBranchLoanAsync(new BranchLoanRejectRequestDTO
+                {
+                    LoanId = row.LoanId,
+                    UserId = CurrentUserId,
+                    StoreId = row.ReceiverStoreId,
+                    Reason = reason
+                });
+                if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Rejected", res.Message); await Load(); }
                 else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
             }
             catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }

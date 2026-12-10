@@ -30,12 +30,14 @@ namespace JM.UI.DataService.DAL.Treasury
         Task<TreasuryResultDTO> SendCashSwapAsync(CashSwapSendRequestDTO request);
         Task<TreasuryResultDTO> ReceiveCashSwapAsync(CashSwapActionRequestDTO request);
         Task<TreasuryResultDTO> CancelCashSwapAsync(CashSwapActionRequestDTO request);
+        Task<TreasuryResultDTO> RejectCashSwapAsync(CashSwapActionRequestDTO request);
 
         // Branch loan
         Task<List<BranchLoanRowDTO>> ListBranchLoansAsync(int? storeId);
         Task<List<BranchLoanAuditRowDTO>> ListBranchLoanAuditAsync();
         Task<TreasuryResultDTO> SendBranchLoanAsync(BranchLoanSendRequestDTO request);
         Task<TreasuryResultDTO> AcceptBranchLoanAsync(BranchLoanAcceptRequestDTO request);
+        Task<TreasuryResultDTO> RejectBranchLoanAsync(BranchLoanRejectRequestDTO request);
         Task<TreasuryResultDTO> RepayBranchLoanAsync(BranchLoanRepayRequestDTO request);
         Task<TreasuryResultDTO> ReverseBranchLoanAsync(int loanId, int userId);
     }
@@ -161,13 +163,19 @@ namespace JM.UI.DataService.DAL.Treasury
 
         public async Task<TreasuryResultDTO> ReceiveCashSwapAsync(CashSwapActionRequestDTO request)
         {
-            var res = await Client.PostAsync($"CashSwap/receive/{request.SwapId}?userId={request.UserId}", null);
+            var res = await Client.PostAsync($"CashSwap/receive/{request.SwapId}?userId={request.UserId}&storeId={request.StoreId}", null);
             return await MapResultAsync(res);
         }
 
         public async Task<TreasuryResultDTO> CancelCashSwapAsync(CashSwapActionRequestDTO request)
         {
-            var res = await Client.PostAsync($"CashSwap/cancel/{request.SwapId}?userId={request.UserId}", null);
+            var res = await Client.PostAsync($"CashSwap/cancel/{request.SwapId}?userId={request.UserId}&storeId={request.StoreId}", null);
+            return await MapResultAsync(res);
+        }
+
+        public async Task<TreasuryResultDTO> RejectCashSwapAsync(CashSwapActionRequestDTO request)
+        {
+            var res = await Client.PostAsJsonAsync($"CashSwap/reject/{request.SwapId}", request);
             return await MapResultAsync(res);
         }
 
@@ -189,7 +197,13 @@ namespace JM.UI.DataService.DAL.Treasury
 
         public async Task<TreasuryResultDTO> AcceptBranchLoanAsync(BranchLoanAcceptRequestDTO request)
         {
-            var res = await Client.PostAsync($"BranchLoan/accept/{request.LoanId}?userId={request.UserId}", null);
+            var res = await Client.PostAsync($"BranchLoan/accept/{request.LoanId}?userId={request.UserId}&storeId={request.StoreId}", null);
+            return await MapResultAsync(res);
+        }
+
+        public async Task<TreasuryResultDTO> RejectBranchLoanAsync(BranchLoanRejectRequestDTO request)
+        {
+            var res = await Client.PostAsJsonAsync($"BranchLoan/reject/{request.LoanId}", request);
             return await MapResultAsync(res);
         }
 

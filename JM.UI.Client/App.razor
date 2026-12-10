@@ -61,6 +61,39 @@
                 document.body.removeChild(link);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             };
+
+            // Radzen popups have no width sync and ignore the app-wide body zoom, so
+            // their left/top can land far from the field. Place the panel explicitly:
+            // directly under the trigger, same width, overlay only.
+            window.afisPlaceFloatingPopup = function (trigger, selector, gap) {
+                if (!trigger || !selector) return;
+                var popup = document.querySelector(selector);
+                if (!popup) return;
+
+                var zoom = 1;
+                try {
+                    zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+                } catch (e) { zoom = 1; }
+                if (!zoom || isNaN(zoom)) zoom = 1;
+
+                var rect = trigger.getBoundingClientRect();
+                if (!rect || rect.width <= 0) return;
+
+                var space = gap == null ? 4 : gap;
+                // Element height as laid out (getBoundingClientRect is already zoomed).
+                var height = popup.getBoundingClientRect().height / zoom;
+                var viewTop = (rect.top + window.scrollY) / zoom;
+                var top = (rect.bottom + window.scrollY) / zoom + space;
+
+                // Flip above the field when there is no room below it.
+                if (top + height > (window.innerHeight + window.scrollY) / zoom && viewTop - height > 0) {
+                    top = viewTop - height - space;
+                }
+
+                popup.style.left = ((rect.left + window.scrollX) / zoom) + 'px';
+                popup.style.top = top + 'px';
+                popup.style.width = (rect.width / zoom) + 'px';
+            };
     </script>
     <script src="js/barcode-print.js"></script>
     <script src="_framework/blazor.web.js"></script>

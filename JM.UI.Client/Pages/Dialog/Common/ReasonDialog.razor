@@ -1,0 +1,49 @@
+@namespace JM.UI.Client.Pages.Dialog.Common
+@inject DialogService DialogService
+
+<RadzenCard>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:380px">
+        <div style="font-weight:600;font-size:1rem">@Title</div>
+
+        @if (!string.IsNullOrWhiteSpace(Message))
+        {
+            <div style="font-size:0.82rem;color:#555">@Message</div>
+        }
+
+        <RadzenTextArea @bind-Value="Reason" Rows="3" Placeholder="Enter the reason..."
+                        Style="width:100%" />
+
+        @if (ShowError)
+        {
+            <div style="color:var(--rz-danger);font-size:0.78rem">A reason is required.</div>
+        }
+
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="@Cancel" />
+            <RadzenButton Text="@ConfirmText" ButtonStyle="@ConfirmStyle" Click="@Confirm" />
+        </div>
+    </div>
+</RadzenCard>
+
+@code {
+    /// <summary>Small reusable dialog returning the entered reason (null when cancelled).</summary>
+    [Parameter] public string Title { get; set; } = "Reason";
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public string ConfirmText { get; set; } = "Confirm";
+    [Parameter] public ButtonStyle ConfirmStyle { get; set; } = ButtonStyle.Danger;
+
+    protected string Reason { get; set; } = string.Empty;
+    protected bool ShowError { get; set; }
+
+    protected void Confirm()
+    {
+        if (string.IsNullOrWhiteSpace(Reason))
+        {
+            ShowError = true;
+            return;
+        }
+        DialogService.Close(Reason.Trim());
+    }
+
+    protected void Cancel() => DialogService.Close(null);
+}

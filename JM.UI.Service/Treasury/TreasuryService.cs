@@ -23,11 +23,13 @@ namespace JM.UI.Service.Treasury
         Task<TreasuryResultDTO> SendCashSwapAsync(CashSwapSendRequestDTO request);
         Task<TreasuryResultDTO> ReceiveCashSwapAsync(CashSwapActionRequestDTO request);
         Task<TreasuryResultDTO> CancelCashSwapAsync(CashSwapActionRequestDTO request);
+        Task<TreasuryResultDTO> RejectCashSwapAsync(CashSwapActionRequestDTO request);
 
         Task<List<BranchLoanRowDTO>> ListBranchLoansAsync(int? storeId);
         Task<List<BranchLoanAuditRowDTO>> ListBranchLoanAuditAsync();
         Task<TreasuryResultDTO> SendBranchLoanAsync(BranchLoanSendRequestDTO request);
         Task<TreasuryResultDTO> AcceptBranchLoanAsync(BranchLoanAcceptRequestDTO request);
+        Task<TreasuryResultDTO> RejectBranchLoanAsync(BranchLoanRejectRequestDTO request);
         Task<TreasuryResultDTO> RepayBranchLoanAsync(BranchLoanRepayRequestDTO request);
         Task<TreasuryResultDTO> ReverseBranchLoanAsync(int loanId, int userId);
     }
@@ -65,11 +67,13 @@ namespace JM.UI.Service.Treasury
         public Task<TreasuryResultDTO> SendCashSwapAsync(CashSwapSendRequestDTO request) => _repo.SendCashSwapAsync(request);
         public Task<TreasuryResultDTO> ReceiveCashSwapAsync(CashSwapActionRequestDTO request) => _repo.ReceiveCashSwapAsync(request);
         public Task<TreasuryResultDTO> CancelCashSwapAsync(CashSwapActionRequestDTO request) => _repo.CancelCashSwapAsync(request);
+        public Task<TreasuryResultDTO> RejectCashSwapAsync(CashSwapActionRequestDTO request) => _repo.RejectCashSwapAsync(request);
 
         public Task<List<BranchLoanRowDTO>> ListBranchLoansAsync(int? storeId) => _repo.ListBranchLoansAsync(storeId);
         public Task<List<BranchLoanAuditRowDTO>> ListBranchLoanAuditAsync() => _repo.ListBranchLoanAuditAsync();
         public Task<TreasuryResultDTO> SendBranchLoanAsync(BranchLoanSendRequestDTO request) => _repo.SendBranchLoanAsync(request);
         public Task<TreasuryResultDTO> AcceptBranchLoanAsync(BranchLoanAcceptRequestDTO request) => _repo.AcceptBranchLoanAsync(request);
+        public Task<TreasuryResultDTO> RejectBranchLoanAsync(BranchLoanRejectRequestDTO request) => _repo.RejectBranchLoanAsync(request);
         public Task<TreasuryResultDTO> RepayBranchLoanAsync(BranchLoanRepayRequestDTO request) => _repo.RepayBranchLoanAsync(request);
         public Task<TreasuryResultDTO> ReverseBranchLoanAsync(int loanId, int userId) => _repo.ReverseBranchLoanAsync(loanId, userId);
     }

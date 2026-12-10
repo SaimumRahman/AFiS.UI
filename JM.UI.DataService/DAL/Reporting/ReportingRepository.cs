@@ -576,6 +576,36 @@ namespace JM.UI.DataService.DAL.Reporting
             }
         }
 
+        public async Task<LedgerReportDTO> GetLedgerReport(string? companyCode, DateTime? fromDate, DateTime? toDate, int accountId, int? storeId)
+        {
+            try
+            {
+                var url = "api/LedgerReport/detail";
+                var query = new List<string> { $"accountId={accountId}" };
+                if (fromDate.HasValue)
+                    query.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
+                if (toDate.HasValue)
+                    query.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+                if (storeId.HasValue && storeId.Value > 0)
+                    query.Add($"storeId={storeId.Value}");
+                if (!string.IsNullOrWhiteSpace(companyCode))
+                    query.Add($"companyCode={Uri.EscapeDataString(companyCode)}");
+                url += "?" + string.Join("&", query);
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<LedgerReportDTO>();
+                return result ?? new LedgerReportDTO();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching ledger report");
+                throw new Exception("Failed to fetch ledger report: " + ex.Message, ex);
+            }
+        }
+
         public async Task<IEnumerable<PartyBalanceDTO>> GetPartyBalance(string? companyCode, string? partyType)
         {
             try

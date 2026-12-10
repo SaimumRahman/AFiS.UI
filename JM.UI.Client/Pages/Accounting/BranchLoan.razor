@@ -46,9 +46,10 @@
                 <RadzenDataGridColumn TItem="BranchLoanRowDTO" Property="Amount" Title="Amount" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="BranchLoanRowDTO" Title="Action">
                     <Template Context="r">
-                        @if (r.ReceiverStoreId == CurrentStoreId)
+                        @if (r.ReceiverStoreId == CurrentStoreId || CanSelectAnyStore)
                         {
                             <RadzenButton Text="Accept" Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" Click="@(() => Accept(r))" />
+                            <RadzenButton Text="Reject" Icon="block" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small" Click="@(() => Reject(r))" Class="ml-1" />
                         }
                         else
                         {

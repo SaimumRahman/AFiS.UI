@@ -47,15 +47,19 @@
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="SentDate" Title="Sent" FormatString="{0:dd-MMM-yyyy HH:mm}" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Title="Action">
                     <Template Context="r">
-                        @if (r.ToStoreId == CurrentStoreId)
+                        @if (r.ToStoreId == CurrentStoreId || CanSelectAnyStore)
                         {
                             <RadzenButton Text="Accept" Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" Click="@(() => Receive(r))" />
+                            <RadzenButton Text="Reject" Icon="block" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small" Click="@(() => Reject(r))" Class="ml-1" />
                         }
                         else
                         {
                             <span style="color:#64748b;font-size:0.8rem;">Waiting for receiver</span>
                         }
-                        <RadzenButton Text="Cancel" Icon="close" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => Cancel(r))" Class="ml-1" />
+                        @if (r.FromStoreId == CurrentStoreId || CanSelectAnyStore)
+                        {
+                            <RadzenButton Text="Cancel" Icon="close" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => Cancel(r))" Class="ml-1" />
+                        }
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>

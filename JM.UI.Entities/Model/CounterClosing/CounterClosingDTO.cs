@@ -140,6 +140,14 @@ namespace JM.UI.Entities.Model.CounterClosing
         public decimal ManualCashOut { get; set; }
         public decimal ClosingBalance { get; set; }
 
+        // Pending treasury documents of the day (informational - not part of the
+        // balance). Out amounts are already deducted from the sender's drawer;
+        // In amounts are only added when the receiver accepts.
+        public decimal PendingSwapOut { get; set; }
+        public decimal PendingSwapIn { get; set; }
+        public decimal PendingLoanOut { get; set; }
+        public decimal PendingLoanIn { get; set; }
+
         public int CashTransactionCount { get; set; }
         public decimal NonCashTotal { get; set; }
         public int PendingCount { get; set; }

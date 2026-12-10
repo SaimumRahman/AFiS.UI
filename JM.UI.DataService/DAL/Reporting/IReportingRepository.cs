@@ -68,6 +68,7 @@ namespace JM.UI.DataService.DAL.Reporting
             int slowThreshold = 0);
         Task<IEnumerable<TrialBalanceDTO>> GetTrialBalance(string? companyCode, DateTime? fromDate, DateTime? toDate, string? branchCode);
         Task<IEnumerable<GeneralLedgerDTO>> GetGeneralLedger(string? companyCode, DateTime? fromDate, DateTime? toDate, string? branchCode, int? accountId, int? voucherTypeId);
+        Task<LedgerReportDTO> GetLedgerReport(string? companyCode, DateTime? fromDate, DateTime? toDate, int accountId, int? storeId);
         Task<IEnumerable<PartyBalanceDTO>> GetPartyBalance(string? companyCode, string? partyType);
         Task<IEnumerable<BalanceRollupDTO>> GetBalanceRollup(string? companyCode, int? periodId);
     }

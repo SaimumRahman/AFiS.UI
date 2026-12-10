@@ -128,6 +128,9 @@ namespace JM.UI.Entities.Model.Treasury
         public DateTime? ReceivedDate { get; set; }
         public int? CancelledBy { get; set; }
         public DateTime? CancelledDate { get; set; }
+        public int? RejectedBy { get; set; }
+        public DateTime? RejectedDate { get; set; }
+        public string? RejectReason { get; set; }
     }
 
     public class CashSwapActionRequestDTO
@@ -135,6 +138,8 @@ namespace JM.UI.Entities.Model.Treasury
         public int SwapId { get; set; }
         public int UserId { get; set; }
         public int StoreId { get; set; }
+        /// <summary>Mandatory reason when the receiver branch rejects the swap.</summary>
+        public string? Reason { get; set; }
     }
 
     // ============================ BRANCH LOAN ============================
@@ -164,6 +169,9 @@ namespace JM.UI.Entities.Model.Treasury
         public DateTime SentDate { get; set; }
         public int? AcceptedBy { get; set; }
         public DateTime? AcceptedDate { get; set; }
+        public int? RejectedBy { get; set; }
+        public DateTime? RejectedDate { get; set; }
+        public string? RejectReason { get; set; }
     }
 
     public class BranchLoanAcceptRequestDTO
@@ -172,6 +180,15 @@ namespace JM.UI.Entities.Model.Treasury
         public int UserId { get; set; }
         public int StoreId { get; set; }
         public DateTime? EntryDate { get; set; }
+    }
+
+    public class BranchLoanRejectRequestDTO
+    {
+        public int LoanId { get; set; }
+        public int UserId { get; set; }
+        public int StoreId { get; set; }
+        /// <summary>Mandatory reason when the receiver branch rejects the loan.</summary>
+        public string? Reason { get; set; }
     }
 
     public class BranchLoanRepaySplitDTO

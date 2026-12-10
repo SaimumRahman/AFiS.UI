@@ -109,6 +109,9 @@ namespace JM.UI.Service.Reporting
         public async Task<IEnumerable<GeneralLedgerDTO>> GetGeneralLedger(string? companyCode, DateTime? fromDate, DateTime? toDate, string? branchCode, int? accountId, int? voucherTypeId)
             => await _repositoryUnitOfWork.ReportingRepository.GetGeneralLedger(companyCode, fromDate, toDate, branchCode, accountId, voucherTypeId);
 
+        public async Task<LedgerReportDTO> GetLedgerReport(string? companyCode, DateTime? fromDate, DateTime? toDate, int accountId, int? storeId)
+            => await _repositoryUnitOfWork.ReportingRepository.GetLedgerReport(companyCode, fromDate, toDate, accountId, storeId);
+
         public async Task<IEnumerable<PartyBalanceDTO>> GetPartyBalance(string? companyCode, string? partyType)
             => await _repositoryUnitOfWork.ReportingRepository.GetPartyBalance(companyCode, partyType);
 

@@ -788,6 +788,15 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
+                        Name        = "Ledger Report",
+                        Path        = "/LedgerReport",
+                        Icon        = "\ue8b0",
+                        Title       = "Ledger Report",
+                        Description = "Parent ledger statement for a date range: branch, source document, IN, OUT and the running balance per branch",
+                        Tags        = new[] { "ledger", "balance", "accounting", "report", "cash" }
+                    },
+                    new Example
+                    {
                         Name        = "Party Balance",
                         Path        = "/AccountingPartyBalance",
                         Icon        = "\ue8b0",
