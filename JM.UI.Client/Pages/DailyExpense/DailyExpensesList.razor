@@ -38,8 +38,9 @@
                             Data="@Stores"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            AllowClear="true"
+                            AllowClear="@CanSelectAnyStore"
                             Placeholder="All Stores"
+                            Disabled="@(!CanSelectAnyStore)"
                             Style="width:100%" />
         </div>
         <RadzenButton Text="Load" Icon="refresh" ButtonStyle="ButtonStyle.Secondary" Click="@LoadExpenses" />
@@ -59,6 +60,7 @@
                             Data="@Stores"
                             TextProperty="Name"
                             ValueProperty="Id"
+                            Disabled="@(!CanSelectAnyStore)"
                             Style="width:100%"
                             Change="@(async (object _) => await OnRefillStoreChanged())" />
         </div>

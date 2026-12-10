@@ -98,10 +98,11 @@ BEGIN
     DECLARE @Mfs          DECIMAL(18,2) = 0;
     DECLARE @CashTxnCount INT = 0;
 
+    /* FinancialAccountTypes: 1 = MFS, 2 = Bank/POS (the buckets were swapped). */
     SELECT @AllIncome    = ISNULL(SUM(pt.PaidAmount),0),
            @CashIncome   = ISNULL(SUM(CASE WHEN ISNULL(fa.FinancialAccountTypeId,0) NOT IN (1,2) THEN pt.PaidAmount ELSE 0 END),0),
-           @BankPos      = ISNULL(SUM(CASE WHEN fa.FinancialAccountTypeId = 1 THEN pt.PaidAmount ELSE 0 END),0),
-           @Mfs          = ISNULL(SUM(CASE WHEN fa.FinancialAccountTypeId = 2 THEN pt.PaidAmount ELSE 0 END),0),
+           @BankPos      = ISNULL(SUM(CASE WHEN fa.FinancialAccountTypeId = 2 THEN pt.PaidAmount ELSE 0 END),0),
+           @Mfs          = ISNULL(SUM(CASE WHEN fa.FinancialAccountTypeId = 1 THEN pt.PaidAmount ELSE 0 END),0),
            @CashTxnCount = COUNT(CASE WHEN ISNULL(fa.FinancialAccountTypeId,0) NOT IN (1,2) THEN 1 END)
     FROM dbo.PaymentTransaction pt
     LEFT JOIN dbo.FinancialAccounts fa ON fa.Id = pt.TransactionTypeId AND pt.TransactionTypeId > 0

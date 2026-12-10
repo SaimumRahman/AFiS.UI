@@ -12,7 +12,7 @@
         <RadzenRow Gap="1rem">
             <RadzenColumn Size="12" SizeMD="3">
                 <RadzenFormField Text="Sender Branch" Variant="Variant.Outlined">
-                    <RadzenDropDown Data="@Stores" TextProperty="Name" ValueProperty="Id" @bind-Value="SenderStoreId" Change="@OnSenderStoreChanged" Style="width:100%" AllowFiltering="true" />
+                    <RadzenDropDown Data="@Stores" TextProperty="Name" ValueProperty="Id" @bind-Value="SenderStoreId" Change="@OnSenderStoreChanged" Style="width:100%" AllowFiltering="true" Disabled="@(!CanSelectAnyStore)" />
                 </RadzenFormField>
                 <RadzenText TextStyle="TextStyle.Caption" Style="color:#15803d">Cash in hand: <strong>@SenderBalance.ToString("N2")</strong></RadzenText>
             </RadzenColumn>

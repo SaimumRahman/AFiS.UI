@@ -1,6 +1,7 @@
 ﻿using JM.UI.Entities.Model.InvRequisition;
 using JM.UI.Entities.Model.Items;
 using JM.UI.Entities.Model.Stores;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -14,6 +15,7 @@ namespace JM.UI.Client.Pages.InvRequisition
     public partial class InvRequisitionAddComponent : AddEditPageBase
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
         [Inject] public ProtectedLocalStorage _localStorage { get; set; } = default!;
         [Inject] public DialogService dialogService { get; set; } = default!;
         [Parameter] public int? Id { get; set; }
@@ -90,7 +92,11 @@ namespace JM.UI.Client.Pages.InvRequisition
                              ?? new List<StoreDTO>();
                 Stores = stores;
 
-                if (CurrentUserId == 1)
+                // The requester (To Store) is the restricted side on this page:
+                // non-admins can only raise the requisition for their own branch,
+                // while From Store stays free (it is the supplying branch).
+                var access = await StoreAccess.ResolveAsync(CurrentUserId, UserStoreId);
+                if (access.CanSelectAnyStore)
                 {
                     ToStores = stores;
                     IsToStoreReadOnly = false;

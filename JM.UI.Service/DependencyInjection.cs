@@ -45,6 +45,7 @@ using JM.UI.Service.Sizes;
 using JM.UI.Service.Stock;
 using JM.UI.Service.StockReport;
 using JM.UI.Service.Stores;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.SubGroups;
 using JM.UI.Service.SupplierPayments;
 using JM.UI.Service.Suppliers;
@@ -81,6 +82,7 @@ namespace JM.UI.Service
             services.AddScoped<IDesignationService, DesignationService>();
             services.AddScoped<IEmployeeService, EmployeeService>();
             services.AddScoped<IStoreService, StoreService>();
+            services.AddScoped<IStoreAccessService, StoreAccessService>();
             services.AddScoped<IBanksService, BanksService>();
             services.AddScoped<IFinancialAccountsService, FinancialAccountsService>();
             services.AddScoped<IChartOfAccountService, ChartOfAccountService>();

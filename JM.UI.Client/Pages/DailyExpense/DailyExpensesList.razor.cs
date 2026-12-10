@@ -4,6 +4,7 @@ using JM.UI.Entities.Model.DailyExpense;
 using JM.UI.Entities.Model.FinancialAccounts;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -19,6 +20,7 @@ namespace JM.UI.Client.Pages.DailyExpense
     public partial class DailyExpensesListComponent : PosComponentBase
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
 
         protected RadzenDataGrid<DailyExpenseDTO> ExpensesGrid = default!;
         protected List<DailyExpenseDTO> Expenses { get; set; } = new();
@@ -28,6 +30,7 @@ namespace JM.UI.Client.Pages.DailyExpense
         protected DateTime ToDate { get; set; } = DateTime.Today;
         protected int? SelectedStoreId { get; set; }
         protected int UserId { get; set; }
+        protected bool CanSelectAnyStore { get; set; }
         protected bool IsLoading { get; set; }
 
         // ── Petty cash refill ────────────────────────────────────────────────
@@ -45,9 +48,19 @@ namespace JM.UI.Client.Pages.DailyExpense
         {
             await TokenService.InitializeTokenAsync();
             UserId = await GetLocalStorageInt("UserId");
+            int userStoreId = await GetLocalStorageInt("StoreId");
+
+            // Branch access rule: system-group users see every store, others only
+            // the store they are signed in to.
+            var access = await StoreAccess.ResolveAsync(UserId, userStoreId);
+            CanSelectAnyStore = access.CanSelectAnyStore;
+            Stores = access.AccessibleStores.ToList();
+            if (!CanSelectAnyStore)
+                SelectedStoreId = userStoreId;
+
             await LoadLookups();
 
-            RefillStoreId = await GetLocalStorageInt("StoreId");
+            RefillStoreId = userStoreId;
             if (RefillStoreId <= 0) RefillStoreId = Stores.FirstOrDefault()?.Id ?? 0;
             await LoadRefillBalances();
 

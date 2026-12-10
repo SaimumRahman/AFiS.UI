@@ -1,4 +1,5 @@
 ﻿using JM.UI.Entities.Model.Stores;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Entities.Model.SupplierPayments;
 using JM.UI.Entities.Model.Suppliers;
 using JM.UI.Service.UnitOfWork;
@@ -16,6 +17,7 @@ namespace JM.UI.Client.Pages.SupplierPayments
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
         [Inject] public AuthenticationStateProvider AuthenticationStateProvider { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
         [Parameter] public int Id { get; set; }
 
         protected SupplierPaymentDTO PaymentModel { get; set; } = new();
@@ -33,6 +35,8 @@ namespace JM.UI.Client.Pages.SupplierPayments
         protected int CurrentUserId { get; set; }
         protected int CurrentStoreId { get; set; }
         protected bool CanSelectAnyStore { get; set; }
+        /// <summary>Resolved branch access rule for this user.</summary>
+        protected StoreAccessResult? _storeAccess { get; set; }
 
         // ── Split payment (Cash + Petty + Bank/MFS legs) ─────────────────────
         protected bool IsSplit { get; set; }
@@ -143,17 +147,17 @@ namespace JM.UI.Client.Pages.SupplierPayments
 
         private async Task ResolveStoreSelectionPermissionAsync()
         {
-            CanSelectAnyStore = CurrentUserId == 1;
-            if (CanSelectAnyStore) return;
-
             try
             {
-                CanSelectAnyStore = await _serviceUnitOfWork.UserGroupService
-                    .GetSystemGroupCountByUserId(CurrentUserId) > 0;
+                // One shared rule: a system-group user may pick any store, everyone
+                // else is pinned to the store they signed in with.
+                _storeAccess = await StoreAccess.ResolveAsync(CurrentUserId, CurrentStoreId);
+                CanSelectAnyStore = _storeAccess.CanSelectAnyStore;
             }
             catch
             {
                 // Fail closed: a failed lookup must not hand out cross-store visibility.
+                _storeAccess = null;
                 CanSelectAnyStore = false;
             }
         }
@@ -164,7 +168,7 @@ namespace JM.UI.Client.Pages.SupplierPayments
                              ?? new List<SupplierModelDTO>();
 
             var stores = await _serviceUnitOfWork.StoreService.GetStores() ?? new List<StoreDTO>();
-            StoresList = stores
+            StoresList = (_storeAccess?.AccessibleStores ?? stores)
                 .Where(s => !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }

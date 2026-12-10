@@ -1,5 +1,6 @@
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -15,6 +16,7 @@ namespace JM.UI.Client.Pages.Accounting
     public partial class BranchLoanComponent : PosComponentBase
     {
         [Inject] public IServiceUnitOfWork ServiceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
 
         protected int CurrentUserId { get; set; }
         protected int CurrentStoreId { get; set; }
@@ -22,7 +24,11 @@ namespace JM.UI.Client.Pages.Accounting
         protected List<BranchLoanRowDTO> Loans { get; set; } = new();
         protected List<BranchLoanAuditRowDTO> Audit { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
-        protected IEnumerable<StoreDTO> ReceiverStores => Stores.Where(s => s.Id != SenderStoreId);
+        /// <summary>Every branch, used by the receiver dropdown (not restricted).</summary>
+        protected List<StoreDTO> AllStores { get; set; } = new();
+        /// <summary>Admins (system group) may pick any sender branch; others are pinned.</summary>
+        protected bool CanSelectAnyStore { get; set; }
+        protected IEnumerable<StoreDTO> ReceiverStores => AllStores.Where(s => s.Id != SenderStoreId);
 
         protected int SenderStoreId { get; set; }
         protected int ReceiverStoreId { get; set; }
@@ -75,13 +81,20 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                var stores = await ServiceUnitOfWork.StoreService.GetStores() ?? new List<StoreDTO>();
-                Stores = stores
-                    .Where(s => !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                var access = await StoreAccess.ResolveAsync(CurrentUserId, CurrentStoreId);
+                CanSelectAnyStore = access.CanSelectAnyStore;
+
+                bool NotDamaged(StoreDTO s) =>
+                    !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase);
+
+                AllStores = access.AllStores.Where(NotDamaged).ToList();
+                // The sender is the restricted side; the receiver may be any branch.
+                Stores = access.AccessibleStores.Where(NotDamaged).ToList();
+                if (!CanSelectAnyStore)
+                    SenderStoreId = CurrentStoreId;
 
                 if (ReceiverStoreId == 0 || ReceiverStoreId == SenderStoreId)
-                    ReceiverStoreId = Stores.FirstOrDefault(s => s.Id != SenderStoreId)?.Id ?? 0;
+                    ReceiverStoreId = ReceiverStores.FirstOrDefault()?.Id ?? 0;
             }
             catch (Exception ex)
             {

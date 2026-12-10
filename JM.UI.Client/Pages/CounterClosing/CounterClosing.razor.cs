@@ -110,14 +110,16 @@ namespace JM.UI.Client.Pages.CounterClosing
                     CanManageCounters = false;
                 }
 
+                // System-group admins may pick any branch; everyone else is
+                // pinned to the store on their session.
+                IsStoreLocked = localStoreId > 0 && !CanManageCounters;
+                if (IsStoreLocked)
+                    Stores = Stores.Where(s => s.Id == localStoreId).ToList();
+
                 if (localStoreId > 0 && Stores.Any(s => s.Id == localStoreId))
                     SelectedStoreId = localStoreId;
                 else
                     SelectedStoreId = Stores.FirstOrDefault()?.Id;
-
-                // System-group admins may pick any branch; everyone else is
-                // pinned to the store on their session.
-                IsStoreLocked = localStoreId > 0 && !CanManageCounters;
 
                 await LoadCounters();
                 await LoadHistory();

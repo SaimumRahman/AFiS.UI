@@ -172,7 +172,7 @@ namespace JM.UI.Client.Pages.Transfers
                 IsHeadOfficeUser = loggedInStore != null &&
                                    loggedInStore.Name.Contains("Head Office", StringComparison.OrdinalIgnoreCase);
 
-                if (CurrentUserId == 1)
+                if (IsSystemGroupUser)
                 {
                     var headOfficeStore = stores.FirstOrDefault(s =>
                         s.Name.Contains("Head Office", StringComparison.OrdinalIgnoreCase));

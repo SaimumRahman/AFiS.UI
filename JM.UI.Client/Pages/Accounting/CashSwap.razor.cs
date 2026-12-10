@@ -1,5 +1,6 @@
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -15,13 +16,18 @@ namespace JM.UI.Client.Pages.Accounting
     public partial class CashSwapComponent : PosComponentBase
     {
         [Inject] public IServiceUnitOfWork ServiceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
 
         protected int CurrentUserId { get; set; }
         protected int CurrentStoreId { get; set; }
 
         protected List<CashSwapRowDTO> Swaps { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
-        protected IEnumerable<StoreDTO> ToStores => Stores.Where(s => s.Id != FromStoreId);
+        /// <summary>Every branch, used by the To dropdown (not restricted).</summary>
+        protected List<StoreDTO> AllStores { get; set; } = new();
+        /// <summary>Admins (system group) may pick any From branch; others are pinned.</summary>
+        protected bool CanSelectAnyStore { get; set; }
+        protected IEnumerable<StoreDTO> ToStores => AllStores.Where(s => s.Id != FromStoreId);
 
         protected int FromStoreId { get; set; }
         protected int ToStoreId { get; set; }
@@ -68,13 +74,21 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                var stores = await ServiceUnitOfWork.StoreService.GetStores() ?? new List<StoreDTO>();
-                Stores = stores
-                    .Where(s => !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                var access = await StoreAccess.ResolveAsync(CurrentUserId, CurrentStoreId);
+                CanSelectAnyStore = access.CanSelectAnyStore;
+
+                bool NotDamaged(StoreDTO s) =>
+                    !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase);
+
+                AllStores = access.AllStores.Where(NotDamaged).ToList();
+                // From is the only restricted side: non-admins can only send from
+                // their own branch, while To may be any other branch.
+                Stores = access.AccessibleStores.Where(NotDamaged).ToList();
+                if (!CanSelectAnyStore)
+                    FromStoreId = CurrentStoreId;
 
                 if (ToStoreId == 0 || ToStoreId == FromStoreId)
-                    ToStoreId = Stores.FirstOrDefault(s => s.Id != FromStoreId)?.Id ?? 0;
+                    ToStoreId = ToStores.FirstOrDefault()?.Id ?? 0;
             }
             catch (Exception ex)
             {
