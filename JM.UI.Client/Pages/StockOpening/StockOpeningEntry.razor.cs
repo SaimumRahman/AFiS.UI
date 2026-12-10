@@ -14,6 +14,7 @@ using JM.UI.Entities.Model.Sizes;
 using JM.UI.Entities.Model.StockOpening;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.SubGroups;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -26,8 +27,11 @@ namespace JM.UI.Client.Pages.StockOpening
     public partial class StockOpeningEntryComponent : AddEditPageBase
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
 
         protected bool IsProductNameFieldChange { get; set; } = false;
+        protected bool CanSelectAnyStore { get; set; } = false;
+        protected int UserStoreId { get; set; }
 
         // â”€â”€â”€ Image Upload â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         protected string CurrentItemImageBase64 { get; set; } = string.Empty;
@@ -120,7 +124,11 @@ namespace JM.UI.Client.Pages.StockOpening
             CurrentItem = CreateNewItem();
             PreviewItems = new List<StockOpeningPreviewRow>();
 
-            if (Stores != null)
+            if (!CanSelectAnyStore && UserStoreId > 0)
+            {
+                StockOpening.StoreId = UserStoreId;
+            }
+            else if (Stores != null)
             {
                 var central = Stores.FirstOrDefault(s => s.Name.Contains("Central", StringComparison.OrdinalIgnoreCase));
                 if (central != null) StockOpening.StoreId = central.Id;
@@ -220,7 +228,18 @@ namespace JM.UI.Client.Pages.StockOpening
         {
             try
             {
-                Stores = await _serviceUnitOfWork.StoreService.GetStores() ?? new List<StoreDTO>();
+                // Branch access rule: system-group users see every store, others
+                // only the store they are signed in to.
+                var userIdResult = await _localStorage.GetAsync<string>("UserId");
+                int.TryParse(userIdResult.Value, out int userId);
+                var storeIdResult = await _localStorage.GetAsync<string>("StoreId");
+                int.TryParse(storeIdResult.Value, out int userStoreId);
+                UserStoreId = userStoreId;
+
+                var access = await StoreAccess.ResolveAsync(userId, userStoreId);
+                CanSelectAnyStore = access.CanSelectAnyStore;
+                Stores = access.AccessibleStores;
+
                 Groups = await _serviceUnitOfWork.GroupService.GetGroups() ?? new List<GroupModelDTO>();
                 Colors = await _serviceUnitOfWork.ColorsService.GetColorss() ?? new List<ColorsDTO>();
                 Sizes = await _serviceUnitOfWork.SizesService.GetSizess() ?? new List<SizesDTO>();

@@ -44,8 +44,6 @@ namespace JM.UI.Client.Pages.Sms
 
         private async Task ResolveStoreSelectionPermission()
         {
-            CanSelectAnyStore = CurrentUserId == 1;
-            if (CanSelectAnyStore) return;
             try
             {
                 CanSelectAnyStore = await _serviceUnitOfWork.UserGroupService

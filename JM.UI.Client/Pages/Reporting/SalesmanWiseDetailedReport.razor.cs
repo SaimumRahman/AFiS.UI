@@ -30,6 +30,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
     // ── Filters ──
     protected List<StoreDTO> Stores { get; set; } = new();
     protected int? SelectedStoreId { get; set; }
+    protected bool CanSelectAnyStore { get; set; }
 
     // Salesman list comes from the same source the SalesPOS page uses
     // (EmployeeService) so both pages offer identical names.
@@ -110,7 +111,11 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
     {
         try
         {
-            Stores = (await _serviceUnitOfWork.StoreService.GetStores())?.ToList() ?? new List<StoreDTO>();
+            var access = await ResolveStoreAccessAsync();
+            CanSelectAnyStore = access.CanSelectAnyStore;
+            Stores = access.AccessibleStores.ToList();
+            if (!CanSelectAnyStore && access.UserStoreId > 0)
+                SelectedStoreId = access.UserStoreId;
         }
         catch
         {

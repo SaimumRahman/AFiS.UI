@@ -156,7 +156,8 @@
                                     TextProperty="Name"
                                     ValueProperty="Id"
                                     Placeholder="All Branches"
-                                    AllowClear="true"
+                                    AllowClear="@CanSelectAnyStore"
+                                    Disabled="@(!CanSelectAnyStore)"
                                     Filterable="true"
                                     Change="@(args => OnStoreChanged(args as int?))"
                                     Style="width:100%;" />

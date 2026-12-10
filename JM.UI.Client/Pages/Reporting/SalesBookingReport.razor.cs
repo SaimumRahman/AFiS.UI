@@ -93,7 +93,6 @@ public partial class SalesBookingReportComponent : PosComponentBase
         UserStoreId = await GetLocalStorageInt("StoreId");
         CurrentUserName = await GetLocalStorageString("UserName") ?? "-";
 
-        CanSelectAnyStore = CurrentUserId == 1;
         if (!CanSelectAnyStore)
         {
             try

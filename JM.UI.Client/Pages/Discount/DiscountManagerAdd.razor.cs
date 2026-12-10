@@ -9,6 +9,7 @@ using JM.UI.Entities.Model.SalesPOS;
 using JM.UI.Entities.Model.Sizes;
 using JM.UI.Entities.Model.SubGroups;
 using JM.UI.Entities.Model.Stores;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -19,6 +20,7 @@ namespace JM.UI.Client.Pages.Discount;
 public partial class DiscountManagerAddComponent : AddEditPageBase
 {
     [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+    [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
 
     [Parameter] public int? Id { get; set; }
 
@@ -26,6 +28,9 @@ public partial class DiscountManagerAddComponent : AddEditPageBase
     protected List<ItemDTO> AllItems { get; set; } = new();
     protected List<DiscountTypeDTO> DiscountTypes { get; set; } = new();
     protected List<StoreDTO> Stores { get; set; } = new();
+    /// <summary>Admins (system group) may pick any branch; others only their own.</summary>
+    protected bool CanSelectAnyStore { get; set; }
+    protected int UserStoreId { get; set; }
 
     // Stores the campaign discount is valid for (mandatory - one or more stores)
     protected List<int> SelectedStoreIds { get; set; } = new();
@@ -139,6 +144,19 @@ public partial class DiscountManagerAddComponent : AddEditPageBase
             Catalogues = (await _serviceUnitOfWork.ItemCatalogueService.GetItemCatalogues()).ToList();
             Stores = (await _serviceUnitOfWork.StoreService.GetStores()).ToList();
 
+            // Branch access rule: non-admins work only with their own branch.
+            {
+                var uid = await _localStorage.GetAsync<string>("UserId");
+                int.TryParse(uid.Value, out int userId);
+                var sid = await _localStorage.GetAsync<string>("StoreId");
+                int.TryParse(sid.Value, out int userStoreId);
+                UserStoreId = userStoreId;
+
+                var access = await StoreAccess.ResolveAsync(userId, userStoreId);
+                CanSelectAnyStore = access.CanSelectAnyStore;
+                Stores = access.AccessibleStores.ToList();
+            }
+
             if (IsEditMode)
             {
                 Campaign = await _serviceUnitOfWork.DiscountManagerService.GetById(Id!.Value);
@@ -168,6 +186,8 @@ public partial class DiscountManagerAddComponent : AddEditPageBase
                     .ToList();
             if (!SelectedStoreIds.Any() && Campaign.StoreId.HasValue && Campaign.StoreId.Value > 0)
                 SelectedStoreIds.Add(Campaign.StoreId.Value);
+            if (!CanSelectAnyStore && UserStoreId > 0)
+                SelectedStoreIds = new List<int> { UserStoreId };
             _allStoresSelected = Stores.Count > 0 && SelectedStoreIds.Count == Stores.Count;
 
             // An existing campaign must show its products straight away, without the
@@ -290,6 +310,8 @@ public partial class DiscountManagerAddComponent : AddEditPageBase
                 .ToList();
         if (!SelectedStoreIds.Any() && campaign.StoreId.HasValue && campaign.StoreId.Value > 0)
             SelectedStoreIds.Add(campaign.StoreId.Value);
+        if (!CanSelectAnyStore && UserStoreId > 0)
+            SelectedStoreIds = new List<int> { UserStoreId };
         // Assign the backing field: the property's setter calls UpdateCampaignDetails(),
         // which at this point still sees the previously loaded campaign's GridItems and
         // would merge those stale selections into this campaign.

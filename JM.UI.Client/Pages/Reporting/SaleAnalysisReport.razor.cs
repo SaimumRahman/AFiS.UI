@@ -73,7 +73,6 @@ public partial class SaleAnalysisReportComponent : PosComponentBase
         UserStoreId = await GetLocalStorageInt("StoreId");
         try { var r = await _localStorage.GetAsync<string>("UserName"); if (r.Success && !string.IsNullOrWhiteSpace(r.Value)) CurrentUserName = r.Value; } catch { }
 
-        CanSelectAnyStore = CurrentUserId == 1;
         if (!CanSelectAnyStore)
         {
             try

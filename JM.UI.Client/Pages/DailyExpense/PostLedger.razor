@@ -36,8 +36,9 @@
                             Data="@Stores"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            AllowClear="true"
+                            AllowClear="@CanSelectAnyStore"
                             Placeholder="All Stores"
+                            Disabled="@(!CanSelectAnyStore)"
                             Style="width:200px" />
         </div>
         <RadzenButton Text="Load" Icon="refresh" ButtonStyle="ButtonStyle.Secondary" Click="@LoadExpenses" />

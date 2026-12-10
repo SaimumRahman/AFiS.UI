@@ -57,7 +57,6 @@ public partial class CollectionSummaryReportComponent : PosComponentBase
         UserStoreId = await GetLocalStorageInt("StoreId");
         CurrentUserName = await GetLocalStorageString("UserName") ?? "-";
 
-        CanSelectAnyStore = CurrentUserId == 1;
         if (!CanSelectAnyStore)
         {
             try

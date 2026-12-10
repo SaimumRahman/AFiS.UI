@@ -54,7 +54,6 @@ public partial class SalesComparisonReportComponent : PosComponentBase
         CurrentUserId = await GetLocalStorageInt("UserId");
         UserStoreId = await GetLocalStorageInt("StoreId");
 
-        CanSelectAnyStore = CurrentUserId == 1;
         if (!CanSelectAnyStore)
         {
             try

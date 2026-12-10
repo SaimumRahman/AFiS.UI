@@ -65,7 +65,8 @@ else
                                     Data="@Stores"
                                     TextProperty="Name" ValueProperty="Id"
                                     Placeholder="All Stores"
-                                    AllowClear="true" AllowFiltering="true"
+                                    AllowClear="@CanSelectAnyStore" AllowFiltering="true"
+                                    Disabled="@(!CanSelectAnyStore)"
                                     Style="width:100%; font-size:0.75rem;" />
                 </RadzenColumn>
 

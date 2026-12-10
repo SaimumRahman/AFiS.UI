@@ -28,6 +28,7 @@ public partial class CustomerWiseSalesDetailReportComponent : PosComponentBase
     protected List<CustomerDetailsDTO> Customers { get; set; } = new();
 
     protected int? SelectedStoreId { get; set; }
+    protected bool CanSelectAnyStore { get; set; }
     protected int? SelectedCustomerId { get; set; }
     protected DateTime? FromDate { get; set; }
     protected DateTime? ToDate { get; set; }
@@ -81,7 +82,11 @@ public partial class CustomerWiseSalesDetailReportComponent : PosComponentBase
     {
         try
         {
-            Stores = (await _serviceUnitOfWork.StoreService.GetStores())?.ToList() ?? new List<StoreDTO>();
+            var access = await ResolveStoreAccessAsync();
+            CanSelectAnyStore = access.CanSelectAnyStore;
+            Stores = access.AccessibleStores.ToList();
+            if (!CanSelectAnyStore && access.UserStoreId > 0)
+                SelectedStoreId = access.UserStoreId;
         }
         catch
         {
