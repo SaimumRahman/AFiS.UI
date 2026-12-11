@@ -91,9 +91,13 @@
         overflow: hidden;
     }
 
+    /* Summary column: grows with the viewport (was a hard 300px) so the
+       customer card and billing rows stop feeling cramped, but stays capped
+       so the cart keeps the majority of the width. */
     .pos-right {
-        width: 300px;
-        min-width: 300px;
+        flex: 0 0 clamp(330px, 30%, 440px);
+        width: clamp(330px, 30%, 440px);
+        min-width: 330px;
         display: flex;
         flex-direction: column;
         padding: 8px 8px 8px 0;
@@ -749,8 +753,8 @@
                 <div class="billing-row stacked">
                     <span class="label">Invoice Discount @(DistributeInvoiceDiscountEqually ? "" : "(from items)")</span>
                     <span class="value">
-                        <RadzenNumeric @bind-Value="Sale.InvoiceDiscount" Min="0" Style="width:96px" ShowButtons="true" Change="@((decimal? args) => DistributeInvoiceDiscount())" />
-                        <RadzenDropDown @bind-Value="Sale.InvoiceDiscountType" Data="@DiscountTypeOptions" Style="width:130px" Change="@((object args) => DistributeInvoiceDiscount())" />
+                        <RadzenNumeric @bind-Value="Sale.InvoiceDiscount" Min="0" Style="width:100px" ShowButtons="true" Change="@((decimal? args) => DistributeInvoiceDiscount())" />
+                        <RadzenDropDown @bind-Value="Sale.InvoiceDiscountType" Data="@DiscountTypeOptions" Style="width:160px" Change="@((object args) => DistributeInvoiceDiscount())" />
                         @if (Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue && Sale.InvoiceDiscount.Value > 0)
                         {
                             <span style="color:var(--af-text-2);">= @InvoiceDiscountAmount.ToString("N2")</span>
