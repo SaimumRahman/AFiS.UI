@@ -5,56 +5,88 @@
 @inherits LoginUserComponent
 
 <div class="login-page">
-    <div class="login-card">
-        <div class="login-logo">
-            <img src="images/AsiaFashionLogo.png" alt="Asia Fashion" style="height: 200px;" />
-        </div>
-        <p class="login-subtitle">Sign in to your account to continue</p>
-
-        @* Error Message Display *@
-        @if (showError && !string.IsNullOrWhiteSpace(errorMessage))
-        {
-            <div class="login-error" role="alert" aria-live="assertive">
-                <span class="error-icon">⚠️</span>
-                <span class="error-text">@errorMessage</span>
-                <button type="button" class="error-close" title="Dismiss" @onclick="@(() => showError = false)">×</button>
+    <section class="login-brand">
+        <div class="login-brand-triangle" aria-hidden="true"></div>
+        <div class="login-brand-content">
+            <div class="login-brand-logo">
+                <img src="images/AsiaFashionLogoMark.png" alt="Asia Fashion" />
             </div>
-        }
-
-        <div class="login-field">
-            <input type="text"
-                   placeholder="Username"
-                   class="form-control"
-                   @bind-value="loginRequestDAO.LoginId"
-                   disabled="@isLoading"
-                   @onkeypress="@(async (e) => { if (e.Key == "Enter") await OnClick("Success button"); })" />
-            <span class="field-icon">👤</span>
+            <h1 class="login-brand-title">Asia Fashion<span>Family Mart</span></h1>
+            <div class="login-brand-rule"></div>
+            <p class="login-brand-sub">Enterprise Resource Planning for retail, tailoring and multi-branch operations.</p>
+            <ul class="login-brand-points">
+                <li><span class="material-icons">storefront</span> Multi-branch retail &amp; POS</li>
+                <li><span class="material-icons">inventory_2</span> Inventory, procurement &amp; transfers</li>
+                <li><span class="material-icons">insights</span> Accounting &amp; management reports</li>
+            </ul>
         </div>
+        <div class="login-brand-foot">Asia Fashion ERP &middot; Head Office</div>
+    </section>
 
-        <div class="login-field">
-            <input type="password"
-                   placeholder="Password"
-                   class="form-control"
-                   @bind-value="loginRequestDAO.Password"
-                   disabled="@isLoading"
-                   @onkeypress="@(async (e) => { if (e.Key == "Enter") await OnClick("Success button"); })" />
-            <span class="field-icon">🔒</span>
-        </div>
+    <section class="login-form-panel">
+        <div class="login-card">
+            <div class="login-logo">
+                <img src="images/AsiaFashionLogoMark.png" alt="Asia Fashion" />
+            </div>
+            <h2 class="login-title">Welcome back</h2>
+            <p class="login-subtitle">Sign in to your account to continue</p>
 
-        <button class="login-btn" @onclick="@(async () => await OnClick("Success button"))" disabled="@isLoading">
-            @if (isLoading)
+            @* Error Message Display *@
+            @if (showError && !string.IsNullOrWhiteSpace(errorMessage))
             {
-                <span class="spinner"></span>
-                <span>LOGGING IN...</span>
+                <div class="login-error" role="alert" aria-live="assertive">
+                    <span class="material-icons error-icon">error_outline</span>
+                    <span class="error-text">@errorMessage</span>
+                    <button type="button" class="error-close" title="Dismiss" @onclick="@(() => showError = false)">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
             }
-            else
-            {
-                <span>LOGIN</span>
-            }
-        </button>
 
-        <div class="login-footer">
-            <span>Asia Fashion ERP &copy; @DateTime.Now.Year</span>
+            <div class="login-field">
+                <span class="field-icon material-icons">person</span>
+                <input type="text"
+                       placeholder="Username"
+                       class="form-control"
+                       @bind-value="loginRequestDAO.LoginId"
+                       disabled="@isLoading"
+                       @onkeypress="@(async (e) => { if (e.Key == "Enter") await OnClick("Success button"); })" />
+            </div>
+
+            <div class="login-field">
+                <span class="field-icon material-icons">lock</span>
+                <input type="@(showPassword ? "text" : "password")"
+                       placeholder="Password"
+                       class="form-control"
+                       @bind-value="loginRequestDAO.Password"
+                       disabled="@isLoading"
+                       @onkeypress="@(async (e) => { if (e.Key == "Enter") await OnClick("Success button"); })" />
+                <button type="button" class="field-reveal" tabindex="-1"
+                        title="@(showPassword ? "Hide password" : "Show password")"
+                        @onclick="() => showPassword = !showPassword">
+                    <span class="material-icons">@(showPassword ? "visibility_off" : "visibility")</span>
+                </button>
+            </div>
+
+            <button class="login-btn" @onclick="@(async () => await OnClick("Success button"))" disabled="@isLoading">
+                @if (isLoading)
+                {
+                    <span class="spinner"></span>
+                    <span>LOGGING IN...</span>
+                }
+                else
+                {
+                    <span>SIGN IN</span>
+                }
+            </button>
+
+            <div class="login-footer">
+                <span>Asia Fashion ERP &copy; @DateTime.Now.Year</span>
+            </div>
         </div>
-    </div>
+    </section>
 </div>
+
+@code {
+    bool showPassword;
+}

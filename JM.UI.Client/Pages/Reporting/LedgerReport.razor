@@ -110,7 +110,10 @@
                 <RadzenStack Gap="0.25rem">
                     <RadzenLabel Text="Parent Ledger" />
                     <div style="display:flex; gap:0.3rem; align-items:center; width:100%;">
-                        <div @ref="ledgerTrigger" @onclick="ToggleLedger" style="position:relative; flex:1; cursor:pointer;">
+                        <div @ref="ledgerTrigger" @onclick="ToggleLedger"
+                             data-ledger-open="@IsLedgerOpen"
+                             data-ledger-suppress="@IsLedgerSuppressed"
+                             style="position:relative; flex:1; cursor:pointer;">
                             <RadzenTextBox ReadOnly="true" Value="@LedgerText"
                                            Placeholder="Select parent ledger"
                                            Style="width:100%; cursor:pointer;" />

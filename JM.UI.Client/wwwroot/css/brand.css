@@ -1,0 +1,252 @@
+/* =========================================================================
+   AFiS ERP - Brand foundation
+   Palette sampled from the Asia Fashion logo (#EC1C24 red / #231F20 ink).
+   Loaded before site.css and erp-theme.css. Tokens only - no component
+   overrides here; erp-theme.css maps the Radzen theme onto these tokens.
+   ========================================================================= */
+
+:root {
+    /* Brand */
+    --af-red: #EC1C24;
+    --af-red-hover: #D6171F;
+    --af-red-press: #B01219;
+    --af-red-surface: #D8171F;
+    --af-red-tint: #FDECEC;
+    --af-red-ring: rgba(236, 28, 36, .15);
+
+    /* Ink (logo's dark half) */
+    --af-ink: #231F20;
+    --af-ink-soft: #3A3435;
+    --af-ink-mute: #6B6366;
+
+    /* Surfaces */
+    --af-canvas: #F7F6F5;
+    --af-card: #FFFFFF;
+    --af-menu: #FCFBFA;
+    --af-border: #E7E3E1;
+    --af-border-strong: #D6D0CD;
+    --af-text: #1F1B1C;
+    --af-text-2: #6B6366;
+
+    /* Semantic - state only, never decoration */
+    --af-ok: #12805C;
+    --af-ok-tint: #E3F3EC;
+    --af-warn: #C77700;
+    --af-warn-tint: #FBF1DC;
+    --af-info: #1F6FEB;
+    --af-info-tint: #E7EFFD;
+    --af-danger: #EC1C24;
+    --af-danger-tint: #FDECEC;
+
+    /* Data visualisation ramp */
+    --af-viz-1: #EC1C24;
+    --af-viz-2: #231F20;
+    --af-viz-3: #0E7C86;
+    --af-viz-4: #C77700;
+    --af-viz-5: #4338CA;
+
+    /* Shape & elevation */
+    --af-r-sm: 8px;
+    --af-r: 10px;
+    --af-r-lg: 12px;
+    --af-r-pill: 999px;
+    --af-sh-1: 0 1px 2px rgba(35, 31, 32, .06);
+    --af-sh-2: 0 8px 24px -12px rgba(35, 31, 32, .22);
+    --af-h-control: 44px;
+}
+
+[data-theme="dark"] {
+    --af-canvas: #171314;
+    --af-card: #211C1D;
+    --af-menu: #1D1819;
+    --af-border: #332C2D;
+    --af-border-strong: #453B3D;
+    --af-text: #F3EFEF;
+    --af-text-2: #A9A0A2;
+    --af-ink: #100D0E;
+    --af-ink-soft: #2A2425;
+    --af-ink-mute: #9A9193;
+    --af-red-tint: rgba(236, 28, 36, .14);
+    --af-ok-tint: rgba(18, 128, 92, .18);
+    --af-warn-tint: rgba(199, 119, 0, .18);
+    --af-info-tint: rgba(31, 111, 235, .18);
+    --af-danger-tint: rgba(236, 28, 36, .16);
+    --af-sh-1: 0 1px 2px rgba(0, 0, 0, .35);
+    --af-sh-2: 0 8px 24px -12px rgba(0, 0, 0, .6);
+}
+
+/* -------------------------------------------------------------------------
+   Shared primitives
+   ------------------------------------------------------------------------- */
+
+/* Header chips (branch / user) */
+.af-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: var(--af-r-pill);
+    background: var(--af-red);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.af-chip--ghost {
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: rgba(255, 255, 255, .92);
+}
+
+.af-chip .rz-icon {
+    font-size: .85rem;
+    margin: 0;
+}
+
+/* Wordmark used in the header */
+.af-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    white-space: nowrap;
+}
+
+.af-wordmark .af-mark {
+    width: 18px;
+    height: 18px;
+    background: var(--af-red);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    flex: 0 0 auto;
+}
+
+/* Page header: breadcrumb / title / subtitle left, actions right */
+.af-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.af-page-header .af-page-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--af-text);
+    letter-spacing: -.01em;
+}
+
+.af-page-header .af-page-subtitle {
+    margin: .15rem 0 0;
+    font-size: .82rem;
+    color: var(--af-text-2);
+}
+
+.af-page-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+/* Card */
+.af-card {
+    background: var(--af-card);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-r-lg);
+    box-shadow: var(--af-sh-1);
+}
+
+/* KPI tile: 3px semantic top edge + tinted icon chip */
+.af-kpi {
+    position: relative;
+    background: var(--af-card);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-r-lg);
+    box-shadow: var(--af-sh-1);
+    padding: 1rem 1.1rem;
+    overflow: hidden;
+}
+
+.af-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--af-kpi-color, var(--af-red));
+}
+
+.af-kpi .af-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--af-r);
+    background: var(--af-kpi-tint, var(--af-red-tint));
+    color: var(--af-kpi-color, var(--af-red));
+}
+
+.af-kpi .af-kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--af-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.af-kpi .af-kpi-label {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--af-text-2);
+}
+
+/* Status pill */
+.af-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: var(--af-r-pill);
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    background: var(--af-red-tint);
+    color: var(--af-red-press);
+}
+
+.af-pill--ok { background: var(--af-ok-tint); color: var(--af-ok); }
+.af-pill--warn { background: var(--af-warn-tint); color: var(--af-warn); }
+.af-pill--info { background: var(--af-info-tint); color: var(--af-info); }
+.af-pill--danger { background: var(--af-danger-tint); color: var(--af-danger); }
+.af-pill--mute { background: var(--af-canvas); color: var(--af-text-2); border: 1px solid var(--af-border); }
+
+/* Empty state */
+.af-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    padding: 2.5rem 1rem;
+    color: var(--af-text-2);
+    font-size: .875rem;
+    text-align: center;
+}
+
+.af-empty .af-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--af-red-tint);
+    color: var(--af-red);
+}

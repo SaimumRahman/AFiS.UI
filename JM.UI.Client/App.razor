@@ -20,6 +20,7 @@
         frame-src www.youtube.com platform.twitter.com platform.linkedin.com www.linkedin.com;
         upgrade-insecure-requests;">
     <base href="/" />
+    <link href="css/brand.css" rel="stylesheet" />
     <link href="css/site.css" rel="stylesheet" />
     <HeadOutlet @rendermode="InteractiveServer" />
     <RadzenTheme Theme="material3" />
@@ -65,6 +66,25 @@
             // Radzen popups have no width sync and ignore the app-wide body zoom, so
             // their left/top can land far from the field. Place the panel explicitly:
             // directly under the trigger, same width, overlay only.
+            // Radzen's appearance toggle swaps the theme stylesheet href instead of
+            // setting an attribute. Mirror it onto <html data-theme> so brand.css can
+            // provide dark-mode tokens.
+            (function () {
+                function sync() {
+                    var link = document.getElementById('radzen-theme-link');
+                    if (!link) return;
+                    var dark = /dark/i.test(link.getAttribute('href') || '');
+                    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+                }
+                document.addEventListener('DOMContentLoaded', function () {
+                    var link = document.getElementById('radzen-theme-link');
+                    if (link && window.MutationObserver) {
+                        new MutationObserver(sync).observe(link, { attributes: true, attributeFilter: ['href'] });
+                    }
+                    sync();
+                });
+            })();
+
             window.afisPlaceFloatingPopup = function (trigger, selector, gap) {
                 if (!trigger || !selector) return;
                 var popup = document.querySelector(selector);

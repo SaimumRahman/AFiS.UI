@@ -44,6 +44,9 @@ public partial class LedgerReportComponent : PosComponentBase
     protected RadzenPopup ledgerPopup = default!;
     private DateTime _suppressOpenUntil = DateTime.MinValue;
 
+    /// <summary>True while a just-closed popup must not be reopened by the same click.</summary>
+    protected bool IsLedgerSuppressed => DateTime.UtcNow < _suppressOpenUntil;
+
     // ── Branch scope ───────────────────────────────────────────────────
     protected bool CanSelectAnyStore { get; set; }
     protected int UserStoreId { get; set; }
@@ -162,8 +165,18 @@ public partial class LedgerReportComponent : PosComponentBase
         // Radzen closes this popup on any mousedown outside it (the trigger is
         // outside too), so a click on the field arrives as "close, then click".
         // Honour the close instead of reopening the panel immediately.
-        if (DateTime.UtcNow < _suppressOpenUntil)
+        if (IsLedgerSuppressed)
             return;
+
+        // Decide from our own state, not from Radzen's toggle: the outside
+        // close may not have been dispatched yet when this click handler runs,
+        // and ToggleAsync would then reopen the panel instead of closing it.
+        if (IsLedgerOpen)
+        {
+            IsLedgerOpen = false;
+            await ledgerPopup.CloseAsync(ledgerTrigger);
+            return;
+        }
 
         IsLedgerOpen = true;
         await ledgerPopup.ToggleAsync(ledgerTrigger);
