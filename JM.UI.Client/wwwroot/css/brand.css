@@ -22,7 +22,13 @@
     /* Surfaces */
     --af-canvas: #F7F6F5;
     --af-card: #FFFFFF;
-    --af-menu: #FCFBFA;
+    /* Menu surface is a soft tint of the brand primary, derived at runtime so
+       it always follows --af-red (never a hardcoded colour). */
+    --af-menu: color-mix(in srgb, var(--af-red) 5%, var(--af-card));
+    --af-menu-hover: color-mix(in srgb, var(--af-red) 8%, var(--af-card));
+    --af-menu-active: color-mix(in srgb, var(--af-red) 11%, var(--af-card));
+    --af-menu-active-text: var(--af-red-press);
+    --af-menu-line: color-mix(in srgb, var(--af-red) 12%, transparent);
     --af-border: #E7E3E1;
     --af-border-strong: #D6D0CD;
     --af-text: #1F1B1C;
@@ -58,7 +64,12 @@
 [data-theme="dark"] {
     --af-canvas: #171314;
     --af-card: #211C1D;
-    --af-menu: #1D1819;
+    /* Dark mode: same tint family, a bit stronger over the dark surface. */
+    --af-menu: color-mix(in srgb, var(--af-red) 9%, var(--af-card));
+    --af-menu-hover: color-mix(in srgb, var(--af-red) 13%, var(--af-card));
+    --af-menu-active: color-mix(in srgb, var(--af-red) 18%, var(--af-card));
+    --af-menu-active-text: color-mix(in srgb, var(--af-red) 50%, white);
+    --af-menu-line: color-mix(in srgb, var(--af-red) 15%, transparent);
     --af-border: #332C2D;
     --af-border-strong: #453B3D;
     --af-text: #F3EFEF;

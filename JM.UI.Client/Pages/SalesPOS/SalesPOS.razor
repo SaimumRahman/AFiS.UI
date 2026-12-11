@@ -18,7 +18,7 @@
         flex-direction: column;
         height: 100vh;
         overflow: hidden;
-        background: #f0f2f5;
+        background: var(--af-canvas);
         zoom: 0.9;
     }
 
@@ -26,8 +26,10 @@
         display: flex;
         align-items: center;
         padding: 6px 16px;
-        background: #1a1a2e;
-        color: #fff;
+        background: var(--af-card);
+        color: var(--af-text);
+        border-bottom: 2px solid var(--af-red);
+        box-shadow: var(--af-sh-1);
         gap: 16px;
         flex-shrink: 0;
     }
@@ -41,7 +43,7 @@
         .pos-header .mode-tabs {
             display: flex;
             gap: 2px;
-            background: #16213e;
+            background: var(--af-menu);
             border-radius: 6px;
             padding: 2px;
         }
@@ -53,18 +55,18 @@
             font-size: 0.78rem;
             border: none;
             background: transparent;
-            color: #8899aa;
+            color: var(--af-text-2);
             transition: all .15s;
         }
 
             .pos-header .mode-tab.active {
-                background: #0f3460;
+                background: var(--af-red);
                 color: #fff;
                 font-weight: 600;
             }
 
             .pos-header .mode-tab:hover:not(.active) {
-                color: #ccc;
+                color: var(--af-text);
             }
 
         .pos-header .header-actions {
@@ -100,16 +102,17 @@
     }
 
     .pos-card {
-        background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        background: var(--af-card);
+        border: 1px solid var(--af-border);
+        border-radius: var(--af-r);
+        box-shadow: var(--af-sh-1);
         padding: 12px;
     }
 
     .pos-card-title {
         font-size: 0.72rem;
         font-weight: 600;
-        color: #333;
+        color: var(--af-text-2);
         margin-bottom: 8px;
         text-transform: uppercase;
         letter-spacing: .5px;
@@ -117,21 +120,37 @@
 
     .barcode-row {
         display: flex;
+        flex-wrap: wrap;
         gap: 6px;
         align-items: center;
     }
 
+        /* The barcode field is deliberately compact - it only ever holds a
+           scanned code, so the employee picker gets the spare width. */
         .barcode-row .rz-textbox {
-            flex: 1;
+            flex: 0 1 46%;
+            max-width: 420px;
+            min-width: 100px;
+        }
+
+        .barcode-row .rz-dropdown {
+            flex: 1 1 auto;
+            min-width: 130px;
+        }
+
+        /* Radzen buttons shrink by default, which clipped their labels once the
+           barcode field got a fixed share of the row. */
+        .barcode-row .rz-button {
+            flex: 0 0 auto;
         }
 
     .product-preview {
         display: flex;
         gap: 12px;
         padding: 8px;
-        background: #f8f9fa;
+        background: var(--af-menu);
         border-radius: 6px;
-        border: 1px solid #e9ecef;
+        border: 1px solid var(--af-border);
     }
 
         .product-preview .info {
@@ -144,7 +163,7 @@
             }
 
             .product-preview .info .price {
-                color: #28a745;
+                color: var(--af-ok);
                 font-weight: 700;
                 font-size: 0.88rem;
             }
@@ -187,13 +206,13 @@
             top: 100%;
             left: 0;
             right: 0;
-            background: #fff;
-            border: 1px solid #ddd;
+            background: var(--af-card);
+            border: 1px solid var(--af-border);
             border-radius: 4px;
             max-height: 200px;
             overflow-y: auto;
             z-index: 100;
-            box-shadow: 0 4px 12px rgba(0,0,0,.1);
+            box-shadow: var(--af-sh-2);
         }
 
         .customer-search .suggestion-item {
@@ -203,12 +222,12 @@
         }
 
             .customer-search .suggestion-item:hover {
-                background: #f0f7ff;
+                background: var(--af-menu-hover);
             }
 
     .customer-profile {
         padding: 8px;
-        background: #f8f9fa;
+        background: var(--af-menu);
         border-radius: 6px;
     }
 
@@ -219,7 +238,7 @@
 
         .customer-profile .phone {
             font-size: 0.72rem;
-            color: #666;
+            color: var(--af-text-2);
         }
 
     .billing-row {
@@ -232,43 +251,71 @@
         .billing-row.total {
             font-weight: 700;
             font-size: 0.88rem;
-            border-top: 2px solid #333;
+            border-top: 2px solid var(--af-red);
             padding-top: 6px;
             margin-top: 4px;
-            color: #28a745;
+            color: var(--af-text);
         }
 
         .billing-row .label {
-            color: #666;
+            color: var(--af-text-2);
         }
 
         .billing-row .value {
             font-weight: 600;
         }
 
+    /* Invoice-discount numeric + type picker: label above, controls on one
+       line, so the narrow summary column never squeezes them. */
+    .billing-row.stacked {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+        .billing-row.stacked .value {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+
     .payment-summary {
-        background: #f0f9ff;
+        background: var(--af-menu);
         border-radius: 6px;
         padding: 8px;
     }
 
         .payment-summary .row-due {
-            color: #dc3545;
+            color: var(--af-danger);
             font-weight: 700;
         }
+
+    /* Semantic helpers - token based so dark mode follows automatically. */
+    .pos-ok {
+        color: var(--af-ok);
+    }
+
+    .pos-danger {
+        color: var(--af-danger);
+    }
+
+    .pos-muted {
+        color: var(--af-text-2);
+    }
 
     .hotkey-bar {
         display: flex;
         gap: 12px;
         padding: 4px 16px;
-        background: #1a1a2e;
-        color: #8899aa;
+        background: var(--af-ink);
+        color: var(--af-ink-mute);
         font-size: 0.68rem;
         flex-shrink: 0;
     }
 
         .hotkey-bar kbd {
-            background: #16213e;
+            background: var(--af-ink-soft);
             padding: 2px 6px;
             border-radius: 3px;
             color: #fff;
@@ -287,29 +334,30 @@
 
         .tab-header .tab-btn {
             padding: 4px 16px;
-            border-radius: 4px;
-            font-size: 0.68rem;
-            border: 1px solid #556;
-            background: transparent;
-            color: #8899aa;
+            border-radius: var(--af-r-pill);
+            font-size: 0.72rem;
+            border: 1px solid var(--af-border);
+            background: var(--af-card);
+            color: var(--af-text-2);
             cursor: pointer;
             transition: all .15s;
         }
 
             .tab-header .tab-btn:hover:not(.active) {
-                color: #fff;
-                border-color: #8899aa;
+                background: var(--af-menu-hover);
+                color: var(--af-text);
+                border-color: var(--af-border-strong);
             }
 
             .tab-header .tab-btn.active {
-                background: #0f3460;
+                background: var(--af-red);
                 color: #fff;
-                border-color: #0f3460;
+                border-color: var(--af-red);
             }
 
     .scanned-badge {
-        background: #e8f5e9;
-        color: #2e7d32;
+        background: var(--af-ok-tint);
+        color: var(--af-ok);
         padding: 2px 8px;
         border-radius: 4px;
         font-size: 0.63rem;
@@ -327,8 +375,8 @@
             <button class="@DraftListTabClass" @onclick="SetDraftMode">Draft</button>
         </div>
         <div class="header-actions">
-            <RadzenButton Size="ButtonSize.Small" Variant="Variant.Outlined" Style="color:#fff;border-color:#556;" Click="@HoldAsDraft" Text="Draft" />
-            <RadzenButton Size="ButtonSize.Small" Variant="Variant.Outlined" Style="color:#fff;border-color:#556;" Click="@ResetForNewSale" Text="Reset" />
+            <RadzenButton Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@HoldAsDraft" Text="Draft" />
+            <RadzenButton Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@ResetForNewSale" Text="Reset" />
         </div>
     </div>
 
@@ -351,8 +399,7 @@
                                         AllowFiltering="true"
                                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                         AllowClear="true"
-                                        Change="@(args => OnEmployeeChanged((int)args))"
-                                        Style="width:140px" />
+                                        Change="@(args => OnEmployeeChanged((int)args))" />
                     </div>
                 </div>
 
@@ -421,7 +468,7 @@
                                         <Template Context="item">
                                            @*  @if (DistributeInvoiceDiscountEqually || item.HasDiscount)
                                             {   *@  
-                                                <span style="padding-left:6px; display:inline-block; color:#666; font-size:0.75rem">
+                                                <span style="padding-left:6px; display:inline-block; color:var(--af-text-2); font-size:0.75rem">
                                                     @((item.Discount ?? 0).ToString("N2"))
                                                 </span>
                                             @* }
@@ -488,7 +535,7 @@
                                 @* A system-group user sees every store's rows, so the branch is shown. *@
                                 <RadzenDataGridColumn TItem="SaleSummaryDTO" Title="Store" Width="120" Sortable="false">
                                     <Template Context="inv">
-                                        <span style="font-size:0.72rem;color:#555;">@GetStoreName(inv.StoreId)</span>
+                                        <span style="font-size:0.72rem;color:var(--af-text-2);">@GetStoreName(inv.StoreId)</span>
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="SaleSummaryDTO" Property="CustomerName" Title="Customer" Width="140" />
@@ -514,7 +561,7 @@
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="SaleSummaryDTO" Property="TotalDue" Title="Due" Width="80">
                                     <Template Context="inv">
-                                        <span style="@(inv.TotalDue > 0 ? "color:#dc3545;font-weight:600" : "color:#28a745")">@inv.TotalDue.ToString("N2")</span>
+                                        <span style="@(inv.TotalDue > 0 ? "color:var(--af-danger);font-weight:600" : "color:var(--af-ok)")">@inv.TotalDue.ToString("N2")</span>
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="SaleSummaryDTO" Property="TotalItems" Title="Items" Width="60" />
@@ -630,11 +677,11 @@
             <div class="pos-right">
             @* Customer Profile Card *@
             <div class="pos-card sidebar-section">
-                <div class="pos-card-title" style="color:#c62828">Customer</div>
+                <div class="pos-card-title pos-danger">Customer</div>
                 @* Customer is now mandatory for every sale / draft / booking. *@
                 @if (SelectedCustomer == null)
                 {
-                    <div style="font-size:0.68rem;color:#c62828;margin-bottom:4px">
+                    <div class="pos-danger" style="font-size:0.68rem;margin-bottom:4px">
                         Required — a customer must be selected
                     </div>
                 }
@@ -645,7 +692,7 @@
                         <div class="phone">@SelectedCustomer.Phone</div>
                         @if (GetCustomerDiscountRate(SelectedCustomer) > 0)
                         {
-                            <div style="font-size:0.68rem;color:#28a745">
+                            <div class="pos-ok" style="font-size:0.68rem">
                                 @SelectedCustomer.MembershipType
                                 <span> (@(GetCustomerDiscountRate(SelectedCustomer))%)</span>
                             </div>
@@ -663,10 +710,10 @@
                                        @onkeydown="OnCustomerSearchKeyDown" />
                         @if (FilteredCustomers.Any())
                         {
-                            <div style="border:1px solid #ddd;border-radius:4px;max-height:150px;overflow-y:auto;background:#fff;margin-top:2px;">
+                            <div style="border:1px solid var(--af-border);border-radius:4px;max-height:150px;overflow-y:auto;background:var(--af-card);margin-top:2px;">
                                 @foreach (var c in FilteredCustomers)
                                 {
-                                    <div style="padding:4px 8px;cursor:pointer;border-bottom:1px solid #f0f0f0;font-size:0.78rem;"
+                                    <div style="padding:4px 8px;cursor:pointer;border-bottom:1px solid var(--af-border);font-size:0.78rem;"
                                          @onclick="() => SelectSearchedCustomer(c)">
                                         @c.Name (@c.Phone)
                                     </div>
@@ -687,26 +734,26 @@
                 </div>
                 @if (CampaignDiscountAmount > 0)
                 {
-                    <div class="billing-row" style="color:#c62828">
+                    <div class="billing-row pos-danger">
                         <span class="label">Campaign Discount</span>
                         <span class="value">-@CampaignDiscountAmount.ToString("N2")</span>
                     </div>
                 }
                 @if (SelectedCustomer != null && GetCustomerDiscountRate(SelectedCustomer) > 0)
                 {
-                    <div class="billing-row" style="color:#28a745">
+                    <div class="billing-row pos-ok">
                         <span class="label">Membership Discount (@(GetCustomerDiscountRate(SelectedCustomer))%)</span>
                         <span class="value">-@MembershipDiscountAmount.ToString("N2")</span>
                     </div>
                 }
-                <div class="billing-row">
+                <div class="billing-row stacked">
                     <span class="label">Invoice Discount @(DistributeInvoiceDiscountEqually ? "" : "(from items)")</span>
                     <span class="value">
-                        <RadzenNumeric @bind-Value="Sale.InvoiceDiscount" Min="0" Style="width:70px" ShowButtons="true" Change="@((decimal? args) => DistributeInvoiceDiscount())" />
-                        <RadzenDropDown @bind-Value="Sale.InvoiceDiscountType" Data="@DiscountTypeOptions" Style="width:150px" Change="@((object args) => DistributeInvoiceDiscount())" />
+                        <RadzenNumeric @bind-Value="Sale.InvoiceDiscount" Min="0" Style="width:96px" ShowButtons="true" Change="@((decimal? args) => DistributeInvoiceDiscount())" />
+                        <RadzenDropDown @bind-Value="Sale.InvoiceDiscountType" Data="@DiscountTypeOptions" Style="width:130px" Change="@((object args) => DistributeInvoiceDiscount())" />
                         @if (Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue && Sale.InvoiceDiscount.Value > 0)
                         {
-                            <span style="margin-left:8px; color:#666;">= @InvoiceDiscountAmount.ToString("N2")</span>
+                            <span style="color:var(--af-text-2);">= @InvoiceDiscountAmount.ToString("N2")</span>
                         }
                        @*  <RadzenCheckBox @bind-Value="DistributeInvoiceDiscountEqually"
                                         Style="margin-left:8px; vertical-align:middle"
@@ -719,14 +766,14 @@
                 }
                 @if (maxInvoiceDisc.HasValue)
                 {
-                    <div class="billing-row" style="font-size:0.72rem;color:@(IsInvoiceDiscountOverLimit ? "#c62828" : "#666")">
+                    <div class="billing-row" style="font-size:0.72rem;color:@(IsInvoiceDiscountOverLimit ? "var(--af-danger)" : "var(--af-text-2)")">
                         <span class="label">Discount Limit</span>
                         <span class="value">@maxInvoiceDisc.Value.ToString("N2")%</span>
                     </div>
                 }
                 @if (IsInvoiceDiscountOverLimit)
                 {
-                    <div class="billing-row" style="font-size:0.72rem;color:#c62828">
+                    <div class="billing-row" style="font-size:0.72rem;color:var(--af-danger)">
                         <span class="label">Discount exceeds your group limit</span>
                         <span class="value">max @maxInvoiceDisc!.Value.ToString("N2")%</span>
                     </div>
@@ -736,7 +783,7 @@
                 }
                 @if (posTotalDiscount > 0)
                 {
-                    <div class="billing-row" style="color:#28a745">
+                    <div class="billing-row pos-ok">
                         <span class="label">Discount Amount</span>
                         <span class="value">-@posTotalDiscount.ToString("N2")</span>
                     </div>
@@ -746,21 +793,21 @@
                 }
                 @if (totalDiscount > 0)
                 {
-                    <div class="billing-row" style="font-weight:600; color:#c62828">
+                    <div class="billing-row" style="font-weight:600; color:var(--af-danger)">
                         <span class="label">Total Discount</span>
                         <span class="value">-@totalDiscount.ToString("N2")</span>
                     </div>
                 }
                 @if (IsCustomerRequiredForDiscount)
                 {
-                    <div class="billing-row" style="font-size:0.72rem;color:#c62828">
+                    <div class="billing-row" style="font-size:0.72rem;color:var(--af-danger)">
                         <span class="label">Customer required</span>
                         <span class="value">discount applied</span>
                     </div>
                 }
                 @if (IsCrossStoreSale && SelectedCustomer == null)
                 {
-                    <div class="billing-row" style="font-size:0.72rem;color:#c62828">
+                    <div class="billing-row" style="font-size:0.72rem;color:var(--af-danger)">
                         <span class="label">Customer required</span>
                         <span class="value">cross-store item</span>
                     </div>
@@ -778,7 +825,7 @@
                 }
                 @if (Sale.IsReturnExchange == true && (Sale.ExchangeAmount ?? 0) > 0)
                 {
-                    <div class="billing-row" style="color:#dc3545">
+                    <div class="billing-row" style="color:var(--af-danger)">
                         <span class="label">Exchange Credit @(!string.IsNullOrWhiteSpace(Sale.ReturnInvoiceNo) ? "(" + Sale.ReturnInvoiceNo + ")" : "")</span>
                         <span class="value">
                             -@Sale.ExchangeAmount?.ToString("N2")
