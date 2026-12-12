@@ -120,8 +120,8 @@
                                         Title="Tick to include this row in Download Selected" />
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="ExpenseDate" Title="Entered At" Width="140px">
-                    <Template Context="data">@data.ExpenseDate.ToString("dd/MM/yyyy hh:mm tt")</Template>
+                <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="ExpenseDate" Title="Business Day" Width="140px">
+                    <Template Context="data">@JM.UI.Entities.Services.AfisClock.ToBusinessLocal(data.ExpenseDate).ToString("dd/MM/yyyy")</Template>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="StoreName" Title="Store" Width="110px" />
                 <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="Description" Title="Description" Width="220px" />
@@ -221,8 +221,8 @@
                                         Title="Tick to include this row in Download Selected" />
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="ExpenseDate" Title="Entered At" Width="140px">
-                    <Template Context="data">@data.ExpenseDate.ToString("dd/MM/yyyy hh:mm tt")</Template>
+                <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="ExpenseDate" Title="Business Day" Width="140px">
+                    <Template Context="data">@JM.UI.Entities.Services.AfisClock.ToBusinessLocal(data.ExpenseDate).ToString("dd/MM/yyyy")</Template>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="Description" Title="Description" Width="220px" />
                 <RadzenDataGridColumn TItem="DailyExpenseDTO" Property="Amount" Title="Amount" Width="120px">

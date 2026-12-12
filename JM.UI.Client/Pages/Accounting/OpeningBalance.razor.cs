@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Accounting_D;
+using JM.UI.Entities.Services;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -40,7 +41,7 @@ public partial class OpeningBalanceComponent : PosComponentBase
     protected long ExistingEntryId { get; set; }
     protected string? ExistingStatus { get; set; }
 
-    protected DateTime EntryDate { get; set; } = DateTime.Today;
+    protected DateTime EntryDate { get; set; } = AfisClock.CurrentBusinessDate;
     protected string? Narration { get; set; }
     protected List<ObRow> Rows { get; set; } = new();
 
@@ -192,7 +193,7 @@ public partial class OpeningBalanceComponent : PosComponentBase
             else
             {
                 Rows = new List<ObRow> { new ObRow() };
-                EntryDate = AsDateOnly(SelectedFiscalYear?.StartDate ?? DateTime.Today);
+                EntryDate = AsDateOnly(SelectedFiscalYear?.StartDate ?? AfisClock.CurrentBusinessDate);
                 Narration = $"Opening Balance - {SelectedBranchCode} - {SelectedFiscalYear?.Code}";
             }
         }

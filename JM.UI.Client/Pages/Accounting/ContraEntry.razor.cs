@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Entities.Services;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -97,7 +98,7 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                Accounts = (await ServiceUnitOfWork.TreasuryService.GetContraAccountsAsync(CurrentStoreId, BranchCode, DateTime.Today))?.ToList() ?? new();
+                Accounts = (await ServiceUnitOfWork.TreasuryService.GetContraAccountsAsync(CurrentStoreId, BranchCode, AfisClock.CurrentBusinessDate))?.ToList() ?? new();
                 StateHasChanged();
             }
             catch (Exception ex)
@@ -110,7 +111,7 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                Recent = (await ServiceUnitOfWork.TreasuryService.ListContraAsync(BranchCode, DateTime.Today.AddDays(-7), DateTime.Today))?.ToList() ?? new();
+                Recent = (await ServiceUnitOfWork.TreasuryService.ListContraAsync(BranchCode, AfisClock.CurrentBusinessDate.AddDays(-7), AfisClock.CurrentBusinessDate))?.ToList() ?? new();
                 StateHasChanged();
             }
             catch (Exception ex)
@@ -144,7 +145,7 @@ namespace JM.UI.Client.Pages.Accounting
                     ToLedgerCode = ToLedgerCode,
                     Amount = Amount,
                     Remarks = Remarks,
-                    EntryDate = DateTime.Now
+                    EntryDate = AfisClock.CurrentBusinessDate
                 };
                 var res = await ServiceUnitOfWork.TreasuryService.PostContraAsync(req);
                 if (res.Success)

@@ -1,4 +1,6 @@
 @page "/SalesBookingReport"
+@using JM.UI.Entities.Services
+@using JM.UI.Entities.Services
 @using JM.UI.Entities.Model.Reporting_D
 @attribute [Authorize]
 @inherits SalesBookingReportComponent
@@ -180,7 +182,7 @@
                                 <tr>
                                     <td class="center">
                                         <span class="sb-inv">@inv.InvoiceNo</span>
-                                        @if (CanSelectAnyStore || inv.CreatedDate.Date == DateTime.Today)
+                                        @if (CanSelectAnyStore || AfisClock.BusinessDate(inv.CreatedDate) == AfisClock.CurrentBusinessDate)
                                         {
                                             <button class="sb-edit" @onclick="@(() => OpenEditDialog(inv))" title="Edit">✎</button>
                                         }
@@ -277,7 +279,7 @@
                                 <tr>
                                     <td class="center">
                                         <span class="sb-bk">@bk.BookingNo</span>
-                                        @if (CanSelectAnyStore || bk.CreatedDate.Date == DateTime.Today)
+                                        @if (CanSelectAnyStore || AfisClock.BusinessDate(bk.CreatedDate) == AfisClock.CurrentBusinessDate)
                                         {
                                             <button class="sb-edit" @onclick="@(() => OpenEditDialog(bk))" title="Edit">✎</button>
                                         }

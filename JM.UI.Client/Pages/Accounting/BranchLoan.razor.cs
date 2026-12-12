@@ -1,6 +1,7 @@
 using JM.UI.Client.Pages.Dialog.Common;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Entities.Services;
 using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
@@ -109,7 +110,7 @@ namespace JM.UI.Client.Pages.Accounting
             {
                 // Cash + Petty Cash + bank / MFS ledgers, with their live balances.
                 RepaySourceAccounts = (await ServiceUnitOfWork.TreasuryService
-                        .GetContraAccountsAsync(CurrentStoreId, "HO", DateTime.Today))?
+                        .GetContraAccountsAsync(CurrentStoreId, "HO", AfisClock.CurrentBusinessDate))?
                     .ToList() ?? new List<TreasuryLedgerDTO>();
             }
             catch (Exception ex)
@@ -152,7 +153,7 @@ namespace JM.UI.Client.Pages.Accounting
                     UserId = CurrentUserId,
                     Amount = Amount,
                     Remarks = Remarks,
-                    EntryDate = DateTime.Now
+                    EntryDate = AfisClock.CurrentBusinessDate
                 };
                 var res = await ServiceUnitOfWork.TreasuryService.SendBranchLoanAsync(req);
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Sent", res.Message); Amount = 0; Remarks = string.Empty; await Load(); }
@@ -168,7 +169,7 @@ namespace JM.UI.Client.Pages.Accounting
             {
                 // The document's own branch travels with the request; the API
                 // verifies the caller belongs to it (system-group users excepted).
-                var res = await ServiceUnitOfWork.TreasuryService.AcceptBranchLoanAsync(new BranchLoanAcceptRequestDTO { LoanId = row.LoanId, UserId = CurrentUserId, StoreId = row.ReceiverStoreId, EntryDate = DateTime.Now });
+                var res = await ServiceUnitOfWork.TreasuryService.AcceptBranchLoanAsync(new BranchLoanAcceptRequestDTO { LoanId = row.LoanId, UserId = CurrentUserId, StoreId = row.ReceiverStoreId, EntryDate = AfisClock.CurrentBusinessDate });
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Accepted", res.Message); await Load(); }
                 else notificationService.Notify(NotificationSeverity.Error, "Failed", res.Message);
             }
@@ -236,7 +237,7 @@ namespace JM.UI.Client.Pages.Accounting
                     UserId = CurrentUserId,
                     ReceivingLedgerCode = ReceivingLedgerCode,
                     Splits = RepaySplits,
-                    EntryDate = DateTime.Now
+                    EntryDate = AfisClock.CurrentBusinessDate
                 };
                 var res = await ServiceUnitOfWork.TreasuryService.RepayBranchLoanAsync(req);
                 if (res.Success) { notificationService.Notify(NotificationSeverity.Success, "Repaid", res.Message); CloseRepay(); await Load(); }

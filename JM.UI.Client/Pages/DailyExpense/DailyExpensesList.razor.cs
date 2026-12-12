@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.DailyExpense
 {
@@ -26,8 +27,8 @@ namespace JM.UI.Client.Pages.DailyExpense
         protected List<DailyExpenseDTO> Expenses { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
         protected List<FinancialAccountDropdownDTO> FinancialAccounts { get; set; } = new();
-        protected DateTime FromDate { get; set; } = DateTime.Today;
-        protected DateTime ToDate { get; set; } = DateTime.Today;
+        protected DateTime FromDate { get; set; } = AfisClock.CurrentBusinessDate;
+        protected DateTime ToDate { get; set; } = AfisClock.CurrentBusinessDate;
         protected int? SelectedStoreId { get; set; }
         protected int UserId { get; set; }
         protected bool CanSelectAnyStore { get; set; }

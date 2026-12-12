@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Accounting_D;
+using JM.UI.Entities.Services;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -27,7 +28,7 @@ public partial class ManualJournalEntryComponent : PosComponentBase
     private Dictionary<string, AccountOption> _accountLookup = new(StringComparer.OrdinalIgnoreCase);
 
     protected string? SelectedBranchCode { get; set; }
-    protected DateTime EntryDate { get; set; } = DateTime.Today;
+    protected DateTime EntryDate { get; set; } = AfisClock.CurrentBusinessDate;
     protected string? ReferenceNo { get; set; }
     protected string? Narration { get; set; }
 
@@ -157,7 +158,7 @@ public partial class ManualJournalEntryComponent : PosComponentBase
         IsEditable = true;
 
         SelectedBranchCode = Context?.DefaultBranchCode ?? Branches.FirstOrDefault()?.Code;
-        EntryDate = AsDateOnly(Context?.DefaultEntryDate ?? DateTime.Today);
+        EntryDate = AsDateOnly(Context?.DefaultEntryDate ?? AfisClock.CurrentBusinessDate);
         ReferenceNo = null;
         Narration = null;
         LoadedPeriodName = null;

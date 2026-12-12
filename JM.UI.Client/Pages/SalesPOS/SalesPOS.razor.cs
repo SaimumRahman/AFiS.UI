@@ -19,6 +19,7 @@ using Microsoft.JSInterop;
 using Radzen;
 using Radzen.Blazor;
 using JM.UI.Service.Reports;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.SalesPOS
 {
@@ -452,7 +453,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // A member of any group with GroupsRole.IsSystem = 1 sees every store's
                 // invoices for today; everyone else is limited to their own store.
                 var storeId = GetScopeStoreId();
-                var today = DateTime.Today;
+                var today = AfisClock.CurrentBusinessDate;
 
                 var all = await _serviceUnitOfWork.SaleService.GetInvoices(today, storeId);
                 Invoices = (all ?? new List<SaleSummaryDTO>()).OrderByDescending(i => i.CreatedDate).ToList();

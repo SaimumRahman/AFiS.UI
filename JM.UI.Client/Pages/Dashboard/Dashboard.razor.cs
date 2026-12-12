@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Dashboard
 {
@@ -27,7 +28,8 @@ namespace JM.UI.Client.Pages.Dashboard
         protected List<TodoTaskListItemDTO> TodoItems { get; set; } = new();
         protected int TodoTotal { get; set; }
 
-        protected string CurrentDateLabel => DateTime.Today.ToString("dddd, d MMMM yyyy", CultureInfo.GetCultureInfo("en-GB"));
+        // Operational day (06:00 -> 05:59:59): at 2 AM the running day is still yesterday.
+    protected string CurrentDateLabel => AfisClock.CurrentBusinessDate.ToString("dddd, d MMMM yyyy", CultureInfo.GetCultureInfo("en-GB"));
 
         protected override async Task OnInitializedAsync()
         {

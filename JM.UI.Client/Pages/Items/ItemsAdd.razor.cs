@@ -304,7 +304,7 @@ namespace JM.UI.Client.Pages.Items
                         ImageBase64 = GlobalImageBase64,
                         OldBarcode = GlobalOldBarcode,
                         LastModifiedBy = currentUserId,
-                        LastModifiedDate = DateTime.UtcNow
+                        LastModifiedDate = JM.UI.Entities.Services.AfisClock.Now
                     };
                     var result = await _serviceUnitOfWork.ItemService.UpdateItem(update);
                     if (!result.IsSuccessStatus)

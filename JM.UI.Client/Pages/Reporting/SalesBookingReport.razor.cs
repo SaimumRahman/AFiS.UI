@@ -18,6 +18,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Reporting;
 
@@ -103,7 +104,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
             catch { CanSelectAnyStore = false; }
         }
 
-        var today = DateTime.Today;
+        var today = AfisClock.CurrentBusinessDate;
         FromDate = today;
         ToDate = today;
 
@@ -210,7 +211,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
 
     protected async Task OpenEditDialog(SalesBookingInvoiceDTO inv)
     {
-        if (!CanSelectAnyStore && inv.CreatedDate.Date != DateTime.Today)
+        if (!CanSelectAnyStore && AfisClock.BusinessDate(inv.CreatedDate) != AfisClock.CurrentBusinessDate)
         {
             // toast
             return;
@@ -234,7 +235,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
 
     protected async Task OpenEditDialog(SalesBookingBookingDTO bk)
     {
-        if (!CanSelectAnyStore && bk.CreatedDate.Date != DateTime.Today)
+        if (!CanSelectAnyStore && AfisClock.BusinessDate(bk.CreatedDate) != AfisClock.CurrentBusinessDate)
         {
             return;
         }
@@ -324,7 +325,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
 
     protected void ClearFilters()
     {
-        var today = DateTime.Today;
+        var today = AfisClock.CurrentBusinessDate;
         FromDate = today;
         ToDate = today;
         SelectedGroupId = null;

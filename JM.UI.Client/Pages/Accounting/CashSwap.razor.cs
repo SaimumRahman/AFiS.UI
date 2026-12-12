@@ -1,6 +1,7 @@
 using JM.UI.Client.Pages.Dialog.Common;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Entities.Services;
 using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
@@ -130,7 +131,7 @@ namespace JM.UI.Client.Pages.Accounting
                     UserId = CurrentUserId,
                     Amount = Amount,
                     Remarks = Remarks,
-                    EntryDate = DateTime.Now
+                    EntryDate = AfisClock.CurrentBusinessDate
                 };
                 var res = await ServiceUnitOfWork.TreasuryService.SendCashSwapAsync(req);
                 if (res.Success)

@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Reporting;
 
@@ -67,7 +68,7 @@ public partial class CollectionSummaryReportComponent : PosComponentBase
             catch { CanSelectAnyStore = false; }
         }
 
-        var today = DateTime.Today;
+        var today = AfisClock.CurrentBusinessDate;
         FromDate = today;
         ToDate = today;
 
@@ -142,7 +143,7 @@ public partial class CollectionSummaryReportComponent : PosComponentBase
 
     protected void ClearFilters()
     {
-        var today = DateTime.Today;
+        var today = AfisClock.CurrentBusinessDate;
         FromDate = today;
         ToDate = today;
         SelectedSourceType = "ALL";

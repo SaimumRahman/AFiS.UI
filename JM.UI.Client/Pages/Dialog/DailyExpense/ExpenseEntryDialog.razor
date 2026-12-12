@@ -3,6 +3,7 @@
 @using JM.UI.Entities.Model.DailyExpense
 @using JM.UI.Entities.Model.FinancialAccounts
 @using JM.UI.Entities.Model.Stores
+@using JM.UI.Entities.Services
 @using JM.UI.Service.UnitOfWork
 @using Radzen
 @using Radzen.Blazor
@@ -345,7 +346,7 @@
             }
             else
             {
-                Expense.ExpenseDate = DateTime.Today;
+                Expense.ExpenseDate = AfisClock.CurrentBusinessDate;
                 Expense.StoreId = StoreId > 0 ? StoreId : Expense.StoreId;
             }
 

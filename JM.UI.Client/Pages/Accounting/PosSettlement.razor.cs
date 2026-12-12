@@ -1,6 +1,7 @@
 using JM.UI.Entities.Model.Accounting_D;
 using JM.UI.Entities.Model.FinancialAccounts;
 using JM.UI.Entities.Model.Treasury;
+using JM.UI.Entities.Services;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -32,7 +33,7 @@ namespace JM.UI.Client.Pages.Accounting
         protected decimal TransferAmount { get; set; }
         protected decimal CommissionAmount { get; set; }
         protected decimal SettlementAmount { get; set; }
-        protected DateTime SettlementDate { get; set; } = DateTime.Today;
+        protected DateTime SettlementDate { get; set; } = AfisClock.CurrentBusinessDate;
         protected bool ShowModal { get; set; }
         protected bool IsSaving { get; set; }
         protected string? ModalMessage { get; set; }
@@ -40,8 +41,8 @@ namespace JM.UI.Client.Pages.Accounting
         protected string? PageMessage { get; set; }
         protected bool PageIsError { get; set; }
 
-        protected DateTime FromDate { get; set; } = DateTime.Today;
-        protected DateTime ToDate { get; set; } = DateTime.Today;
+        protected DateTime FromDate { get; set; } = AfisClock.CurrentBusinessDate;
+        protected DateTime ToDate { get; set; } = AfisClock.CurrentBusinessDate;
         protected List<string> ChannelTypes { get; set; } = new() { "All", "POS", "MFS" };
         protected string ChannelType { get; set; } = "All";
 
@@ -103,7 +104,7 @@ namespace JM.UI.Client.Pages.Accounting
             SettlementAmount = row.Amount;
             TransferAmount = row.Amount;
             CommissionAmount = 0;
-            SettlementDate = DateTime.Today;
+            SettlementDate = AfisClock.CurrentBusinessDate;
             ReceivingFinancialAccountId = BankAccounts.FirstOrDefault()?.Id ?? 0;
             ModalMessage = null;
             ModalIsError = false;
@@ -141,7 +142,7 @@ namespace JM.UI.Client.Pages.Accounting
                     CommissionLedgerCode = CommissionLedgerCode,
                     TransferAmount = TransferAmount,
                     CommissionAmount = CommissionAmount,
-                    EntryDate = SettlementDate.Date.Add(DateTime.Now.TimeOfDay)
+                    EntryDate = SettlementDate.Date.Add(AfisClock.Now.TimeOfDay)
                 };
                 var res = await ServiceUnitOfWork.TreasuryService.PostSettlementAsync(req);
                 if (res.Success)

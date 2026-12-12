@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Reporting_D;
+using JM.UI.Entities.Services;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -26,7 +27,7 @@ public partial class AccountingGeneralLedgerComponent : PosComponentBase
     {
         await TokenService.InitializeTokenAsync();
         FromDate = AccountingReportOptions.CurrentFiscalYearStart();
-        ToDate = DateTime.Today;
+        ToDate = AfisClock.CurrentBusinessDate;
         await LoadReport();
     }
 

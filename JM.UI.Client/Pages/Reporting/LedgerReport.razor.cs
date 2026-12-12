@@ -1,6 +1,7 @@
 using JM.UI.Entities.Model.Accounting_D;
 using JM.UI.Entities.Model.Reporting_D;
 using JM.UI.Entities.Model.Stores;
+using JM.UI.Entities.Services;
 using JM.UI.Service.Reports;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
@@ -79,7 +80,7 @@ public partial class LedgerReportComponent : PosComponentBase
         await TokenService.InitializeTokenAsync();
 
         FromDate = AccountingReportOptions.CurrentFiscalYearStart();
-        ToDate = DateTime.Today;
+        ToDate = AfisClock.CurrentBusinessDate;
 
         try
         {
