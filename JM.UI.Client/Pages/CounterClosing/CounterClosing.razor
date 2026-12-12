@@ -318,8 +318,28 @@
 
                     @if (Preview.UnpostedExpenseCount > 0)
                     {
-                        <div class="mt-2" style="color:#ef6c00; font-size:12px;">
-                            ⚠ @Preview.UnpostedExpenseCount unposted daily expense(s) excluded from the calculation.
+                        <div class="mt-2" style="border:1px solid var(--rz-danger); border-radius:8px; padding:10px 12px; background:var(--rz-danger-lighter); color:var(--rz-danger); font-size:12px;">
+                            <div style="font-weight:600;">
+                                ⛔ @Preview.UnpostedExpenseCount unposted voucher(s) must be posted or deleted before the day can be closed.
+                            </div>
+                            @if (Preview.UnpostedVouchers != null && Preview.UnpostedVouchers.Count > 0)
+                            {
+                                <table class="mt-1" style="width:100%; border-collapse:collapse;">
+                                    <tbody>
+                                        @foreach (var v in Preview.UnpostedVouchers)
+                                        {
+                                            <tr style="border-top:1px solid rgba(0,0,0,.08);">
+                                                <td style="padding:4px 0;">@v.VoucherNo</td>
+                                                <td style="padding:4px 0;">@v.LedgerName</td>
+                                                <td style="padding:4px 0; text-align:right;">@v.Amount.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            <div class="mt-1">
+                                Post them from the <a href="/PostLedger" style="color:inherit; text-decoration:underline; font-weight:600;">Post Ledger</a> page, or delete the expense.
+                            </div>
                         </div>
                     }
                     @if (Preview.PendingCount > 0)
@@ -396,7 +416,7 @@
                             <RadzenButton Text="Submit day-end closing"
                                           Icon="task_alt"
                                           ButtonStyle="ButtonStyle.Primary"
-                                          Disabled="@(IsSubmitting || Preview.PendingCount > 0 || !ActualCash.HasValue)"
+                                          Disabled="@(IsSubmitting || Preview.PendingCount > 0 || Preview.UnpostedExpenseCount > 0 || !ActualCash.HasValue)"
                                           Click="@SubmitClosing"
                                           Style="width:100%; margin-top:1rem;" />
                         }

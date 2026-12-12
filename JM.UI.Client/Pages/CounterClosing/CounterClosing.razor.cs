@@ -279,6 +279,13 @@ namespace JM.UI.Client.Pages.CounterClosing
                 return;
             }
 
+            if (Preview.UnpostedExpenseCount > 0)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Unposted vouchers",
+                    $"{Preview.UnpostedExpenseCount} unposted voucher(s) exist for this business day. Post them from the Post Ledger page (or delete them) before closing.", 7000);
+                return;
+            }
+
             if (!ActualCash.HasValue)
             {
                 notificationService.Notify(NotificationSeverity.Warning, "Actual cash required",

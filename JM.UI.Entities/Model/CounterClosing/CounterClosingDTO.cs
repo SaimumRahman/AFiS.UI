@@ -154,6 +154,9 @@ namespace JM.UI.Entities.Model.CounterClosing
         public int PendingDraftCount { get; set; }
         public int UnpostedExpenseCount { get; set; }
 
+        /// <summary>Unposted daily-expense vouchers of the day; they block the closing.</summary>
+        public List<CounterExpenseRowDTO> UnpostedVouchers { get; set; } = new();
+
         public List<CounterPaymentSummaryDTO> PaymentSummary { get; set; } = new();
         public List<CounterPaymentSummaryDTO> CashOutSummary { get; set; } = new();
         public List<CounterTransactionDTO> Transactions { get; set; } = new();
