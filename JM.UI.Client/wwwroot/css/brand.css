@@ -1,18 +1,20 @@
 /* =========================================================================
    AFiS ERP - Brand foundation
-   Palette sampled from the Asia Fashion logo (#EC1C24 red / #231F20 ink).
+   Palette: a standard corporate blue primary (#1D4ED8) over the logo's ink
+   (#231F20). The Asia Fashion logo mark stays red (it is an image), but the
+   UI accent is the blue below - change these six tokens to re-point it.
    Loaded before site.css and erp-theme.css. Tokens only - no component
    overrides here; erp-theme.css maps the Radzen theme onto these tokens.
    ========================================================================= */
 
 :root {
-    /* Brand */
-    --af-red: #EC1C24;
-    --af-red-hover: #D6171F;
-    --af-red-press: #B01219;
-    --af-red-surface: #D8171F;
-    --af-red-tint: #FDECEC;
-    --af-red-ring: rgba(236, 28, 36, .15);
+    /* Brand primary (blue) */
+    --af-primary: #1D4ED8;
+    --af-primary-hover: #1A45C2;
+    --af-primary-press: #16399F;
+    --af-primary-surface: #1D4ED8;
+    --af-primary-tint: #EFF3FF;
+    --af-primary-ring: rgba(29, 78, 216, .15);
 
     /* Ink (logo's dark half) */
     --af-ink: #231F20;
@@ -23,12 +25,12 @@
     --af-canvas: #F7F6F5;
     --af-card: #FFFFFF;
     /* Menu surface is a soft tint of the brand primary, derived at runtime so
-       it always follows --af-red (never a hardcoded colour). */
-    --af-menu: color-mix(in srgb, var(--af-red) 5%, var(--af-card));
-    --af-menu-hover: color-mix(in srgb, var(--af-red) 8%, var(--af-card));
-    --af-menu-active: color-mix(in srgb, var(--af-red) 11%, var(--af-card));
-    --af-menu-active-text: var(--af-red-press);
-    --af-menu-line: color-mix(in srgb, var(--af-red) 12%, transparent);
+       it always follows --af-primary (never a hardcoded colour). */
+    --af-menu: color-mix(in srgb, var(--af-primary) 5%, var(--af-card));
+    --af-menu-hover: color-mix(in srgb, var(--af-primary) 8%, var(--af-card));
+    --af-menu-active: color-mix(in srgb, var(--af-primary) 11%, var(--af-card));
+    --af-menu-active-text: var(--af-primary-press);
+    --af-menu-line: color-mix(in srgb, var(--af-primary) 12%, transparent);
     --af-border: #E7E3E1;
     --af-border-strong: #D6D0CD;
     --af-text: #1F1B1C;
@@ -41,11 +43,11 @@
     --af-warn-tint: #FBF1DC;
     --af-info: #1F6FEB;
     --af-info-tint: #E7EFFD;
-    --af-danger: #EC1C24;
+    --af-danger: #DC2626;
     --af-danger-tint: #FDECEC;
 
     /* Data visualisation ramp */
-    --af-viz-1: #EC1C24;
+    --af-viz-1: #1D4ED8;
     --af-viz-2: #231F20;
     --af-viz-3: #0E7C86;
     --af-viz-4: #C77700;
@@ -65,11 +67,11 @@
     --af-canvas: #171314;
     --af-card: #211C1D;
     /* Dark mode: same tint family, a bit stronger over the dark surface. */
-    --af-menu: color-mix(in srgb, var(--af-red) 9%, var(--af-card));
-    --af-menu-hover: color-mix(in srgb, var(--af-red) 13%, var(--af-card));
-    --af-menu-active: color-mix(in srgb, var(--af-red) 18%, var(--af-card));
-    --af-menu-active-text: color-mix(in srgb, var(--af-red) 50%, white);
-    --af-menu-line: color-mix(in srgb, var(--af-red) 15%, transparent);
+    --af-menu: color-mix(in srgb, var(--af-primary) 9%, var(--af-card));
+    --af-menu-hover: color-mix(in srgb, var(--af-primary) 13%, var(--af-card));
+    --af-menu-active: color-mix(in srgb, var(--af-primary) 18%, var(--af-card));
+    --af-menu-active-text: color-mix(in srgb, var(--af-primary) 50%, white);
+    --af-menu-line: color-mix(in srgb, var(--af-primary) 15%, transparent);
     --af-border: #332C2D;
     --af-border-strong: #453B3D;
     --af-text: #F3EFEF;
@@ -77,11 +79,11 @@
     --af-ink: #100D0E;
     --af-ink-soft: #2A2425;
     --af-ink-mute: #9A9193;
-    --af-red-tint: rgba(236, 28, 36, .14);
+    --af-primary-tint: rgba(29, 78, 216, .18);
     --af-ok-tint: rgba(18, 128, 92, .18);
     --af-warn-tint: rgba(199, 119, 0, .18);
     --af-info-tint: rgba(31, 111, 235, .18);
-    --af-danger-tint: rgba(236, 28, 36, .16);
+    --af-danger-tint: rgba(220, 38, 38, .16);
     --af-sh-1: 0 1px 2px rgba(0, 0, 0, .35);
     --af-sh-2: 0 8px 24px -12px rgba(0, 0, 0, .6);
 }
@@ -97,7 +99,7 @@
     gap: 4px;
     padding: 3px 10px;
     border-radius: var(--af-r-pill);
-    background: var(--af-red);
+    background: var(--af-primary);
     color: #fff;
     font-size: .72rem;
     font-weight: 600;
@@ -129,7 +131,7 @@
 .af-wordmark .af-mark {
     width: 18px;
     height: 18px;
-    background: var(--af-red);
+    background: var(--af-primary);
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
     flex: 0 0 auto;
 }
@@ -189,7 +191,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    background: var(--af-kpi-color, var(--af-red));
+    background: var(--af-kpi-color, var(--af-primary));
 }
 
 .af-kpi .af-kpi-icon {
@@ -199,8 +201,8 @@
     width: 36px;
     height: 36px;
     border-radius: var(--af-r);
-    background: var(--af-kpi-tint, var(--af-red-tint));
-    color: var(--af-kpi-color, var(--af-red));
+    background: var(--af-kpi-tint, var(--af-primary-tint));
+    color: var(--af-kpi-color, var(--af-primary));
 }
 
 .af-kpi .af-kpi-value {
@@ -229,8 +231,8 @@
     font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
-    background: var(--af-red-tint);
-    color: var(--af-red-press);
+    background: var(--af-primary-tint);
+    color: var(--af-primary-press);
 }
 
 .af-pill--ok { background: var(--af-ok-tint); color: var(--af-ok); }
@@ -258,6 +260,6 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: var(--af-red-tint);
-    color: var(--af-red);
+    background: var(--af-primary-tint);
+    color: var(--af-primary);
 }

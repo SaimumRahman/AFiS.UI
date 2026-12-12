@@ -1,22 +1,22 @@
 /* =========================================================================
    AFiS ERP - Radzen theme mapping
    Loaded after the Radzen Material 3 theme. Brand tokens live in brand.css.
-   Goal: a calm, standard ERP look - ink chrome, one red brand accent,
-   colour reserved for state and data.
+   Goal: a calm, standard ERP look - ink chrome, one blue primary accent
+   (#1D4ED8), colour reserved for state and data.
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
    1. Brand -> Radzen palette
    ------------------------------------------------------------------------- */
 :root {
-    --rz-primary: var(--af-red);
-    --rz-primary-light: #F0333A;
-    --rz-primary-lighter: rgba(236, 28, 36, .12);
-    --rz-primary-dark: var(--af-red-hover);
-    --rz-primary-darker: var(--af-red-press);
-    --rz-on-primary-lighter: var(--af-red-press);
+    --rz-primary: var(--af-primary);
+    --rz-primary-light: #3563E9;
+    --rz-primary-lighter: rgba(29, 78, 216, .12);
+    --rz-primary-dark: var(--af-primary-hover);
+    --rz-primary-darker: var(--af-primary-press);
+    --rz-on-primary-lighter: var(--af-primary-press);
 
-    /* Secondary = ink. Keeps red for a single primary action per screen. */
+    /* Secondary = ink. Keeps one primary action per screen. */
     --rz-secondary: var(--af-ink-soft);
     --rz-secondary-light: #4A4345;
     --rz-secondary-lighter: rgba(58, 52, 53, .12);
@@ -37,10 +37,10 @@
     --rz-warning-darker: #8A4E00;
 
     --rz-danger: var(--af-danger);
-    --rz-danger-light: #F04A50;
+    --rz-danger-light: #F05252;
     --rz-danger-lighter: var(--af-danger-tint);
-    --rz-danger-dark: var(--af-red-hover);
-    --rz-danger-darker: var(--af-red-press);
+    --rz-danger-dark: #B91C1C;
+    --rz-danger-darker: #991B1B;
 
     --rz-info: var(--af-info);
     --rz-info-light: #4A8BF0;
@@ -94,11 +94,11 @@
    3. Application shell
    ------------------------------------------------------------------------- */
 
-/* Header - flat ink with the single strongest brand cue: a 3px red rule */
+/* Header - flat ink with the single strongest brand cue: a 3px primary rule */
 .rz-header {
     background: var(--af-ink) !important;
     color: #fff !important;
-    border-bottom: 3px solid var(--af-red) !important;
+    border-bottom: 3px solid var(--af-primary) !important;
     box-shadow: none !important;
 }
 
@@ -170,8 +170,8 @@
 }
 
 /* The navigation menu lives on the same tint. Every Radzen menu state is
-   remapped onto the brand tint family (all derived from --af-red in
-   brand.css), so hover / expanded / active rows are red-tinted instead of
+   remapped onto the brand tint family (all derived from --af-primary in
+   brand.css), so hover / expanded / active rows are primary-tinted instead of
    neutral grey. */
 .rz-panel-menu {
     background-color: var(--af-menu);
@@ -187,7 +187,7 @@
     --rz-panel-menu-item-active-color: var(--af-menu-active-text);
     --rz-panel-menu-item-2nd-level-active-color: var(--af-menu-active-text);
     --rz-panel-menu-item-3rd-level-active-color: var(--af-menu-active-text);
-    --rz-panel-menu-item-active-indicator: var(--af-red);
+    --rz-panel-menu-item-active-indicator: var(--af-primary);
     --rz-panel-menu-item-border: 1px solid var(--af-menu-line);
     --rz-panel-menu-item-2nd-level-border: 1px solid var(--af-menu-line);
 }
@@ -207,21 +207,21 @@
 /* Search box stays white so it stands out on the tinted menu */
 .rz-search-input {
     background-color: var(--af-card) !important;
-    border: 1px solid color-mix(in srgb, var(--af-red) 20%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--af-primary) 20%, transparent) !important;
 }
 
 .rz-search-input:focus {
-    border-color: var(--af-red) !important;
-    box-shadow: 0 0 0 3px var(--af-red-ring) !important;
+    border-color: var(--af-primary) !important;
+    box-shadow: 0 0 0 3px var(--af-primary-ring) !important;
 }
 
-/* Active menu item: 3px red bar + stronger tint */
+/* Active menu item: 3px primary bar + stronger tint */
 .rz-navigation-item-wrapper-active .rz-navigation-item-link,
 .rz-panel-menu .rz-navigation-item-link[aria-current="page"] {
     background: var(--af-menu-active) !important;
     color: var(--af-menu-active-text) !important;
     font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--af-red);
+    box-shadow: inset 3px 0 0 var(--af-primary);
 }
 
 .rz-panel-menu .rz-navigation-item-link:hover {
@@ -233,7 +233,7 @@
 }
 
 .rz-navigation-item-wrapper-active .rz-navigation-item-icon {
-    color: var(--af-red) !important;
+    color: var(--af-primary) !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -256,12 +256,12 @@
 }
 
 .rz-data-grid .rz-grid-table tbody tr:hover > td {
-    background: var(--af-red-tint) !important;
+    background: var(--af-primary-tint) !important;
 }
 
 .rz-data-grid .rz-grid-table tbody tr.rz-state-highlight > td {
-    background: var(--af-red-tint) !important;
-    box-shadow: inset 3px 0 0 var(--af-red);
+    background: var(--af-primary-tint) !important;
+    box-shadow: inset 3px 0 0 var(--af-primary);
 }
 
 .rz-data-grid .rz-grid-table tfoot td,
@@ -277,25 +277,25 @@
    5. Buttons
    ------------------------------------------------------------------------- */
 .rz-button.rz-primary:not(.rz-variant-outlined):not(.rz-variant-text) {
-    background: linear-gradient(180deg, #F0333A 0%, var(--af-red) 100%) !important;
+    background: linear-gradient(180deg, #3563E9 0%, var(--af-primary) 100%) !important;
     border-color: transparent !important;
     color: #fff !important;
-    box-shadow: 0 6px 16px -8px rgba(236, 28, 36, .55) !important;
+    box-shadow: 0 6px 16px -8px rgba(29, 78, 216, .55) !important;
 }
 
 .rz-button.rz-primary:not(.rz-variant-outlined):not(.rz-variant-text):hover:not(.rz-state-disabled) {
-    background: linear-gradient(180deg, #F24A50 0%, var(--af-red-hover) 100%) !important;
-    box-shadow: 0 8px 20px -8px rgba(236, 28, 36, .65) !important;
+    background: linear-gradient(180deg, #2E5BE0 0%, var(--af-primary-hover) 100%) !important;
+    box-shadow: 0 8px 20px -8px rgba(29, 78, 216, .65) !important;
 }
 
 .rz-button.rz-primary:not(.rz-variant-outlined):not(.rz-variant-text):active:not(.rz-state-disabled) {
-    background: var(--af-red-press) !important;
+    background: var(--af-primary-press) !important;
     box-shadow: none !important;
 }
 
 .rz-button.rz-primary.rz-variant-outlined {
-    color: var(--af-red) !important;
-    border-color: var(--af-red) !important;
+    color: var(--af-primary) !important;
+    border-color: var(--af-primary) !important;
 }
 
 .rz-button.rz-secondary:not(.rz-variant-outlined):not(.rz-variant-text) {
@@ -324,8 +324,8 @@
 .rz-numeric:focus-within,
 .rz-datepicker:focus-within,
 .rz-textbox:focus {
-    border-color: var(--af-red) !important;
-    box-shadow: 0 0 0 3px var(--af-red-ring) !important;
+    border-color: var(--af-primary) !important;
+    box-shadow: 0 0 0 3px var(--af-primary-ring) !important;
     outline: none !important;
 }
 
@@ -344,8 +344,8 @@
 }
 
 .rz-tabview-nav .rz-tabview-selected a {
-    color: var(--af-red) !important;
-    border-bottom-color: var(--af-red) !important;
+    color: var(--af-primary) !important;
+    border-bottom-color: var(--af-primary) !important;
 }
 
 .rz-notification {
@@ -359,7 +359,7 @@
 .rz-notification.rz-notification-error { border-left-color: var(--af-danger); }
 
 .rz-paginator .rz-paginator-element.rz-state-active {
-    background: var(--af-red) !important;
+    background: var(--af-primary) !important;
     color: #fff !important;
 }
 
@@ -386,7 +386,7 @@
    ------------------------------------------------------------------------- */
 [data-theme="dark"] .rz-header {
     background: #100D0E !important;
-    border-bottom-color: var(--af-red) !important;
+    border-bottom-color: var(--af-primary) !important;
 }
 
 [data-theme="dark"] .rz-sidebar {

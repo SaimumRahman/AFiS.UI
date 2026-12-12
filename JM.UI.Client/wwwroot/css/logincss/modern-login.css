@@ -1,13 +1,13 @@
 /* =========================================================================
    AFiS ERP - Login (split-screen brand panel + form)
-   Brand: red #EC1C24 / ink #231F20 (sampled from the Asia Fashion logo).
+   Brand: primary blue #1D4ED8 / ink #231F20 (logo mark stays red).
    Class names are kept from the previous login so LoginUser.razor.cs is
    untouched.
    ========================================================================= */
 
 :root {
-    --login-primary: var(--af-red, #EC1C24);
-    --login-primary-dark: var(--af-red-hover, #D6171F);
+    --login-primary: var(--af-primary, #1D4ED8);
+    --login-primary-dark: var(--af-primary-hover, #1A45C2);
     --login-ink: var(--af-ink, #231F20);
     --login-ink-soft: var(--af-ink-soft, #3A3435);
     --login-text: var(--af-text, #1F1B1C);
@@ -15,9 +15,9 @@
     --login-border: var(--af-border, #E7E3E1);
     --login-field-bg: #fff;
     --login-error-bg: var(--af-danger-tint, #FDECEC);
-    --login-error-border: var(--af-red, #EC1C24);
+    --login-error-border: var(--af-danger, #DC2626);
     --login-error-text: #8E1B1B;
-    --login-focus-ring: var(--af-red-ring, rgba(236, 28, 36, .15));
+    --login-focus-ring: var(--af-primary-ring, rgba(29, 78, 216, .15));
 }
 
 * {
@@ -49,19 +49,19 @@ body {
     justify-content: center;
     padding: 3rem 3.25rem;
     background:
-        radial-gradient(120% 90% at 100% 100%, rgba(236, 28, 36, .18) 0%, transparent 55%),
+        radial-gradient(120% 90% at 100% 100%, rgba(29, 78, 216, .30) 0%, transparent 55%),
         linear-gradient(160deg, #2A2425 0%, var(--login-ink) 55%, #171314 100%);
     color: #fff;
 }
 
-/* Oversized red triangle - the logo's geometry, drawn in pure CSS */
+/* Oversized blue triangle - the logo's geometry, drawn in pure CSS */
 .login-brand-triangle {
     position: absolute;
     right: -140px;
     bottom: -160px;
     width: 560px;
     height: 560px;
-    background: linear-gradient(160deg, #F0333A 0%, var(--login-primary) 45%, #7C0C10 100%);
+    background: linear-gradient(160deg, #3563E9 0%, var(--login-primary) 45%, #10245F 100%);
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
     opacity: .22;
     transform: rotate(-6deg);
@@ -351,20 +351,20 @@ body {
     margin-top: .5rem;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(180deg, #F0333A 0%, var(--login-primary) 100%);
+    background: linear-gradient(180deg, #3563E9 0%, var(--login-primary) 100%);
     color: #fff;
     font-size: .9rem;
     font-weight: 700;
     letter-spacing: .06em;
     cursor: pointer;
-    box-shadow: 0 8px 20px -8px rgba(236, 28, 36, .6);
+    box-shadow: 0 8px 20px -8px rgba(29, 78, 216, .6);
     transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
 }
 
 .login-btn:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px -8px rgba(236, 28, 36, .72);
-    background: linear-gradient(180deg, #F24A50 0%, var(--login-primary-dark) 100%);
+    box-shadow: 0 10px 24px -8px rgba(29, 78, 216, .72);
+    background: linear-gradient(180deg, #2E5BE0 0%, var(--login-primary-dark) 100%);
 }
 
 .login-btn:active:not(:disabled) {

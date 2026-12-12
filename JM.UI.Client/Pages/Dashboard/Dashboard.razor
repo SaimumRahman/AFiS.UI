@@ -112,11 +112,11 @@
                     <g font-size="12" fill="#6B6366" font-family="Inter, system-ui, sans-serif">
                         @TrendXLabels()
                     </g>
-                    <polyline points="@TrendPoints" fill="none" stroke="#EC1C24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+                    <polyline points="@TrendPoints" fill="none" stroke="var(--af-primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
                     @for (var i = 0; i < TrendPlot.Count; i++)
                     {
                         var p = TrendPlot[i];
-                        <circle cx="@p.X.ToString("0")" cy="@p.Y.ToString("0")" r="4" fill="#fff" stroke="#EC1C24" stroke-width="2"></circle>
+                        <circle cx="@p.X.ToString("0")" cy="@p.Y.ToString("0")" r="4" fill="#fff" stroke="var(--af-primary)" stroke-width="2"></circle>
                     }
                 </svg>
             </section>
