@@ -6,6 +6,28 @@
 
 <PageTitle>@PageTitle</PageTitle>
 
+<style>
+    .afis-color-chip {
+        display: inline-block; padding: 2px 8px; border-radius: 999px;
+        background: var(--af-menu, #eef2ff); border: 1px solid var(--af-border, #cbd5e1);
+        font-size: .75rem; white-space: nowrap;
+    }
+    .afis-img-cell { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+    .afis-img-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; }
+    .afis-img-empty { font-size: .72rem; color: #94a3b8; }
+    .afis-img-btn {
+        border: 1px solid #cbd5e1; background: #fff; border-radius: 5px;
+        font-size: .72rem; padding: 2px 7px; line-height: 1.3; cursor: pointer;
+        display: inline-block; position: relative;
+    }
+    .afis-img-btn:hover { background: #f1f5f9; }
+    .afis-img-btn--danger { color: #dc2626; border-color: #fca5a5; }
+    .afis-img-btn--primary { background: var(--af-primary, #1D4ED8); border-color: transparent; color: #fff; }
+    .afis-img-btn--primary:hover { background: var(--af-primary-hover, #1A45C2); }
+    /* the real file input stays clickable through its label but invisible */
+    .afis-img-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+</style>
+
 <RadzenContent Container="main" class="p-4">
     <RadzenCard class="mb-4">
         <RadzenRow AlignItems="AlignItems.Center">
@@ -74,15 +96,21 @@
                 <RadzenColumn Size="12" SizeMD="4">
                     <RadzenStack Gap="0.5rem">
                         <RadzenLabel Text="Product Image" class="fw-bold" />
+                        <RadzenText TextStyle="TextStyle.Caption" class="mb-0">@TopImageHint</RadzenText>
                         @if (!string.IsNullOrEmpty(GlobalImageBase64))
                         {
                             <img src="@GlobalImageBase64" alt="product" style="max-height:200px; border:1px solid #cbd5e1; border-radius:8px;" />
                         }
-                        <InputFile OnChange="@OnImageSelected" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
-                        @if (!string.IsNullOrEmpty(GlobalImageBase64))
-                        {
-                            <RadzenButton Text="Remove" Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => GlobalImageBase64 = null)" />
-                        }
+                        <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                            <label class="afis-img-btn afis-img-btn--primary">
+                                Choose Image
+                                <input type="file" class="afis-img-file" data-key="top" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                            </label>
+                            @if (!string.IsNullOrEmpty(GlobalImageBase64))
+                            {
+                                <RadzenButton Text="Remove" Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@ClearTopImage" />
+                            }
+                        </RadzenStack>
                     </RadzenStack>
                 </RadzenColumn>
                 <RadzenColumn Size="12" SizeMD="8">
@@ -166,8 +194,39 @@
             <RadzenText TextStyle="TextStyle.Subtitle1" class="mb-2" Style="font-weight:bold;">Size & Pricing Variants</RadzenText>
             <RadzenDataGrid Data="@Variants" TItem="ItemDTO" AllowPaging="false" GridLines="DataGridGridLines.Both" Density="Density.Compact">
                 <Columns>
-                    <RadzenDataGridColumn TItem="ItemDTO" Property="SizeId" Title="Size" Width="80px" />
+                    <RadzenDataGridColumn TItem="ItemDTO" Title="Color" Width="120px">
+                        <Template Context="v">
+                            <span class="afis-color-chip">@ColorLabel(v.ColorId)</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="ItemDTO" Title="Size" Width="100px">
+                        <Template Context="v">
+                            @(string.IsNullOrWhiteSpace(v.SizeName) ? v.SizeId?.ToString() : v.SizeName)
+                        </Template>
+                    </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="ItemDTO" Property="Barcode" Title="Full Barcode (Locked)" Width="220px" />
+                    <RadzenDataGridColumn TItem="ItemDTO" Title="Image" Width="230px">
+                        <Template Context="v">
+                            <div class="afis-img-cell">
+                                @if (!string.IsNullOrEmpty(v.ImageBase64))
+                                {
+                                    <img src="@v.ImageBase64" alt="item" class="afis-img-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="afis-img-empty">No image</span>
+                                }
+                                <label class="afis-img-btn">
+                                    Choose
+                                    <input type="file" class="afis-img-file" data-key="@($"row:{v.Id}")" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                                </label>
+                                @if (!string.IsNullOrEmpty(v.ImageBase64))
+                                {
+                                    <button type="button" class="afis-img-btn afis-img-btn--danger" @onclick="() => ClearRowImage(v.Id)">Remove</button>
+                                }
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="ItemDTO" Title="Purchase Price" Width="140px">
                         <Template Context="v">
                             <RadzenNumeric @bind-Value="@v.PurchasePrice" Style="width:100%;" ShowStep="false" />

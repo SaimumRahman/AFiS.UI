@@ -21,6 +21,8 @@ namespace JM.UI.Entities.Model.Items
         public int? UnitId { get; set; }
         public int? ColorId { get; set; }
         public int? SizeId { get; set; }
+        public string? ColorName { get; set; }
+        public string? SizeName { get; set; }
         public decimal CurrentStock { get; set; }
         public string? UnitName { get; set; }
         public string? ShadeNo { get; set; }

@@ -175,6 +175,7 @@ namespace JM.UI.DataService.DAL.Items
                         FeaturesDisplay = item.FeaturesDisplay,
                         PurchasePrice = item.PurchasePrice,
                         ImageBase64 = item.ImageBase64,
+                        ClearImage = item.ClearImage,
                         OldBarcode = item.OldBarcode
                     }
                 };

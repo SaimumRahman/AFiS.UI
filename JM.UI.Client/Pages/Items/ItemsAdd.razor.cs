@@ -9,7 +9,7 @@ using JM.UI.Service.ItemCatalogue;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using Radzen;
 using System.IO;
 using System.Linq;
@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace JM.UI.Client.Pages.Items
 {
-    public partial class ItemsAddComponent : AddEditPageBase
+    public partial class ItemsAddComponent : AddEditPageBase, IAsyncDisposable
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
         [Inject] public IItemCatalogueService _catalogueService { get; set; } = default!;
@@ -28,6 +28,13 @@ namespace JM.UI.Client.Pages.Items
         protected bool IsLoadingByComponent { get; set; } = false;
         protected bool IsEditMode => Id.HasValue && Id.Value > 0;
         protected string PageTitle => IsEditMode ? "Edit Item" : "Edit Product Information";
+
+        // ─── Image picking state ───────────────────────────────────────────────
+        // One delegated JS listener handles every <input type="file"> on the page;
+        // the browser resizes the file before calling back (see wwwroot/js/item-image.js).
+        private DotNetObjectReference<ItemsAddComponent>? _dotNetRef;
+        private readonly HashSet<int> _imageDirtyIds = new();
+        private readonly HashSet<int> _imageClearedIds = new();
 
         // Fetch
         protected string BaseBarcodeInput { get; set; } = string.Empty;
@@ -66,6 +73,8 @@ namespace JM.UI.Client.Pages.Items
 
         protected override async Task OnInitializedAsync()
         {
+            _dotNetRef = DotNetObjectReference.Create(this);
+
             await TokenService.InitializeTokenAsync();
 
             await LoadLookups();
@@ -82,6 +91,30 @@ namespace JM.UI.Client.Pages.Items
                 var baseBc = DeriveBaseBarcode(item.Barcode);
                 await LoadVariants(baseBc);
             }
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+            if (firstRender && _dotNetRef != null)
+            {
+                // One delegated listener covers every row's file input.
+                await jsRuntimes.InvokeVoidAsync("afisItemImage.bind", _dotNetRef);
+            }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                await jsRuntimes.InvokeVoidAsync("afisItemImage.unbind");
+            }
+            catch
+            {
+                // The circuit may already be gone during shutdown.
+            }
+            _dotNetRef?.Dispose();
+            Dispose();
         }
 
         private async Task LoadLookups()
@@ -177,7 +210,10 @@ namespace JM.UI.Client.Pages.Items
             LockedGroupName = first.GroupName ?? string.Empty;
             LockedSubGroupName = first.SubGroupName ?? string.Empty;
             // color name not in DTO; use ColorId string
-            LockedColorName = Colors.FirstOrDefault(c => c.Id == first.ColorId)?.Name ?? first.ColorId?.ToString() ?? string.Empty;
+            LockedColorName = first.ColorName
+                ?? Colors.FirstOrDefault(c => c.Id == first.ColorId)?.Name
+                ?? first.ColorId?.ToString()
+                ?? string.Empty;
             GlobalName = first.Name;
             GlobalBrandId = first.BrandId;
             GlobalOriginId = first.OriginId;
@@ -203,32 +239,138 @@ namespace JM.UI.Client.Pages.Items
             await LoadVariants(BaseBarcodeInput.Trim());
         }
 
-        protected async Task OnImageSelected(InputFileChangeEventArgs e)
+        // ─── Image picking: one image per color, shared by all its sizes ────────
+
+        protected async Task ClearTopImage()
         {
-            try
+            var first = Variants.FirstOrDefault();
+            if (first == null) return;
+            var targets = ResolveImageTargets(first.ColorId, Id);
+            var confirmed = await dialogService.Confirm(
+                $"Remove the image from {TargetLabel(targets, first.ColorId)}?", "Remove image");
+            if (confirmed != true) return;
+            ApplyImageToTargets(targets, null);
+            GlobalImageBase64 = null;
+            StateHasChanged();
+        }
+
+        protected async Task ClearRowImage(int itemId)
+        {
+            var variant = Variants.FirstOrDefault(v => v.Id == itemId);
+            if (variant == null) return;
+            var targets = ResolveImageTargets(variant.ColorId, variant.Id);
+            var confirmed = await dialogService.Confirm(
+                $"Remove the image from {TargetLabel(targets, variant.ColorId)}?", "Remove image");
+            if (confirmed != true) return;
+            ApplyImageToTargets(targets, null);
+            if (Variants.FirstOrDefault()?.ColorId == variant.ColorId) GlobalImageBase64 = null;
+            StateHasChanged();
+        }
+
+        [JSInvokable]
+        public async Task OnImagePicked(string key, string dataUrl)
+        {
+            if (string.IsNullOrWhiteSpace(dataUrl) || !Variants.Any()) return;
+
+            List<ItemDTO> targets;
+            int? colorId;
+            if (key == "top")
             {
-                var file = e.File;
-                if (file == null) return;
-
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-                var allowedContentTypes = new[] { "image/jpeg", "image/png", "image/webp" };
-                var ext = System.IO.Path.GetExtension(file.Name ?? string.Empty).ToLowerInvariant();
-                if (!allowedExtensions.Contains(ext) || !allowedContentTypes.Contains((file.ContentType ?? string.Empty).ToLowerInvariant()))
-                {
-                    notificationService.Notify(NotificationSeverity.Warning, "Invalid File", "Only JPG, JPEG, PNG and WEBP images are allowed.");
-                    return;
-                }
-
-                using var stream = file.OpenReadStream(5 * 1024 * 1024);
-                using var ms = new MemoryStream();
-                await stream.CopyToAsync(ms);
-                var bytes = ms.ToArray();
-                var base64 = Convert.ToBase64String(bytes);
-                GlobalImageBase64 = $"data:{file.ContentType};base64,{base64}";
+                colorId = Variants.First().ColorId;
+                targets = ResolveImageTargets(colorId, Id);
             }
-            catch (Exception ex)
+            else
             {
-                notificationService.Notify(NotificationSeverity.Error, "Error", $"Image upload failed: {ex.Message}");
+                if (!key.StartsWith("row:", StringComparison.Ordinal) ||
+                    !int.TryParse(key.AsSpan(4), out var itemId))
+                    return;
+                var variant = Variants.FirstOrDefault(v => v.Id == itemId);
+                if (variant == null) return;
+                colorId = variant.ColorId;
+                targets = ResolveImageTargets(colorId, variant.Id);
+            }
+
+            var existing = targets.Select(t => t.ImageBase64)
+                                  .FirstOrDefault(x => !string.IsNullOrEmpty(x));
+            if (!string.IsNullOrEmpty(existing) && existing != dataUrl)
+            {
+                var confirmed = await dialogService.Confirm(
+                    $"{TargetLabel(targets, colorId)} already has an image. Replace it for all of them?",
+                    "Replace image");
+                if (confirmed != true) return;
+            }
+
+            ApplyImageToTargets(targets, dataUrl);
+            if (key == "top") GlobalImageBase64 = dataUrl;
+            StateHasChanged();
+        }
+
+        [JSInvokable]
+        public void OnImageError(string message)
+        {
+            notificationService.Notify(NotificationSeverity.Warning, "Invalid Image", message);
+        }
+
+        /// <summary>
+        /// A color groups every size that shares it. Without a color there is
+        /// nothing to group, so only the one barcode changes.
+        /// </summary>
+        private List<ItemDTO> ResolveImageTargets(int? colorId, int? singleItemId)
+        {
+            if (colorId.HasValue)
+                return Variants.Where(v => v.ColorId == colorId.Value).ToList();
+
+            if (singleItemId.HasValue)
+            {
+                var single = Variants.Where(v => v.Id == singleItemId.Value).ToList();
+                if (single.Any()) return single;
+            }
+            return Variants.Take(1).ToList();
+        }
+
+        private void ApplyImageToTargets(List<ItemDTO> targets, string? dataUrl)
+        {
+            foreach (var t in targets)
+            {
+                t.ImageBase64 = dataUrl;
+                if (dataUrl == null)
+                {
+                    _imageDirtyIds.Remove(t.Id);
+                    _imageClearedIds.Add(t.Id);
+                }
+                else
+                {
+                    _imageClearedIds.Remove(t.Id);
+                    _imageDirtyIds.Add(t.Id);
+                }
+            }
+        }
+
+        private string TargetLabel(List<ItemDTO> targets, int? colorId)
+        {
+            if (colorId.HasValue)
+                return $"{ColorLabel(colorId)} ({targets.Count} size(s))";
+            return targets.Count == 1 ? $"barcode {targets[0].Barcode}" : "the selected items";
+        }
+
+        protected string ColorLabel(int? colorId)
+        {
+            if (!colorId.HasValue) return "No color";
+            return Colors.FirstOrDefault(c => c.Id == colorId.Value)?.Name ?? $"Color {colorId}";
+        }
+
+        protected string TopImageHint
+        {
+            get
+            {
+                if (!Variants.Any()) return "Load a product first.";
+                var colorId = Variants.First().ColorId;
+                if (colorId.HasValue)
+                {
+                    var count = Variants.Count(v => v.ColorId == colorId.Value);
+                    return $"Applies to all {count} size(s) of {ColorLabel(colorId)}.";
+                }
+                return "This product has no color, so the image applies to a single barcode only.";
             }
         }
 
@@ -286,6 +428,8 @@ namespace JM.UI.Client.Pages.Items
 
                 foreach (var v in Variants)
                 {
+                    var imageCleared = _imageClearedIds.Contains(v.Id);
+                    var imageChanged = _imageDirtyIds.Contains(v.Id);
                     var update = new UpdateItemDTO
                     {
                         Id = v.Id,
@@ -301,7 +445,9 @@ namespace JM.UI.Client.Pages.Items
                         FeaturesDisplay = featuresDisplay,
                         ItemWiseFeatureId = allFeatureIds.FirstOrDefault(),
                         PurchasePrice = v.PurchasePrice,
-                        ImageBase64 = GlobalImageBase64,
+                        // null = keep whatever is stored; only send what changed here.
+                        ImageBase64 = (!imageCleared && imageChanged) ? v.ImageBase64 : null,
+                        ClearImage = imageCleared,
                         OldBarcode = GlobalOldBarcode,
                         LastModifiedBy = currentUserId,
                         LastModifiedDate = JM.UI.Entities.Services.AfisClock.Now
@@ -313,6 +459,10 @@ namespace JM.UI.Client.Pages.Items
                         return;
                     }
                 }
+
+                // Saved: the pending image changes are now the stored state.
+                _imageDirtyIds.Clear();
+                _imageClearedIds.Clear();
 
                 notificationService.Notify(NotificationSeverity.Success, "Success", "Item updated successfully!");
                 NavigationManager.NavigateTo("/ItemsList");

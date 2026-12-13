@@ -24,6 +24,11 @@ namespace JM.UI.Entities.Model.Items
         public string? FeaturesDisplay { get; set; }
         public decimal? PurchasePrice { get; set; }
         public string? ImageBase64 { get; set; }
+        /// <summary>
+        /// When true the stored image is removed. Images are otherwise
+        /// "null = keep", so this is the only way to delete one.
+        /// </summary>
+        public bool ClearImage { get; set; }
         public string? OldBarcode { get; set; }
     }
 }
