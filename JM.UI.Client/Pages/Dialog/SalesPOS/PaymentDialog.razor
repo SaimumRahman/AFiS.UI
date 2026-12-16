@@ -1,3 +1,4 @@
+@using System.Globalization
 @using JM.UI.Entities.Model.FinancialAccounts
 @using JM.UI.Entities.Model.SalesPOS
 @using JM.UI.Service.UnitOfWork
@@ -7,150 +8,250 @@
 @inject DialogService DialogService
 @inject NotificationService NotificationService
 
-<div style="display:flex;flex-direction:column;gap:10px">
+@* POS payment popup, redesigned from "POS Payment-POPUP Redesign.html":
+   summary -> return-to-customer banner -> added payments -> method tiles ->
+   entry form -> status/actions. Cash may exceed the remaining amount; the
+   excess is returned to the customer and never enters PaymentTransaction
+   (only the applied amount does), so the sale and its GL voucher stay
+   balanced. All colours come from the brand tokens so dark mode follows. *@
+
+<style>
+    .pm-wrap { display: flex; flex-direction: column; gap: 14px; }
+
+    .pm-summary { background: var(--af-primary-tint); border-radius: var(--af-r); padding: 14px 16px; display: grid; gap: 8px; }
+    .pm-row { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; color: var(--af-text-2); }
+    .pm-row b { color: var(--af-text); font-variant-numeric: tabular-nums; }
+    .pm-row.big { font-size: .95rem; }
+    .pm-row.big b { font-size: 1.05rem; }
+    .pm-paid { color: var(--af-ok) !important; }
+    .pm-remaining { color: var(--af-danger) !important; }
+    .pm-remaining.zero { color: var(--af-ok) !important; }
+
+    .pm-prev { background: var(--af-ok-tint); border-radius: var(--af-r); padding: 10px 14px; display: grid; gap: 4px; }
+    .pm-prev-title { font-size: .78rem; font-weight: 700; color: var(--af-ok); }
+    .pm-prev-row { display: flex; justify-content: space-between; font-size: .78rem; color: var(--af-text-2); }
+    .pm-prev-row b { color: var(--af-text); font-variant-numeric: tabular-nums; }
+
+    .pm-change { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+                 background: var(--af-ok-tint); border: 2px dashed var(--af-ok); border-radius: var(--af-r); padding: 12px 16px; }
+    .pm-change span { font-size: .95rem; color: var(--af-ok); font-weight: 700; }
+    .pm-change strong { font-size: 2rem; line-height: 1.1; color: var(--af-ok); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .pm-label { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--af-text-2); margin-bottom: 6px; }
+    .pm-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pm-m { border: 1.5px solid var(--af-border); background: var(--af-card); border-radius: var(--af-r);
+            padding: 10px 6px; cursor: pointer; text-align: center; font-size: .8rem; font-weight: 600;
+            color: var(--af-text); display: flex; flex-direction: column; align-items: center; gap: 3px; transition: .15s; }
+    .pm-m:hover { border-color: var(--af-primary); }
+    .pm-m.active { border-color: var(--af-primary); background: var(--af-primary-tint); color: var(--af-primary);
+                   box-shadow: 0 0 0 3px var(--af-primary-ring); }
+
+    .pm-form { background: var(--af-card); border: 1px solid var(--af-border); border-radius: var(--af-r-lg); padding: 14px; display: grid; gap: 12px; }
+    .pm-field label { display: block; font-size: .72rem; color: var(--af-text-2); margin-bottom: 4px; font-weight: 600; }
+    .pm-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--af-border); border-radius: var(--af-r-sm);
+                font-size: .95rem; background: var(--af-card); color: var(--af-text); font-family: inherit; }
+    .pm-input:focus { outline: none; border-color: var(--af-primary); box-shadow: 0 0 0 3px var(--af-primary-ring); }
+    .pm-amount { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pm-input.err { border-color: var(--af-danger); box-shadow: 0 0 0 3px var(--af-danger-tint); }
+
+    .pm-live { font-size: .78rem; border-radius: var(--af-r-sm); padding: 8px 12px; }
+    .pm-live.ret { background: var(--af-ok-tint); color: var(--af-ok); }
+    .pm-live.short { background: var(--af-warn-tint); color: var(--af-warn); }
+
+    .pm-addrow { display: flex; gap: 8px; }
+    .pm-addrow .pm-btn { flex: 1; }
+
+    .pm-list { background: var(--af-card); border: 1px solid var(--af-border); border-radius: var(--af-r-lg); overflow: hidden; }
+    .pm-rows { max-height: 190px; overflow: auto; }
+    .pm-list-empty { padding: 16px; text-align: center; color: var(--af-text-2); font-size: .8rem; }
+    .pm-pay { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--af-border); }
+    .pm-pay:last-child { border-bottom: 0; }
+    .pm-badge { min-width: 74px; text-align: center; font-size: .68rem; font-weight: 700; border-radius: 6px; padding: 4px 8px; color: #fff; }
+    .pm-b-cash { background: #12805C; } .pm-b-mfs { background: #e2136e; } .pm-b-bkash { background: #e2136e; }
+    .pm-b-nagad { background: #f26522; } .pm-b-upay { background: #1c9a50; } .pm-b-rocket { background: #8c3494; }
+    .pm-b-bqr { background: #0f766e; } .pm-b-card { background: #2563eb; } .pm-b-bank { background: #475569; }
+    .pm-pay .info { flex: 1; min-width: 0; }
+    .pm-pay .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pm-pay .sub { font-size: .72rem; color: var(--af-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pm-del { border: 0; background: none; color: var(--af-text-2); font-size: 1.2rem; cursor: pointer; line-height: 1; }
+    .pm-del:hover { color: var(--af-danger); }
+    .pm-total { display: flex; justify-content: space-between; padding: 10px 14px; background: var(--af-canvas);
+                border-top: 1px solid var(--af-border); font-size: .8rem; font-weight: 700; }
+
+    .pm-note { background: var(--af-warn-tint); border: 1px solid var(--af-warn); border-radius: var(--af-r-sm);
+               padding: 8px 12px; font-size: .78rem; color: var(--af-warn); }
+
+    .pm-status { text-align: center; font-size: .8rem; font-weight: 600; }
+    .pm-status.ok { color: var(--af-ok); }
+    .pm-status.warn { color: var(--af-warn); }
+    .pm-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .pm-btn { border: 0; border-radius: var(--af-r-sm); padding: 11px 16px; font-weight: 700; letter-spacing: .04em;
+              font-size: .78rem; cursor: pointer; text-transform: uppercase; font-family: inherit; transition: .15s; }
+    .pm-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .pm-btn.ghost { background: var(--af-card); border: 1.5px solid var(--af-border); color: var(--af-text); }
+    .pm-btn.blue { background: var(--af-primary); color: #fff; }
+    .pm-btn.blue:hover:not(:disabled) { background: var(--af-primary-hover); }
+    .pm-btn.green { background: var(--af-ok); color: #fff; }
+    .pm-btn.amber { background: var(--af-warn); color: #fff; }
+</style>
+
+<div class="pm-wrap">
 
     @if (ExistingPayments != null && ExistingPayments.Any())
     {
-        <div class="payment-summary" style="background:#f0fdf4;border-radius:6px;padding:8px">
-            <div style="font-size:0.8rem;font-weight:600;margin-bottom:4px;color:#15803d">Previously Paid</div>
+        <div class="pm-prev">
+            <div class="pm-prev-title">Previously Paid</div>
             @foreach (var p in ExistingPayments)
             {
-                <div style="display:flex;justify-content:space-between;padding:2px 0;font-size:0.75rem">
-                    <span style="color:#666">@GetPaymentTypeName(p.TransactionTypeId)</span>
-                    <span style="font-weight:600">@((p.PaidAmount ?? 0).ToString("N2"))</span>
+                <div class="pm-prev-row">
+                    <span>@GetPaymentTypeName(p.TransactionTypeId)</span>
+                    <b>@((p.PaidAmount ?? 0).ToString("N2"))</b>
                 </div>
             }
-            <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:0.8rem;border-top:1px solid #bbf7d0;margin-top:4px">
-                <span style="color:#666;font-weight:600">Total Paid</span>
-                <span style="font-weight:700;color:#15803d">@ExistingPayments.Sum(p => p.PaidAmount ?? 0).ToString("N2")</span>
+            <div class="pm-prev-row" style="border-top:1px solid var(--af-ok-tint);padding-top:4px;margin-top:2px">
+                <span style="font-weight:600">Total Paid</span>
+                <b>@ExistingPayments.Sum(p => p.PaidAmount ?? 0).ToString("N2")</b>
             </div>
         </div>
     }
 
-    <div class="payment-summary" style="background:#f0f9ff;border-radius:6px;padding:8px">
-        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:0.8rem">
-            <span style="color:#666">Net Payable</span>
-            <span style="font-weight:600">@NetPayable.ToString("N2")</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:0.8rem">
-            <span style="color:#666">Paid</span>
-            <span style="font-weight:600;color:#28a745">@PaidAmount.ToString("N2")</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:0.8rem">
-            <span style="color:#666">Remaining</span>
-            <span style="font-weight:700;color:@(RemainingAmount > 0 ? "#dc3545" : "#28a745")">@RemainingAmount.ToString("N2")</span>
+    <div class="pm-summary">
+        <div class="pm-row big"><span>Net Payable</span><b>@NetPayable.ToString("N2")</b></div>
+        <div class="pm-row"><span>Paid</span><b class="pm-paid">@PaidAmount.ToString("N2")</b></div>
+        <div class="pm-row">
+            <span>Remaining</span>
+            <b class="pm-remaining @(RemainingAmount <= 0 ? "zero" : "")">@RemainingAmount.ToString("N2")</b>
         </div>
     </div>
 
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:4px">
-            <RadzenCheckBox TValue="bool" @bind-Value="IsCash" Change="@OnCashChanged" />
-            <span>Cash</span>
-        </label>
-        <RadzenDropDownDataGrid TValue="int?" @bind-Value="SelectedFinancialAccountId" Data="@FinancialAccounts"
-                                TextProperty="AccountName" ValueProperty="Id" Change="@OnFinancialAccountChanged"
-                                Placeholder="Select Financial Account"
-                                AllowFiltering="true" AllowFilteringByAllStringColumns="true"
-                                FilterOperator="StringFilterOperator.Contains"
-                                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                AllowClear="true" Style="width:320px"
-                                EmptyText="No financial account for this store">
-            <Columns>
-                <RadzenDropDownDataGridColumn Property="AccountName" Title="MFS / Bank" Width="150px" />
-                <RadzenDropDownDataGridColumn Property="AccountNo" Title="Account No" Width="170px" />
-                <RadzenDropDownDataGridColumn Property="StoreName" Title="Store" Width="150px" />
-            </Columns>
-        </RadzenDropDownDataGrid>
-        @if (!FinancialAccounts.Any())
-        {
-            <span style="color:#b26a00;font-size:0.75rem;max-width:220px">
-                No financial account with a ledger is set up for this store. Cash only until one is configured.
-            </span>
-        }
-        <RadzenNumeric @bind-Value="PaymentAmount" Min="0" Style="width:120px" />
-        <RadzenButton Text="Fill Remaining" ButtonStyle="ButtonStyle.Info" ButtonSize="Small" Click="@FillRemaining" Disabled="@(RemainingAmount <= 0)" />
-        @if (!IsCash)
-        {
-            <RadzenTextBox @bind-Value="TransactionNo" Placeholder="Transaction ID" Style="width:150px" />
-        }
-        <RadzenButton Text="Add Payment" ButtonStyle="ButtonStyle.Success" ButtonSize="Small" Click="@AddTempPayment" Disabled="@(PaymentAmount <= 0)" />
-    </div>
-
-    @* A plain table is used for the payment rows. The previous RadzenDataGrid was bound to a
-       List that was mutated in place, so it kept its cached view and showed no rows even
-       though the totals and the payment counter below updated. *@
-    <table style="width:100%;border-collapse:collapse;font-size:0.8rem;border:1px solid #e5e7eb;border-radius:6px">
-        <thead>
-            <tr style="background:#f8fafc;text-align:left">
-                <th style="padding:6px 8px;width:36px;border-bottom:1px solid #e5e7eb">#</th>
-                <th style="padding:6px 8px;border-bottom:1px solid #e5e7eb">Type</th>
-                <th style="padding:6px 8px;width:110px;text-align:right;border-bottom:1px solid #e5e7eb">Amount</th>
-                <th style="padding:6px 8px;width:150px;border-bottom:1px solid #e5e7eb">Ref</th>
-                <th style="padding:6px 8px;width:44px;border-bottom:1px solid #e5e7eb"></th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!TempPayments.Any())
-            {
-                <tr>
-                    <td colspan="5" style="padding:10px 8px;color:#9ca3af;text-align:center">
-                        No payment added yet. Enter an amount, choose Cash or a financial account, then press Add Payment.
-                    </td>
-                </tr>
-            }
-            else
-            {
-                @for (int i = 0; i < TempPayments.Count; i++)
-                {
-                    var row = TempPayments[i];
-                    var index = i;
-                    <tr style="border-bottom:1px solid #f1f5f9">
-                        <td style="padding:6px 8px;color:#6b7280">@(index + 1)</td>
-                        <td style="padding:6px 8px">@GetPaymentTypeName(row.TransactionTypeId)</td>
-                        <td style="padding:6px 8px;text-align:right;font-weight:600">@((row.PaidAmount ?? 0).ToString("N2"))</td>
-                        <td style="padding:6px 8px;color:#6b7280">@row.TransactionNo</td>
-                        <td style="padding:6px 8px">
-                            <RadzenButton ButtonStyle="ButtonStyle.Danger" ButtonSize="ExtraSmall" Icon="close" Click="@(() => RemoveTempPayment(index))" />
-                        </td>
-                    </tr>
-                }
-            }
-        </tbody>
-        <tfoot>
-            <tr style="background:#f8fafc">
-                <td colspan="2" style="padding:6px 8px;font-weight:600">Total</td>
-                <td style="padding:6px 8px;text-align:right;font-weight:700">@PaidAmount.ToString("N2")</td>
-                <td colspan="2" style="padding:6px 8px;color:#6b7280">
-                    @TempPayments.Count payment(s)
-                </td>
-            </tr>
-        </tfoot>
-    </table>
-
-    @if (TempPayments.Any() && RemainingAmount > 0 && !CustomerSelected)
+    @if (ChangeAmount > 0)
     {
-        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:8px;font-size:0.78rem;color:#b45309">
+        <div class="pm-change">
+            <span>💵 Return to customer</span>
+            <strong>@Money(ChangeAmount)</strong>
+        </div>
+    }
+
+    <div class="pm-list">
+        @if (!_rows.Any())
+        {
+            <div class="pm-list-empty">
+                No payment added yet. Choose a method, enter the amount, then press Add Payment.
+            </div>
+        }
+        else
+        {
+            <div class="pm-rows">
+                @foreach (var row in _rows)
+                {
+                    <div class="pm-pay">
+                        <span class="pm-badge @row.BadgeClass">@row.BadgeText</span>
+                        <div class="info">
+                            <div class="amt">@Money(row.Method == "cash" ? row.Applied : row.Amount)</div>
+                            <div class="sub">@RowSubText(row)</div>
+                        </div>
+                        <button class="pm-del" type="button" aria-label="Remove" @onclick="() => RemoveRow(row.Uid)">×</button>
+                    </div>
+                }
+            </div>
+        }
+        <div class="pm-total">
+            <span>Total paid</span>
+            <span>@PaidAmount.ToString("N2") · @_rows.Count payment(s)</span>
+        </div>
+    </div>
+
+    <div>
+        <div class="pm-label">Payment method</div>
+        <div class="pm-methods">
+            @foreach (var m in VisibleMethods)
+            {
+                var option = m;
+                <button type="button" class="pm-m @(_method == option.Id ? "active" : "")" @onclick="() => SelectMethod(option.Id)">
+                    <RadzenIcon Icon="@option.Icon" Style="font-size:1.2rem" />
+                    @option.Label
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="pm-form">
+        @if (_method != "cash")
+        {
+            <div class="pm-field">
+                <label>@(_method == "mfs" ? "MFS provider / account" : "Financial account")</label>
+                <select class="pm-input" @bind="_selectedAccountId">
+                    @foreach (var acc in AccountsForMethod(_method))
+                    {
+                        <option value="@acc.Id">@AccountLabel(acc)</option>
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="pm-field">
+            <label>@(_method == "cash" ? "Cash received from customer" : $"{MethodLabel(_method)} amount")</label>
+            <input class="pm-input pm-amount @(_amountError ? "err" : "")" type="number" min="0" step="any"
+                   inputmode="decimal" placeholder="0"
+                   @bind="_amountText" @bind:event="oninput" />
+        </div>
+
+        @if (LiveHint != null)
+        {
+            <div class="pm-live @LiveHintCss">@LiveHint</div>
+        }
+
+        @if (NeedsTxn)
+        {
+            <div class="pm-field">
+                <label>Transaction ID <span style="color:var(--af-danger)">*</span></label>
+                <input class="pm-input @(_txnError ? "err" : "")" type="text" placeholder="e.g. 9K4F7X2LQ1"
+                       autocomplete="off" @bind="_transactionNo" />
+            </div>
+        }
+
+        <div class="pm-addrow">
+            <button type="button" class="pm-btn blue" @onclick="FillRemaining" disabled="@(RemainingAmount <= 0)">
+                @(_method == "cash" ? "Fill Exact Amount" : "Fill Remaining")
+            </button>
+            <button type="button" class="pm-btn green" @onclick="AddPayment">Add Payment</button>
+        </div>
+    </div>
+
+    @if (_rows.Any() && RemainingAmount > 0 && !CustomerSelected)
+    {
+        <div class="pm-note">
             A balance of @RemainingAmount.ToString("N2") will remain on this invoice, so a customer must be
             selected before it can be saved. Select a customer on the POS screen or collect the full amount.
         </div>
     }
 
-    <div style="display:flex;gap:6px;margin-top:8px">
-        @if (ShowDeliveredOption)
-        {
-            <label><RadzenCheckBox @bind-Value="IsDelivered" /> Delivered</label>
-        }
+    @if (ShowDeliveredOption)
+    {
+        <label style="display:flex;align-items:center;gap:6px;font-size:.82rem">
+            <RadzenCheckBox TValue="bool" @bind-Value="_isDelivered" /> Delivered
+        </label>
+    }
+
+    <div class="pm-status @StatusCss">@StatusText</div>
+
+    <div class="pm-actions">
+        <button type="button" class="pm-btn ghost" @onclick="Cancel">Cancel</button>
         @if (AllowBookingOption)
         {
-            <label><RadzenCheckBox @bind-Value="IsBookingPayment" /> Book (partial payment)</label>
+            @if (RemainingAmount > 0)
+            {
+                <button type="button" class="pm-btn amber" @onclick="() => Submit(true)" disabled="@CanNotSubmit">Book Now</button>
+            }
+            else
+            {
+                <button type="button" class="pm-btn green" @onclick="() => Submit(false)" disabled="@CanNotSubmit">Confirm Sale</button>
+            }
         }
-    </div>
-
-    <div style="display:flex;gap:6px;justify-content:flex-end">
-        <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Click="@Cancel" />
-        <RadzenButton Text="@($"Confirm Payment ({TempPayments.Count})")" ButtonStyle="ButtonStyle.Primary"
-                      Click="@ConfirmPayment"
-                      Disabled="@(TempPayments.Count == 0 || (RemainingAmount > 0 && !CustomerSelected))" />
+        else
+        {
+            <button type="button" class="pm-btn green" @onclick="() => Submit(false)" disabled="@CanNotSubmit">Confirm Payment</button>
+        }
     </div>
 </div>
 
@@ -170,27 +271,91 @@
     /// <summary>Store of the invoice being paid: financial accounts are scoped to it.</summary>
     [Parameter] public int? StoreId { get; set; }
 
-    decimal PaymentAmount { get; set; }
-    bool IsCash { get; set; } = true;
-    int? SelectedFinancialAccountId { get; set; }
-    string TransactionNo { get; set; } = "";
+    private sealed class PaymentRow
+    {
+        public int Uid { get; init; }
+        public string Method { get; init; } = "cash";
+        public int AccountId { get; init; }
+        public string AccountName { get; init; } = string.Empty;
+        public string BadgeText { get; init; } = "Cash";
+        public string BadgeClass { get; init; } = "pm-b-cash";
+        public decimal Amount { get; init; }   // cash tendered / entered non-cash amount
+        public decimal Applied { get; set; }   // portion that settles the invoice
+        public string? Txn { get; init; }
+    }
 
-    // Never mutated in place: every change replaces the list so the markup above always
-    // re-renders and any grid/binding sees a new reference.
-    List<PaymentTransactionDTO> TempPayments { get; set; } = new();
+    private sealed record MethodOption(string Id, string Label, string Icon, bool NeedsTxn);
 
-    decimal PaidAmount => TempPayments.Sum(p => p.PaidAmount ?? 0);
-    decimal RemainingAmount => NetPayable - PaidAmount;
+    private static readonly MethodOption[] Methods =
+    {
+        new("cash", "Cash", "payments", false),
+        new("mfs", "MFS Pay", "smartphone", true),
+        new("card", "Bank Card", "credit_card", true),
+    };
 
-    bool IsBookingPayment { get; set; }
-    bool IsDelivered { get; set; } = true;
+    private readonly List<PaymentRow> _rows = new();
+    private string _method = "cash";
+    private int _selectedAccountId;
+    private string _amountText = string.Empty;
+    private string _transactionNo = string.Empty;
+    private bool _amountError;
+    private bool _txnError;
+    private bool _isDelivered = true;
+    private int _nextUid = 1;
 
-    List<FinancialAccountDropdownDTO> FinancialAccounts { get; set; } = new();
+    private List<FinancialAccountDropdownDTO> FinancialAccounts { get; set; } = new();
+
+    private decimal TypedAmount =>
+        decimal.TryParse(_amountText, NumberStyles.Number, CultureInfo.InvariantCulture, out var v) && v > 0 ? v : 0m;
+
+    private decimal NonCashTotal => _rows.Where(r => r.Method != "cash").Sum(r => r.Amount);
+    private decimal CashTendered => _rows.Where(r => r.Method == "cash").Sum(r => r.Amount);
+    private decimal CashApplied => Math.Min(CashTendered, Math.Max(0, NetPayable - NonCashTotal));
+    private decimal PaidAmount => NonCashTotal + CashApplied;
+    private decimal RemainingAmount => Math.Max(0, NetPayable - PaidAmount);
+    private decimal ChangeAmount => Math.Round(Math.Max(0, CashTendered - CashApplied), 2);
+
+    private bool CanNotSubmit => _rows.Count == 0 || (RemainingAmount > 0 && !CustomerSelected);
+
+    private IEnumerable<MethodOption> VisibleMethods
+        => Methods.Where(m => m.Id == "cash" || AccountsForMethod(m.Id).Any());
+
+    private bool NeedsTxn => Methods.First(m => m.Id == _method).NeedsTxn;
+
+    private string? LiveHint
+    {
+        get
+        {
+            if (_method != "cash" || TypedAmount <= 0 || RemainingAmount <= 0) return null;
+            if (TypedAmount > RemainingAmount) return $"Return to customer: {Money(TypedAmount - RemainingAmount)}";
+            if (TypedAmount < RemainingAmount) return $"Still due after this: {Money(RemainingAmount - TypedAmount)}";
+            return "Exact amount - no change to return";
+        }
+    }
+
+    private string LiveHintCss => TypedAmount >= RemainingAmount ? "ret" : "short";
+
+    private string StatusCss => RemainingAmount <= 0 ? "ok" : "warn";
+
+    private string StatusText
+    {
+        get
+        {
+            if (RemainingAmount <= 0)
+                return ChangeAmount > 0
+                    ? $"✔ Fully paid - return {Money(ChangeAmount)} to customer"
+                    : "✔ Fully paid";
+            if (PaidAmount > 0)
+                return $"Partial payment - {Money(RemainingAmount)} will be due";
+            return $"No payment yet - {Money(RemainingAmount)} due";
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
-        PaymentAmount = NetPayable;
+        _amountText = NetPayable.ToString("0.##", CultureInfo.InvariantCulture);
         await LoadFinancialAccounts();
+        _selectedAccountId = AccountsForMethod(_method).FirstOrDefault()?.Id ?? 0;
     }
 
     private async Task LoadFinancialAccounts()
@@ -212,78 +377,180 @@
         }
     }
 
-    void OnCashChanged(bool isCash)
-    {
-        if (isCash) SelectedFinancialAccountId = null;
-    }
-
-    void OnFinancialAccountChanged(object value)
-    {
-        if (value != null) IsCash = false;
-    }
-
-    void AddTempPayment()
-    {
-        if (PaymentAmount <= 0)
+    private List<FinancialAccountDropdownDTO> AccountsForMethod(string method)
+        => method switch
         {
-            Notify("Enter a payment amount before adding it.");
-            return;
-        }
-
-        if (!IsCash && (SelectedFinancialAccountId == null || SelectedFinancialAccountId <= 0))
-        {
-            Notify("Select a financial account, or tick Cash for a cash payment.");
-            return;
-        }
-
-        int typeId = IsCash ? 0 : SelectedFinancialAccountId!.Value;
-        string? refNo = IsCash ? null : (string.IsNullOrWhiteSpace(TransactionNo) ? null : TransactionNo.Trim());
-
-        if (TempPayments.Any(p => p.TransactionTypeId == typeId
-                                  && string.Equals(p.TransactionNo ?? "", refNo ?? "", StringComparison.OrdinalIgnoreCase)))
-        {
-            Notify("This payment is already in the list. Change the reference or the account to add another one.");
-            return;
-        }
-
-        decimal amount = PaymentAmount;
-        if (RemainingAmount <= 0)
-        {
-            Notify("The invoice is already fully covered by the payments in the list.");
-            return;
-        }
-
-        if (amount > RemainingAmount)
-        {
-            decimal reduced = RemainingAmount;
-            Notify($"Amount reduced to the remaining balance of {reduced:N2}.");
-            amount = reduced;
-        }
-
-        var newRow = new PaymentTransactionDTO
-        {
-            TransactionTypeId = typeId,
-            PaidAmount = amount,
-            TransactionNo = refNo
+            "mfs" => FinancialAccounts.Where(a => a.FinancialAccountTypeId == 1).ToList(),
+            "card" => FinancialAccounts.Where(a => a.FinancialAccountTypeId != 1).ToList(),
+            _ => new()
         };
 
-        // Replace the list instead of appending to it (see the field comment above).
-        TempPayments = new List<PaymentTransactionDTO>(TempPayments) { newRow };
+    private static string MethodLabel(string method)
+        => Methods.FirstOrDefault(m => m.Id == method)?.Label ?? method;
 
-        // Keep the cash/account choice so consecutive payments need only an amount,
-        // only the amount and reference are reset.
-        TransactionNo = "";
-        PaymentAmount = RemainingAmount > 0 ? RemainingAmount : 0;
+    private static string AccountLabel(FinancialAccountDropdownDTO acc)
+        => string.IsNullOrWhiteSpace(acc.AccountNo) ? acc.AccountName : $"{acc.AccountName} · {acc.AccountNo}";
+
+    private void SelectMethod(string method)
+    {
+        if (_method == method) return;
+        _method = method;
+        _selectedAccountId = AccountsForMethod(method).FirstOrDefault()?.Id ?? 0;
+        _transactionNo = string.Empty;
+        _amountError = false;
+        _txnError = false;
         StateHasChanged();
     }
 
-    void FillRemaining()
+    private void AddPayment()
     {
-        if (RemainingAmount > 0)
-            PaymentAmount = RemainingAmount;
+        _amountError = false;
+        _txnError = false;
+
+        decimal amount = TypedAmount;
+        if (amount <= 0)
+        {
+            _amountError = true;
+            Notify("Enter an amount before adding it.");
+            return;
+        }
+
+        if (RemainingAmount <= 0)
+        {
+            Notify("The sale is already fully paid by the payments in the list.");
+            return;
+        }
+
+        var m = Methods.First(x => x.Id == _method);
+        FinancialAccountDropdownDTO? acc = null;
+
+        if (_method != "cash")
+        {
+            acc = AccountsForMethod(_method).FirstOrDefault(a => a.Id == _selectedAccountId);
+            if (acc == null)
+            {
+                Notify("Select a financial account for this payment.");
+                return;
+            }
+
+            if (amount > RemainingAmount + 0.001m)
+            {
+                _amountError = true;
+                Notify($"{m.Label} amount cannot exceed the remaining {RemainingAmount:N2}. Use Cash if the customer tenders more.");
+                return;
+            }
+
+            if (m.NeedsTxn && string.IsNullOrWhiteSpace(_transactionNo))
+            {
+                _txnError = true;
+                Notify("Transaction ID is required for this payment.");
+                return;
+            }
+
+            if (_rows.Any(r => r.Method != "cash" && r.AccountId == _selectedAccountId
+                               && string.Equals(r.Txn ?? "", _transactionNo.Trim(), StringComparison.OrdinalIgnoreCase)))
+            {
+                Notify("This payment is already in the list. Change the reference or the account to add another one.");
+                return;
+            }
+        }
+
+        string badgeText;
+        string badgeClass;
+        if (_method == "cash")
+        {
+            badgeText = "Cash";
+            badgeClass = "pm-b-cash";
+        }
+        else if (_method == "mfs")
+        {
+            badgeText = string.IsNullOrWhiteSpace(acc!.MFSTypeName) ? acc.AccountName : acc.MFSTypeName;
+            badgeClass = MfsBadgeClass(acc.MFSTypeName ?? acc.AccountName);
+        }
+        else
+        {
+            badgeText = string.IsNullOrWhiteSpace(acc!.BankName) ? acc.AccountName : acc.BankName;
+            badgeClass = "pm-b-card";
+        }
+
+        _rows.Add(new PaymentRow
+        {
+            Uid = _nextUid++,
+            Method = _method,
+            AccountId = _method == "cash" ? 0 : _selectedAccountId,
+            AccountName = _method == "cash" ? "Cash" : AccountLabel(acc!),
+            BadgeText = badgeText,
+            BadgeClass = badgeClass,
+            Amount = amount,
+            Txn = _method == "cash" || string.IsNullOrWhiteSpace(_transactionNo) ? null : _transactionNo.Trim()
+        });
+
+        RecomputeApplied();
+        _transactionNo = string.Empty;
+        _amountText = RemainingAmount > 0
+            ? RemainingAmount.ToString("0.##", CultureInfo.InvariantCulture)
+            : "0";
+        StateHasChanged();
     }
 
-    string GetPaymentTypeName(int transactionTypeId)
+    private static string MfsBadgeClass(string provider)
+    {
+        var p = (provider ?? string.Empty).ToLowerInvariant();
+        if (p.Contains("bkash")) return "pm-b-bkash";
+        if (p.Contains("nagad")) return "pm-b-nagad";
+        if (p.Contains("upay")) return "pm-b-upay";
+        if (p.Contains("rocket")) return "pm-b-rocket";
+        if (p.Contains("qr")) return "pm-b-bqr";
+        return "pm-b-mfs";
+    }
+
+    /// <summary>
+    /// Cash rows split the applied portion in insertion order: the last cash row
+    /// can carry the tendered-over-applied difference as change to the customer.
+    /// </summary>
+    private void RecomputeApplied()
+    {
+        decimal cashLeft = CashApplied;
+        foreach (var r in _rows)
+        {
+            if (r.Method != "cash") { r.Applied = r.Amount; continue; }
+            r.Applied = Math.Min(r.Amount, cashLeft);
+            cashLeft -= r.Applied;
+        }
+    }
+
+    private void RemoveRow(int uid)
+    {
+        var row = _rows.FirstOrDefault(r => r.Uid == uid);
+        if (row == null) return;
+        _rows.Remove(row);
+        RecomputeApplied();
+        if (RemainingAmount > 0 && TypedAmount <= 0)
+            _amountText = RemainingAmount.ToString("0.##", CultureInfo.InvariantCulture);
+        StateHasChanged();
+    }
+
+    private void FillRemaining()
+    {
+        if (RemainingAmount > 0)
+            _amountText = RemainingAmount.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private string RowSubText(PaymentRow row)
+    {
+        if (row.Method == "cash")
+            return row.Amount > row.Applied
+                ? $"Received · returned {(row.Amount - row.Applied):N2}"
+                : "Cash";
+
+        return string.IsNullOrWhiteSpace(row.Txn)
+            ? row.AccountName
+            : $"{row.AccountName} · TXN: {row.Txn}";
+    }
+
+    private static string Money(decimal value) => $"৳ {value:N2}";
+
+    private string GetPaymentTypeName(int transactionTypeId)
     {
         if (transactionTypeId == 0) return "Cash";
 
@@ -295,23 +562,9 @@
             : $"{account.AccountName} · {account.AccountNo}";
     }
 
-    void RemoveTempPayment(int index)
+    private void Submit(bool booking)
     {
-        if (index < 0 || index >= TempPayments.Count) return;
-
-        var remaining = new List<PaymentTransactionDTO>(TempPayments);
-        remaining.RemoveAt(index);
-        TempPayments = remaining;
-
-        if (RemainingAmount > 0 && PaymentAmount <= 0)
-            PaymentAmount = RemainingAmount;
-
-        StateHasChanged();
-    }
-
-    void ConfirmPayment()
-    {
-        if (TempPayments.Count == 0)
+        if (_rows.Count == 0)
         {
             Notify("Add at least one payment before confirming.");
             return;
@@ -323,21 +576,34 @@
             return;
         }
 
+        var payments = _rows
+            .Select(r => new PaymentTransactionDTO
+            {
+                TransactionTypeId = r.Method == "cash" ? 0 : r.AccountId,
+                PaidAmount = r.Method == "cash" ? r.Applied : r.Amount,
+                TransactionNo = r.Txn
+            })
+            .Where(p => (p.PaidAmount ?? 0) > 0)
+            .ToList();
+
+        if (payments.Count == 0)
+        {
+            Notify("Add at least one payment before confirming.");
+            return;
+        }
+
         DialogService.Close(new PaymentResultDTO
         {
-            Payments = TempPayments.ToList(),
-            IsBookingPayment = IsBookingPayment,
-            IsDelivered = IsDelivered
+            Payments = payments,
+            IsBookingPayment = booking,
+            IsDelivered = _isDelivered,
+            CashTendered = CashTendered,
+            BalanceReturned = ChangeAmount
         });
     }
 
-    void Cancel()
-    {
-        DialogService.Close(null);
-    }
+    private void Cancel() => DialogService.Close(null);
 
-    void Notify(string message, NotificationSeverity severity = NotificationSeverity.Warning)
-    {
-        NotificationService.Notify(severity, "Payment", message, 4000);
-    }
+    private void Notify(string message, NotificationSeverity severity = NotificationSeverity.Warning)
+        => NotificationService.Notify(severity, "Payment", message, 4000);
 }

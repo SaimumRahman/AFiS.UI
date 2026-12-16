@@ -1570,6 +1570,13 @@ namespace JM.UI.Client.Pages.SalesPOS
             //     return;
             // }
 
+            // Cash tendered / change returned are kept for the printed invoice
+            // ("Cash Tendered" / "Balance (returned)"). Only the applied part of
+            // each payment is stored in PaymentTransactions, so the GL voucher
+            // stays balanced.
+            Sale.CashTendered = paymentResult.CashTendered > 0 ? paymentResult.CashTendered : null;
+            Sale.BalanceReturned = paymentResult.BalanceReturned > 0 ? paymentResult.BalanceReturned : null;
+
             Sale.SaleDetails = CartItems.ToList();
             Sale.PaymentTransactions = paymentResult.Payments.ToList();
 
@@ -1606,6 +1613,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Sale Saved",
                         $"Invoice: {Sale.InvoiceNo}, Amount: {Sale.NetAmount:N2}", 5000);
+                    if (paymentResult.BalanceReturned > 0)
+                        notificationService.Notify(NotificationSeverity.Info, "Return Change",
+                            $"Return {paymentResult.BalanceReturned:N2} to the customer.", 6000);
                     await DownloadPosInvoice(Sale);
                 }
 
