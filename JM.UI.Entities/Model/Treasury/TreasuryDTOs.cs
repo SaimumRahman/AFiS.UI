@@ -65,6 +65,8 @@ namespace JM.UI.Entities.Model.Treasury
         public int ChannelFinancialAccountId { get; set; }
         public string ChannelLedgerCode { get; set; } = string.Empty;
         public decimal Amount { get; set; }
+        public decimal InvoiceTotal { get; set; }
+        public decimal InvoicePaid { get; set; }
     }
 
     public class SettlementTransferRequestDTO

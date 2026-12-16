@@ -46,12 +46,51 @@ namespace JM.UI.Client.Pages.Accounting
         protected List<string> ChannelTypes { get; set; } = new() { "All", "POS", "MFS" };
         protected string ChannelType { get; set; } = "All";
 
+        // Branch filter. The page verifies receipts from every branch, so it
+        // defaults to All Branches; the dropdown only narrows the two lists.
+        protected List<BranchOption> BranchOptions { get; set; } = new();
+        protected int SelectedStoreId { get; set; }
+        protected string BranchScopeText => SelectedStoreId <= 0
+            ? "All Branches"
+            : BranchOptions.FirstOrDefault(x => x.StoreId == SelectedStoreId)?.Label ?? $"Store {SelectedStoreId}";
+
+        // The receiving bank cannot be the same channel account the money came from.
+        protected List<FinancialAccountDropdownDTO> ReceivingAccounts { get; set; } = new();
+
+        protected decimal PendingTotal => Pending.Sum(x => x.Amount);
+        protected decimal HistorySettlementTotal => History.Where(x => x.Status != "REVERSED").Sum(x => x.SettlementAmount);
+        protected decimal HistoryTransferTotal => History.Where(x => x.Status != "REVERSED").Sum(x => x.TransferAmount);
+        protected decimal HistoryCommissionTotal => History.Where(x => x.Status != "REVERSED").Sum(x => x.CommissionAmount);
+        protected int HistoryReversedCount => History.Count(x => x.Status == "REVERSED");
+
         protected override async Task OnInitializedAsync()
         {
             CurrentUserId = await GetLocalStorageInt("UserId");
             CurrentStoreId = await GetLocalStorageInt("StoreId");
             if (CurrentStoreId <= 0) CurrentStoreId = 1;
+
+            await LoadBranchOptions();
             await LoadLookups();
+            await Load();
+        }
+
+        private async Task LoadBranchOptions()
+        {
+            BranchOptions = new List<BranchOption> { new() { StoreId = 0, Label = "All Branches" } };
+            try
+            {
+                var stores = (await ServiceUnitOfWork.StoreService.GetStores())?.ToList() ?? new();
+                BranchOptions.AddRange(stores
+                    .Where(s => s != null)
+                    .OrderBy(s => s.Name)
+                    .Select(s => new BranchOption { StoreId = s.Id, Label = s.Name }));
+            }
+            catch { /* keep All Branches only */ }
+        }
+
+        protected async Task OnBranchChanged(object? _)
+        {
+            StateHasChanged();
             await Load();
         }
 
@@ -72,6 +111,7 @@ namespace JM.UI.Client.Pages.Accounting
                     .ToList();
                 if (CommissionLedgers.Count == 0)
                     CommissionLedgers = expenses.ToList();
+                EnsureCommissionLedger();
             }
             catch (Exception ex)
             {
@@ -89,10 +129,12 @@ namespace JM.UI.Client.Pages.Accounting
         {
             try
             {
-                // HO verification sees every branch. The selected date range and channel
-                // type narrow the list; no branch filter is applied here.
-                Pending = (await ServiceUnitOfWork.TreasuryService.GetSettlementPendingAsync(null, FromDate, ToDate, ChannelType))?.ToList() ?? new();
-                History = (await ServiceUnitOfWork.TreasuryService.ListSettlementAsync(null, FromDate, ToDate, ChannelType))?.ToList() ?? new();
+                int? storeFilter = SelectedStoreId > 0 ? SelectedStoreId : null;
+                // Pending lists every unsettled receipt, so it deliberately ignores
+                // the date range - otherwise old pending money disappears from the
+                // page. From / To only narrow the Settled History below.
+                Pending = (await ServiceUnitOfWork.TreasuryService.GetSettlementPendingAsync(storeFilter, null, null, ChannelType))?.ToList() ?? new();
+                History = (await ServiceUnitOfWork.TreasuryService.ListSettlementAsync(storeFilter, FromDate, ToDate, ChannelType))?.ToList() ?? new();
                 StateHasChanged();
             }
             catch (Exception ex) { notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message); }
@@ -105,10 +147,20 @@ namespace JM.UI.Client.Pages.Accounting
             TransferAmount = row.Amount;
             CommissionAmount = 0;
             SettlementDate = AfisClock.CurrentBusinessDate;
-            ReceivingFinancialAccountId = BankAccounts.FirstOrDefault()?.Id ?? 0;
+            EnsureCommissionLedger();
+            ReceivingAccounts = BankAccounts.Where(a => a.Id != row.ChannelFinancialAccountId).ToList();
+            ReceivingFinancialAccountId = ReceivingAccounts.FirstOrDefault()?.Id ?? 0;
             ModalMessage = null;
             ModalIsError = false;
             ShowModal = true;
+        }
+
+        private void EnsureCommissionLedger()
+        {
+            if (CommissionLedgers.Count == 0) return;
+            if (CommissionLedgers.All(x => x.Code != CommissionLedgerCode))
+                CommissionLedgerCode = CommissionLedgers.FirstOrDefault(x => x.Code == "550002")?.Code
+                                      ?? CommissionLedgers.First().Code;
         }
 
         protected void CloseModal() { ShowModal = false; Active = null; ModalMessage = null; ModalIsError = false; }
@@ -167,6 +219,13 @@ namespace JM.UI.Client.Pages.Accounting
                 notificationService.Notify(NotificationSeverity.Error, "Error", ex.Message);
             }
             finally { IsSaving = false; StateHasChanged(); }
+        }
+
+        /// <summary>One row of the Branch filter; StoreId 0 means "All Branches".</summary>
+        protected class BranchOption
+        {
+            public int StoreId { get; set; }
+            public string Label { get; set; } = string.Empty;
         }
     }
 }
