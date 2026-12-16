@@ -30,7 +30,7 @@
                 <div class="sbe-line">
                     <div style="font-size:12px;">
                         <b>@line.Barcode</b> @line.ProductName
-                        <span style="color:#6c7480;">(@line.Qty.ToString("N0") x @line.UnitPrice.ToString("N2"))</span>
+                        <span style="color:#6c7480;">(@line.Qty.ToString("0.##") x @line.UnitPrice.ToString("N2"))</span>
                     </div>
                     <RadzenDropDown TValue="int" Data="@Employees" TextProperty="Name" ValueProperty="Id"
                                     @bind-Value="line.SalesPersonId" Style="width:100%;" />

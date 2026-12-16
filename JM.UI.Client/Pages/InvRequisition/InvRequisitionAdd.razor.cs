@@ -305,7 +305,7 @@ namespace JM.UI.Client.Pages.InvRequisition
                     PreviewGrid?.Reload();
                     StateHasChanged();
                     notificationService.Notify(NotificationSeverity.Info, "Qty Updated",
-                        $"'{item.Name}' qty in preview is now {previewRow.Qty:N0}.");
+                        $"'{item.Name}' qty in preview is now {previewRow.Qty:0.##}.");
                 }
                 else
                 {

@@ -687,6 +687,7 @@
                                         <RadzenLabel Text="QTY" Style="font-weight:600; font-size:0.68rem;" />
                                         <RadzenNumeric @bind-Value="SharedQuantity"
                                                        Style="width:100%; font-size:0.68rem;" Min="0" TValue="decimal?"
+                                                       Step="0.01" Format="0.##"
                                                        Change="@OnSharedQuantityChanged" Disabled="@IsProcessing" />
                                     </RadzenColumn>
                                 </RadzenRow>
@@ -766,7 +767,7 @@
                                             <RadzenDataGridColumn TItem="PreviewItemRow" Title="StockQTY" Width="68px">
                                                 <Template Context="row">
                                                     <span style="font-size:0.65rem; color:#1565c0; font-weight:600;">
-                                                        @row.StockQuantity.ToString("N0")
+                                                        @row.StockQuantity.ToString("0.##")
                                                     </span>
                                                 </Template>
                                             </RadzenDataGridColumn>
@@ -776,6 +777,8 @@
                                                 <Template Context="row">
                                                     <RadzenNumeric @bind-Value="row.Quantity"
                                                                    TValue="decimal" Min="0"
+                                                                   Step="@UomRules.StepFor(row.MesurementUnitName)"
+                                                                   Format="@UomRules.FormatFor(row.MesurementUnitName)"
                                                                    Style="width:100%; font-size:0.65rem; height:22px;"
                                                                    Change="@(() => OnPreviewRowPriceChanged(row))"
                                                                    Disabled="@IsProcessing" />

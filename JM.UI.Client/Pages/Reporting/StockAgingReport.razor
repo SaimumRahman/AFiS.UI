@@ -208,7 +208,7 @@
                                                 : cell?.Status == "Excess" ? "sa-cell-excess" : "sa-cell-healthy";
                                         <td class="@cls" style="text-align:center; border-right:1px solid #e5e7eb; font-variant-numeric:tabular-nums;">
                                             <div style="font-weight:700;">@QtyText(qty, row.UomName)</div>
-                                            <div style="font-size:.62rem; color:#64748b;">@sold.ToString("N0") sold</div>
+                                            <div style="font-size:.62rem; color:#64748b;">@sold.ToString("0.##") sold</div>
                                         </td>
                                     }
                                     <td style="text-align:right; border-right:1px solid #e5e7eb; font-variant-numeric:tabular-nums;">
@@ -240,7 +240,7 @@
                                 var s = FilteredRows.Sum(r => r.Cells.FirstOrDefault(c => c.StoreId == st.StoreId)?.Sold30 ?? 0);
                                 <td style="text-align:center; font-variant-numeric:tabular-nums;">
                                     <div>@SumText(q)</div>
-                                    <div style="font-size:.62rem; color:#64748b;">@s.ToString("N0") sold</div>
+                                    <div style="font-size:.62rem; color:#64748b;">@s.ToString("0.##") sold</div>
                                 </td>
                             }
                             <td style="text-align:right; font-variant-numeric:tabular-nums;">

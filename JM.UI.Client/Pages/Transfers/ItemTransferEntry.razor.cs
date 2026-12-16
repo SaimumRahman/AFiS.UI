@@ -980,7 +980,7 @@ namespace JM.UI.Client.Pages.Transfers
                             NotificationSeverity.Error,
                             "Insufficient Stock",
                             $"'{item.Name}' ({itemBarcode}): Combined qty ({totalQty:N2}) " +
-                            $"exceeds available stock ({item.CurrentStock:N0}). Cannot add.");
+                            $"exceeds available stock ({item.CurrentStock:0.##}). Cannot add.");
                         ScanBarcodeText = string.Empty;
                         _shouldFocusBarcodeInput = true;
                         StateHasChanged();
@@ -1016,7 +1016,7 @@ namespace JM.UI.Client.Pages.Transfers
                             NotificationSeverity.Error,
                             "Insufficient Stock",
                             $"'{item.Name}' ({itemBarcode}): Qty ({newTotal:N2}) " +
-                            $"exceeds available stock ({item.CurrentStock:N0}).");
+                            $"exceeds available stock ({item.CurrentStock:0.##}).");
                         ScanBarcodeText = string.Empty;
                         _shouldFocusBarcodeInput = true;
                         StateHasChanged();
@@ -1113,7 +1113,7 @@ namespace JM.UI.Client.Pages.Transfers
                     hasStockWarnings = true;
                     notificationService.Notify(NotificationSeverity.Warning, "Insufficient Stock",
                         $"'{row.ItemName}' ({row.Barcode}): Issue qty ({row.IssueQty:N2}) " +
-                        $"exceeds available stock ({row.StockQuantity:N0}). " +
+                        $"exceeds available stock ({row.StockQuantity:0.##}). " +
                         "Row kept in preview — lower the qty and try again.");
                     continue;
                 }
@@ -1146,7 +1146,7 @@ namespace JM.UI.Client.Pages.Transfers
                         hasStockWarnings = true;
                         notificationService.Notify(NotificationSeverity.Warning, "Insufficient Stock",
                             $"'{row.ItemName}' ({row.Barcode}): Combined qty ({totalQty:N2}) " +
-                            $"exceeds available stock ({row.StockQuantity:N0}). " +
+                            $"exceeds available stock ({row.StockQuantity:0.##}). " +
                             "Row kept in preview — lower the qty and try again.");
                         continue;
                     }
@@ -1322,7 +1322,7 @@ namespace JM.UI.Client.Pages.Transfers
             {
                 notificationService.Notify(NotificationSeverity.Error, "Insufficient Stock",
                     $"'{row.ItemName}' ({row.Barcode}): Issue qty ({row.IssueQty:N2}) " +
-                    $"does not match available stock ({row.StockQuantity:N0}).");
+                    $"does not match available stock ({row.StockQuantity:0.##}).");
                 return;
             }
 

@@ -202,7 +202,7 @@
                                         {
                                             <div class="sb-line">
                                                 <div style="font-weight:500;">
-                                                    @line.Barcode @line.ProductName [@line.Qty.ToString("N0")] x @Money2(line.UnitPrice)
+                                                    @line.Barcode @line.ProductName [@line.Qty.ToString("0.##")] x @Money2(line.UnitPrice)
                                                     @if (!string.IsNullOrWhiteSpace(line.SalesPersonName))
                                                     {
                                                         <span class="sb-chip">Sales: @line.SalesPersonName</span>
@@ -295,7 +295,7 @@
                                         {
                                             <div class="sb-line">
                                                 <div style="font-weight:500;">
-                                                    @line.Barcode @line.ProductName [@line.Qty.ToString("N0")] x @Money2(line.UnitPrice)
+                                                    @line.Barcode @line.ProductName [@line.Qty.ToString("0.##")] x @Money2(line.UnitPrice)
                                                     @if (!string.IsNullOrWhiteSpace(line.SalesPersonName))
                                                     {
                                                         <span class="sb-chip">Sales: @line.SalesPersonName</span>

@@ -130,7 +130,7 @@
                             <RadzenDataGridColumn TItem="ReturnRefStockDetailDTO" Property="CurrentStock" Title="Cur. Stock" Width="90px" TextAlign="TextAlign.Center">
                                 <Template Context="item">
                                     <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" AlignItems="AlignItems.Center">
-                                        <span>@item.CurrentStock?.ToString("N0") ?? "0"</span>
+                                        <span>@(item.CurrentStock?.ToString("0.##") ?? "0")</span>
                                         @if (item.CurrentStock.HasValue && item.Quantity > item.CurrentStock.Value)
                                         {
                                             <RadzenIcon Icon="warning" Style="color:var(--rz-danger);font-size:1rem;" />
@@ -145,6 +145,8 @@
                                     <RadzenNumeric @bind-Value="item.Quantity"
                                                    Style="width:80px;"
                                                    Min="0"
+                                                   Step="@UomRules.StepFor(item.UOMName)"
+                                                   Format="@UomRules.FormatFor(item.UOMName)"
                                                    ShowUpDown="true" />
                                 </Template>
                             </RadzenDataGridColumn>
@@ -184,7 +186,7 @@
                                     <RadzenStack Orientation="Orientation.Horizontal" Gap="0.3rem" AlignItems="AlignItems.Center">
                                         <RadzenIcon Icon="inventory_2" Style="color:var(--rz-secondary);" />
                                         <RadzenText TextStyle="TextStyle.Body2" Style="font-weight:600;">Total Qty:</RadzenText>
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Text="@TotalQty.ToString("N0")" />
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Text="@TotalQty.ToString("0.##")" />
                                     </RadzenStack>
                                 </RadzenColumn>
                                 <RadzenColumn>

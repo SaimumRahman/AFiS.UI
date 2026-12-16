@@ -57,7 +57,7 @@
                         <RadzenDataGridColumn TItem="ReturnEditLine" Property="ProductName" Title="Item" Width="200" />
                         <RadzenDataGridColumn TItem="ReturnEditLine" Property="Barcode" Title="Barcode" Width="110" />
                         <RadzenDataGridColumn TItem="ReturnEditLine" Title="Available" Width="70">
-                            <Template Context="e"><span>@e.Available.ToString(UomRules.FormatFor(e.UomName))</span></Template>
+                            <Template Context="e"><span>@UomRules.FormatQuantity(e.Available)</span></Template>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="ReturnEditLine" Title="Qty" Width="100">
                             <Template Context="e">

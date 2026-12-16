@@ -222,7 +222,7 @@
             {
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #EFECEA;font-size:13px">
                     <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">@l.Item</span><span style="font-size:12px;color:#6B6366">@l.Branch</span></div>
-                    <span class="pill p-bad">@((int)l.Left) left</span>
+                    <span class="pill p-bad">@l.Left.ToString("0.##") left</span>
                 </div>
             }
             @if (Data.LowStock.Count == 0) { <div style="padding:12px;color:#6B6366;font-size:13px">No low-stock items.</div> }

@@ -131,7 +131,7 @@ public class SalesBookingReportPdfService
                         {
                             foreach (var line in inv.Lines)
                             {
-                                var text = $"{line.Barcode} {line.ProductName} [{line.Qty:N0}] x {line.UnitPrice:N2}";
+                                var text = $"{line.Barcode} {line.ProductName} [{line.Qty:0.##}] x {line.UnitPrice:N2}";
                                 if (!string.IsNullOrWhiteSpace(line.SalesPersonName))
                                     text += $"  (Sales: {line.SalesPersonName})";
                                 c.Item().Text(text).FontSize(BodyFont);
@@ -222,7 +222,7 @@ public class SalesBookingReportPdfService
                         {
                             foreach (var line in bk.Lines)
                             {
-                                var text = $"{line.Barcode} {line.ProductName} [{line.Qty:N0}] x {line.UnitPrice:N2}";
+                                var text = $"{line.Barcode} {line.ProductName} [{line.Qty:0.##}] x {line.UnitPrice:N2}";
                                 if (!string.IsNullOrWhiteSpace(line.SalesPersonName))
                                     text += $"  (Sales: {line.SalesPersonName})";
                                 c.Item().Text(text).FontSize(BodyFont);

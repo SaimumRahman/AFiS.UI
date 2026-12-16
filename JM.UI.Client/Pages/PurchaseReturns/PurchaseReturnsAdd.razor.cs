@@ -219,7 +219,7 @@ namespace JM.UI.Client.Pages.PurchaseReturns
                 if (scannedItem.CurrentStock.HasValue && newQty > scannedItem.CurrentStock.Value)
                 {
                     notificationService.Notify(NotificationSeverity.Warning, "Insufficient Stock",
-                        $"Return qty ({newQty:N0}) exceeds current stock ({scannedItem.CurrentStock.Value:N0}) for '{scannedItem.ProductName}'.");
+                        $"Return qty ({newQty:0.##}) exceeds current stock ({scannedItem.CurrentStock.Value:0.##}) for '{scannedItem.ProductName}'.");
                     ScanBarcodeText = "";
                     IsScanning = false;
                     StateHasChanged();

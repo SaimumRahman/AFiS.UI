@@ -100,7 +100,7 @@
     {
         <RadzenRow Gap="0.5rem" class="mb-3">
             <RadzenColumn Size="4" SizeMD="2"><RadzenCard><RadzenText TextStyle="TextStyle.Caption">Total Items</RadzenText><RadzenText TextStyle="TextStyle.H6">@Report.Kpi.TotalItems</RadzenText></RadzenCard></RadzenColumn>
-            <RadzenColumn Size="4" SizeMD="2"><RadzenCard><RadzenText TextStyle="TextStyle.Caption">Total Qty</RadzenText><RadzenText TextStyle="TextStyle.H6">@Report.Kpi.TotalQty.ToString("N0")</RadzenText></RadzenCard></RadzenColumn>
+            <RadzenColumn Size="4" SizeMD="2"><RadzenCard><RadzenText TextStyle="TextStyle.Caption">Total Qty</RadzenText><RadzenText TextStyle="TextStyle.H6">@Report.Kpi.TotalQty.ToString("0.##")</RadzenText></RadzenCard></RadzenColumn>
             <RadzenColumn Size="4" SizeMD="2"><RadzenCard><RadzenText TextStyle="TextStyle.Caption">Revenue (BDT)</RadzenText><RadzenText TextStyle="TextStyle.H6">@Report.Kpi.TotalRevenue.ToString("N2")</RadzenText></RadzenCard></RadzenColumn>
             <RadzenColumn Size="4" SizeMD="2"><RadzenCard Style="background:#dcfce7;"><RadzenText TextStyle="TextStyle.Caption">Fast</RadzenText><RadzenText TextStyle="TextStyle.H6" Style="color:#166534;">@Report.Kpi.FastCount</RadzenText></RadzenCard></RadzenColumn>
             <RadzenColumn Size="4" SizeMD="2"><RadzenCard Style="background:#fee2e2;"><RadzenText TextStyle="TextStyle.Caption">Slow</RadzenText><RadzenText TextStyle="TextStyle.H6" Style="color:#991b1b;">@Report.Kpi.SlowCount</RadzenText></RadzenCard></RadzenColumn>

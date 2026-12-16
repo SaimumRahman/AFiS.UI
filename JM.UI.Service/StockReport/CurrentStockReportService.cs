@@ -1,4 +1,5 @@
 ﻿using JM.UI.DataService.DAL.UnitOfWork;
+using JM.UI.Entities.Model.MesurementUnits;
 using JM.UI.Entities.Model.StockReport_D;
 using System;
 using System.Collections.Generic;
@@ -20,10 +21,9 @@ namespace JM.UI.Service.StockReport
 
         public string FormatQty(decimal qty, string? uom)
         {
-            // Show decimals only if UoM is not Pcs
-            return uom?.ToUpper() == "PCS"
-                ? qty.ToString("N0")
-                : qty.ToString("N2");
+            // Never round by UoM: show exactly what the database stores
+            // (e.g. 13.70 renders "13.7", 0.70 renders "0.7").
+            return UomRules.FormatQuantity(qty);
         }
 
         public string FormatCurrency(decimal amount)

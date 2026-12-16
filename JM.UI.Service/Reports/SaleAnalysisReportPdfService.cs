@@ -35,7 +35,7 @@ namespace JM.UI.Service.Reports
                         });
                         col.Item().PaddingTop(2).Text(
                             $"Fast ≥ {report.FastThreshold} units   |   Slow ≤ {report.SlowThreshold} units   |   " +
-                            $"Items: {report.Kpi.TotalItems}   Qty: {report.Kpi.TotalQty:N0}   Revenue: {report.Kpi.TotalRevenue:N2} BDT   " +
+                            $"Items: {report.Kpi.TotalItems}   Qty: {report.Kpi.TotalQty:0.##}   Revenue: {report.Kpi.TotalRevenue:N2} BDT   " +
                             $"Fast: {report.Kpi.FastCount}   Slow: {report.Kpi.SlowCount}   Normal: {report.Kpi.NormalCount}   Zero-sales: {report.Kpi.ZeroSalesCount}")
                             .FontSize(7).Bold();
                     });
@@ -78,13 +78,13 @@ namespace JM.UI.Service.Reports
                             table.Cell().Text(row.Origin);
                             table.Cell().Text(row.Catalogue);
                             table.Cell().Text(row.SalePrice.ToString("N2")).AlignRight();
-                            table.Cell().Text(row.QtySold.ToString("N0")).AlignRight();
+                            table.Cell().Text(row.QtySold.ToString("0.##")).AlignRight();
                             table.Cell().Text(row.Revenue.ToString("N2")).AlignRight();
-                            table.Cell().Text(row.CurrentStock.ToString("N0")).AlignRight();
+                            table.Cell().Text(row.CurrentStock.ToString("0.##")).AlignRight();
                             foreach (var st in stores)
                             {
                                 var q = row.BranchQtys.FirstOrDefault(b => b.StoreId == st.Id)?.Qty ?? 0;
-                                table.Cell().Text(q.ToString("N0")).AlignRight();
+                                table.Cell().Text(q.ToString("0.##")).AlignRight();
                             }
                         }
 
@@ -97,13 +97,13 @@ namespace JM.UI.Service.Reports
                             f.Cell().Text("").Bold();
                             f.Cell().Text("").Bold();
                             f.Cell().Text("").Bold();
-                            f.Cell().Text(rows.Sum(r => r.QtySold).ToString("N0")).Bold().AlignRight();
+                            f.Cell().Text(rows.Sum(r => r.QtySold).ToString("0.##")).Bold().AlignRight();
                             f.Cell().Text(rows.Sum(r => r.Revenue).ToString("N2")).Bold().AlignRight();
-                            f.Cell().Text(rows.Sum(r => r.CurrentStock).ToString("N0")).Bold().AlignRight();
+                            f.Cell().Text(rows.Sum(r => r.CurrentStock).ToString("0.##")).Bold().AlignRight();
                             foreach (var st in stores)
                             {
                                 var q = rows.Sum(r => r.BranchQtys.FirstOrDefault(b => b.StoreId == st.Id)?.Qty ?? 0);
-                                f.Cell().Text(q.ToString("N0")).Bold().AlignRight();
+                                f.Cell().Text(q.ToString("0.##")).Bold().AlignRight();
                             }
                         });
                     });

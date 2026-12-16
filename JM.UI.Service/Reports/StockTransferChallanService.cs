@@ -181,7 +181,7 @@ namespace JM.UI.Service.Reports
                                     table.Cell().Element(DataCell).AlignRight()
                                         .Text((item.SalePrice ?? 0).ToString("N2")).FontSize(8);
                                     table.Cell().Element(DataCell).AlignCenter()
-                                        .Text($"{item.IssueQty:N2} Pcs").FontSize(8);
+                                        .Text($"{item.IssueQty:0.##} {(string.IsNullOrWhiteSpace(item.UomName) ? "units" : item.UomName.Trim())}").FontSize(8);
                                     table.Cell().Element(DataCell).AlignRight()
                                         .Text(item.Amount.ToString("N2")).FontSize(8);
                                 }

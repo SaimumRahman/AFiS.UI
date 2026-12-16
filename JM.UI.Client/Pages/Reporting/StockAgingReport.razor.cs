@@ -60,12 +60,11 @@ public partial class StockAgingReportComponent : PosComponentBase
     /// unit is shown as a whole number.
     /// </summary>
     protected static string QtyText(decimal qty, string? uomName)
-        => qty.ToString(
-            JM.UI.Entities.Model.MesurementUnits.UomRules.AllowsDecimalQuantity(uomName) ? "N2" : "N0");
+        => JM.UI.Entities.Model.MesurementUnits.UomRules.FormatQuantity(qty);
 
-    /// <summary>Unit label exactly as saved on the item (falls back to "pcs").</summary>
+    /// <summary>Unit label exactly as saved on the item (falls back to "units").</summary>
     protected static string UomLabel(string? uomName)
-        => string.IsNullOrWhiteSpace(uomName) ? "pcs" : uomName.Trim();
+        => string.IsNullOrWhiteSpace(uomName) ? "units" : uomName.Trim();
 
     /// <summary>
     /// Total text for a footer cell that mixes measurement units, so it cannot use

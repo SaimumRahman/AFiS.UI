@@ -1,6 +1,7 @@
 @using JM.UI.Client.Services
 @using JM.UI.Client.Pages.Dialog.Common
 @using JM.UI.Entities.Models
+@using JM.UI.Entities.Model.MesurementUnits
 @using JM.UI.Entities.Model.Navigation
 @using JM.UI.Entities.Model.Stores
 @using JM.UI.Entities.Model.Users
@@ -102,6 +103,26 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadStoreContext();
+        await EnsureUomRulesAsync();
+    }
+
+    /// <summary>
+    /// Loads the per-unit decimal flags once per process so UomRules reflects
+    /// MesurementUnits.AllowsDecimal. A failure keeps the built-in default rule.
+    /// </summary>
+    private async Task EnsureUomRulesAsync()
+    {
+        if (UomRules.IsConfigured)
+            return;
+
+        try
+        {
+            await ServiceUnitOfWork.MesurementUnitService.GetMesurementUnits();
+        }
+        catch
+        {
+            // Fall back to the default rule (Yards / Meter allow decimals).
+        }
     }
 
     protected override void OnInitialized()

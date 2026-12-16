@@ -17,11 +17,10 @@ public class StockAgingReportPdfService
     /// (MTR / YDS …), a whole number otherwise — matching what is stored.
     /// </summary>
     private static string QtyText(decimal qty, string? uomName)
-        => qty.ToString(
-            JM.UI.Entities.Model.MesurementUnits.UomRules.AllowsDecimalQuantity(uomName) ? "N2" : "N0");
+        => JM.UI.Entities.Model.MesurementUnits.UomRules.FormatQuantity(qty);
 
     private static string UomLabel(string? uomName)
-        => string.IsNullOrWhiteSpace(uomName) ? "pcs" : uomName.Trim();
+        => string.IsNullOrWhiteSpace(uomName) ? "units" : uomName.Trim();
 
     /// <summary>Totals mix measurement units, so trim trailing zeros instead.</summary>
     private static string SumText(decimal qty) => qty.ToString("#,##0.###");
@@ -120,7 +119,7 @@ public class StockAgingReportPdfService
                         var cell = row.Cells.FirstOrDefault(c => c.StoreId == st.StoreId);
                         var qty = cell?.Qty ?? 0;
                         var sold = cell?.Sold30 ?? 0;
-                        table.Cell().Text($"{QtyText(qty, row.UomName)}\n{sold:N0} sold").AlignCenter();
+                        table.Cell().Text($"{QtyText(qty, row.UomName)}\n{sold:0.##} sold").AlignCenter();
                     }
                     table.Cell().Text($"{QtyText(TotalQtyFor(row), row.UomName)} {UomLabel(row.UomName)}\n{TotalQtyFor(row) * row.Cost:N0}").AlignRight();
                     table.Cell().Text($"{row.AgeDays}d").AlignCenter();
