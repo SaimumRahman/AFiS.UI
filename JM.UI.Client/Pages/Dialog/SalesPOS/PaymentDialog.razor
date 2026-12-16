@@ -84,7 +84,8 @@
     .pm-status { text-align: center; font-size: .8rem; font-weight: 600; }
     .pm-status.ok { color: var(--af-ok); }
     .pm-status.warn { color: var(--af-warn); }
-    .pm-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .pm-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+    .pm-kind { letter-spacing: .04em; }
     .pm-btn { border: 0; border-radius: var(--af-r-sm); padding: 11px 16px; font-weight: 700; letter-spacing: .04em;
               font-size: .78rem; cursor: pointer; text-transform: uppercase; font-family: inherit; transition: .15s; }
     .pm-btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -236,6 +237,10 @@
     <div class="pm-status @StatusCss">@StatusText</div>
 
     <div class="pm-actions">
+        @if (ShowBookingTag)
+        {
+            <span class="af-pill af-pill--warn pm-kind" title="This document is saved as a booking (BK-…)">Booking</span>
+        }
         <button type="button" class="pm-btn ghost" @onclick="Cancel">Cancel</button>
         @if (AllowBookingOption)
         {
@@ -258,6 +263,13 @@
 @code {
     [Parameter] public decimal NetPayable { get; set; }
     [Parameter] public bool AllowBookingOption { get; set; } = true;
+
+    /// <summary>
+    /// True when the document being paid is inherently a booking: the cart holds
+    /// items from another branch, or this is the due payment of an existing booking.
+    /// The footer then shows a "Booking" tag next to Cancel even when fully paid.
+    /// </summary>
+    [Parameter] public bool IsBooking { get; set; }
     [Parameter] public bool ShowDeliveredOption { get; set; }
     [Parameter] public List<PaymentTransactionDTO>? ExistingPayments { get; set; }
 
@@ -316,6 +328,12 @@
     private decimal ChangeAmount => Math.Round(Math.Max(0, CashTendered - CashApplied), 2);
 
     private bool CanNotSubmit => _rows.Count == 0 || (RemainingAmount > 0 && !CustomerSelected);
+
+    // Mirrors the server decision: the document is saved as a booking when the cart
+    // is cross-store (IsBooking from the caller) or when part of the bill stays
+    // unpaid (the footer then offers "Book Now"). A fully paid own-store cart is a
+    // plain sale, so nothing is shown.
+    private bool ShowBookingTag => IsBooking || (AllowBookingOption && RemainingAmount > 0);
 
     private IEnumerable<MethodOption> VisibleMethods
         => Methods.Where(m => m.Id == "cash" || AccountsForMethod(m.Id).Any());

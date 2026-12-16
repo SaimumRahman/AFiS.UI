@@ -1546,7 +1546,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 {
                     { "NetPayable", NetPayable },
                     { "StoreId", Sale.StoreId },
-                    { "CustomerSelected", SelectedCustomer != null }
+                    { "CustomerSelected", SelectedCustomer != null },
+                    { "IsBooking", IsCrossStoreSale }
                 });
             if (result is not PaymentResultDTO paymentResult || paymentResult.Payments.Count == 0)
                 return;
@@ -1748,6 +1749,7 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                         { "StoreId", bookingStoreId },
                         { "AllowBookingOption", false },
                         { "ShowDeliveredOption", true },
+                        { "IsBooking", true },
                         { "ExistingPayments", sale?.PaymentTransactions ?? new List<PaymentTransactionDTO>() }
                     });
 
