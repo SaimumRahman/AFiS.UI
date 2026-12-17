@@ -1,5 +1,6 @@
 ﻿using JM.UI.Entities.Model.InvRequisition;
 using JM.UI.Entities.Model.Items;
+using JM.UI.Entities.Model.MesurementUnits;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
@@ -30,6 +31,12 @@ namespace JM.UI.Client.Pages.InvRequisition
         protected decimal? SharedQty { get; set; }
         protected decimal? SharedUnitPrice { get; set; }
         protected string SharedRemarks { get; set; } = string.Empty;
+
+        /// <summary>Shared QTY accepts decimals only when every preview row's unit does.</summary>
+        protected bool SharedQtyAllowsDecimal =>
+            !PreviewItems.Any() || PreviewItems.All(r => UomRules.AllowsDecimalQuantity(r.UnitName));
+        protected string SharedQtyStep => UomRules.StepFor(SharedQtyAllowsDecimal);
+        protected string SharedQtyFormat => UomRules.FormatFor(SharedQtyAllowsDecimal);
 
         protected IEnumerable<StoreDTO> Stores { get; set; } = new List<StoreDTO>();
         protected IEnumerable<StoreDTO> ToStores { get; set; } = new List<StoreDTO>();
@@ -205,6 +212,7 @@ namespace JM.UI.Client.Pages.InvRequisition
                     ItemName = i.Name ?? "Unknown",
                     Barcode = i.Barcode ?? barcode,
                     Qty = SharedQty ?? 0,
+                    UnitName = i.MesurementUnitName,
                     UnitPrice = i.SalePrice ?? 0,
                     Amount = (SharedQty ?? 0) * (i.SalePrice ?? 0),
                     Remarks = SharedRemarks,
@@ -315,6 +323,7 @@ namespace JM.UI.Client.Pages.InvRequisition
                         ItemName = item.Name ?? "Unknown",
                         Barcode = item.Barcode ?? barcode,
                         Qty = 1,
+                        UnitName = item.MesurementUnitName,
                         UnitPrice = item.SalePrice ?? 0,
                         Amount = item.SalePrice ?? 0,
                         Remarks = SharedRemarks,
@@ -343,14 +352,23 @@ namespace JM.UI.Client.Pages.InvRequisition
 
         protected void OnSharedFieldChanged()
         {
+            bool rounded = false;
             foreach (var row in PreviewItems)
             {
                 if (SharedQty.HasValue)
+                {
                     row.Qty = SharedQty.Value;
+                    rounded |= NormalizePreviewQuantity(row);
+                }
                 if (SharedUnitPrice.HasValue)
                     row.UnitPrice = SharedUnitPrice.Value;
                 row.Remarks = SharedRemarks;
                 row.Amount = row.Qty * row.UnitPrice;
+            }
+            if (rounded)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "One or more units do not allow decimals. Quantities were rounded to whole numbers.", 3000);
             }
             PreviewGrid?.Reload();
             StateHasChanged();
@@ -358,9 +376,23 @@ namespace JM.UI.Client.Pages.InvRequisition
 
         protected void OnPreviewRowChanged(InvRequisitionPreviewRow row)
         {
+            if (NormalizePreviewQuantity(row))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "This unit does not allow decimals. Quantity rounded to a whole number.", 3000);
+            }
             row.Amount = row.Qty * row.UnitPrice;
             PreviewGrid?.Reload();
             StateHasChanged();
+        }
+
+        /// <summary>Rounds the row quantity to a whole number when its unit does not allow decimals.</summary>
+        private bool NormalizePreviewQuantity(InvRequisitionPreviewRow row)
+        {
+            var qty = row.Qty;
+            if (!UomRules.Normalize(row.UnitName, ref qty)) return false;
+            row.Qty = qty;
+            return true;
         }
 
         protected void RemovePreviewRow(InvRequisitionPreviewRow row)

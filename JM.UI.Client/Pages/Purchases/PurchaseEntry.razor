@@ -687,7 +687,7 @@
                                         <RadzenLabel Text="QTY" Style="font-weight:600; font-size:0.68rem;" />
                                         <RadzenNumeric @bind-Value="SharedQuantity"
                                                        Style="width:100%; font-size:0.68rem;" Min="0" TValue="decimal?"
-                                                       Step="0.01" Format="0.##"
+                                                       Step="@SharedQtyStep" Format="@SharedQtyFormat"
                                                        Change="@OnSharedQuantityChanged" Disabled="@IsProcessing" />
                                     </RadzenColumn>
                                 </RadzenRow>

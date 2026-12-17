@@ -66,6 +66,12 @@ namespace JM.UI.Client.Pages.Purchases
         protected decimal? SharedOperationalCost { get; set; }
         protected decimal? SharedQuantity { get; set; }
 
+        /// <summary>Shared QTY accepts decimals only when every preview row's unit does.</summary>
+        protected bool SharedQtyAllowsDecimal =>
+            !PreviewItems.Any() || PreviewItems.All(r => UomRules.AllowsDecimalQuantity(UnitNameOf(r)));
+        protected string SharedQtyStep => UomRules.StepFor(SharedQtyAllowsDecimal);
+        protected string SharedQtyFormat => UomRules.FormatFor(SharedQtyAllowsDecimal);
+
         // â”€â”€â”€ Lookup Data â”€â”€â”€â”€â”€â”€
         protected IEnumerable<SupplierModelDTO> Suppliers { get; set; } = new List<SupplierModelDTO>();
         protected IEnumerable<StoreDTO> Stores { get; set; } = new List<StoreDTO>();
@@ -799,10 +805,17 @@ protected bool IsProcessing { get; set; } = false;
 
         protected void OnSharedQuantityChanged()
         {
+            bool rounded = false;
             foreach (var row in PreviewItems)
             {
                 row.Quantity = SharedQuantity ?? 0;
+                rounded |= NormalizePreviewQuantity(row);
                 RecalculatePreviewRowTotal(row);
+            }
+            if (rounded)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "One or more units do not allow decimals. Quantities were rounded to whole numbers.", 3000);
             }
             PreviewGrid?.Reload();
             StateHasChanged();
@@ -820,11 +833,31 @@ protected bool IsProcessing { get; set; } = false;
 
         protected void OnPreviewRowPriceChanged(PreviewItemRow row)
         {
-            // Direct row edit (Qty / P.Rate / VAT) — keep the row's P.Rate as typed
+            // Direct row edit (Qty / P.Rate / VAT) - keep the row's P.Rate as typed
             // and recompute Total from P.Rate, Qty and VAT%.
+            if (NormalizePreviewQuantity(row))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "This unit does not allow decimals. Quantity rounded to a whole number.", 3000);
+            }
             RecalculatePreviewRowTotal(row);
             PreviewGrid?.Reload();
             StateHasChanged();
+        }
+
+        /// <summary>Unit name of a preview row (row value first, then the unit list).</summary>
+        private string? UnitNameOf(PreviewItemRow row)
+            => !string.IsNullOrWhiteSpace(row.MesurementUnitName)
+                ? row.MesurementUnitName
+                : Units.FirstOrDefault(u => u.Id == row.MesurementUnitId)?.Name;
+
+        /// <summary>Rounds the row quantity to a whole number when its unit does not allow decimals.</summary>
+        private bool NormalizePreviewQuantity(PreviewItemRow row)
+        {
+            var qty = row.Quantity;
+            if (!UomRules.Normalize(UnitNameOf(row), ref qty)) return false;
+            row.Quantity = qty;
+            return true;
         }
 
         // Recompute P.Rate from base price + costs, then recompute Total (shared pricing).
@@ -1040,6 +1073,13 @@ protected bool IsProcessing { get; set; } = false;
 
                 foreach (var row in validRows)
                 {
+                    // Whole-number units (PCS, ...) never accept a fraction.
+                    if (NormalizePreviewQuantity(row))
+                    {
+                        notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                            $"'{row.ItemName}' unit does not allow decimals. Quantity rounded to {row.Quantity:0}.", 3000);
+                    }
+
                     // â”€â”€ P.Rate validation (calculated value) â”€â”€
                     if (row.PurchasePrice <= 0)
                     {
@@ -2044,6 +2084,7 @@ protected bool IsProcessing { get; set; } = false;
                             OriginId = CurrentItem.OriginId,
                             OriginName = OriginSearchText,
                             MesurementUnitId = CurrentItem.MesurementUnitId,
+                            MesurementUnitName = Units.FirstOrDefault(u => u.Id == CurrentItem.MesurementUnitId)?.Name ?? string.Empty,
                             CatalogueId = CurrentItem.CatalogueId,
                             CatalogueName = CatalogueSearchText,
                             DesignId = CurrentItem.DesignId,   // â† ADD THIS LINE to each block
@@ -2141,6 +2182,7 @@ Quantity = 0,
                         OriginId = CurrentItem.OriginId,
                         OriginName = OriginSearchText,
                         MesurementUnitId = CurrentItem.MesurementUnitId,
+                        MesurementUnitName = Units.FirstOrDefault(u => u.Id == CurrentItem.MesurementUnitId)?.Name ?? string.Empty,
                         CatalogueId = CurrentItem.CatalogueId,
                         CatalogueName = CatalogueSearchText,
                         IsNewItem = true,

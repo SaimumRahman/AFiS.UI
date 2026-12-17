@@ -59,6 +59,12 @@ namespace JM.UI.Client.Pages.StockOpening
         protected decimal SharedSalePrice { get; set; } = 0;
         protected decimal? SharedQuantity { get; set; }
 
+        /// <summary>Shared QTY accepts decimals only when every preview row's unit does.</summary>
+        protected bool SharedQtyAllowsDecimal =>
+            !PreviewItems.Any() || PreviewItems.All(r => UomRules.AllowsDecimalQuantity(r.MesurementUnitName));
+        protected string SharedQtyStep => UomRules.StepFor(SharedQtyAllowsDecimal);
+        protected string SharedQtyFormat => UomRules.FormatFor(SharedQtyAllowsDecimal);
+
         // â”€â”€â”€ Lookup Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         protected IEnumerable<StoreDTO> Stores { get; set; } = new List<StoreDTO>();
         protected IEnumerable<GroupModelDTO> Groups { get; set; } = new List<GroupModelDTO>();
@@ -565,12 +571,19 @@ namespace JM.UI.Client.Pages.StockOpening
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         protected void OnSharedPriceChanged()
         {
+            bool rounded = false;
             foreach (var row in PreviewItems)
             {
                 row.PurchasePrice = SharedPurchasePrice;
                 row.SalePrice = SharedSalePrice;
                 row.Quantity = SharedQuantity ?? 0;
+                rounded |= NormalizePreviewQuantity(row);
                 RecalculatePreviewRow(row);
+            }
+            if (rounded)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "One or more units do not allow decimals. Quantities were rounded to whole numbers.", 3000);
             }
             PreviewGrid?.Reload();
             StateHasChanged();
@@ -578,9 +591,23 @@ namespace JM.UI.Client.Pages.StockOpening
 
         protected void OnPreviewRowChanged(StockOpeningPreviewRow row)
         {
+            if (NormalizePreviewQuantity(row))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "This unit does not allow decimals. Quantity rounded to a whole number.", 3000);
+            }
             RecalculatePreviewRow(row);
             PreviewGrid?.Reload();
             StateHasChanged();
+        }
+
+        /// <summary>Rounds the row quantity to a whole number when its unit does not allow decimals.</summary>
+        private bool NormalizePreviewQuantity(StockOpeningPreviewRow row)
+        {
+            var qty = row.Quantity;
+            if (!UomRules.Normalize(row.MesurementUnitName, ref qty)) return false;
+            row.Quantity = qty;
+            return true;
         }
 
         // Stock Opening total = PurchasePrice * Quantity
@@ -716,6 +743,13 @@ namespace JM.UI.Client.Pages.StockOpening
 
                 foreach (var row in validRows)
                 {
+                    // Whole-number units (PCS, ...) never accept a fraction.
+                    if (NormalizePreviewQuantity(row))
+                    {
+                        notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                            $"'{row.ItemName}' unit does not allow decimals. Quantity rounded to {row.Quantity:0}.", 3000);
+                    }
+
                     if (StockOpeningItems.Any(i => i.Barcode == row.Barcode))
                     {
                         notificationService.Notify(NotificationSeverity.Warning, "Duplicate",

@@ -61,6 +61,14 @@ namespace JM.UI.Client.Pages.MesurementUnits
         {
             try
             {
+                // Only Meter / Yard units may allow decimals - a piece can never be split.
+                if (MesurementUnit.AllowsDecimal && !UomRules.IsLengthUnitName(MesurementUnit.Name))
+                {
+                    notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                        $"{MesurementUnit.Name} cannot allow decimal quantities. Only Meter / Yard units may.");
+                    return;
+                }
+
                 IsProcessing = true;
                 var result = await _serviceUnitOfWork.MesurementUnitService.SaveUpdateMesurementUnit(MesurementUnit);
 

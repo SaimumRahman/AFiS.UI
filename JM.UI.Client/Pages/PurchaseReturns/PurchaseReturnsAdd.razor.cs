@@ -1,5 +1,6 @@
 ﻿using JM.UI.Entities.Model.PurchaseReturnItems;
 using JM.UI.Entities.Model.PurchaseReturns;
+using JM.UI.Entities.Model.MesurementUnits;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
@@ -249,6 +250,18 @@ namespace JM.UI.Client.Pages.PurchaseReturns
                 IsScanning = false;
                 StateHasChanged();
             }
+        }
+
+        protected void OnReturnQtyChanged(ReturnRefStockDetailDTO item)
+        {
+            var qty = item.Quantity;
+            if (UomRules.Normalize(item.UOMName, ref qty))
+            {
+                item.Quantity = qty;
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    $"{item.UOMName ?? "This unit"} does not allow decimals. Quantity rounded to {qty:N0}.", 3000);
+            }
+            StateHasChanged();
         }
 
         protected void RemoveLineItem(ReturnRefStockDetailDTO item)

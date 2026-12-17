@@ -147,6 +147,7 @@
                                                    Min="0"
                                                    Step="@UomRules.StepFor(item.UOMName)"
                                                    Format="@UomRules.FormatFor(item.UOMName)"
+                                                   Change="@((decimal value) => OnReturnQtyChanged(item))"
                                                    ShowUpDown="true" />
                                 </Template>
                             </RadzenDataGridColumn>

@@ -46,13 +46,17 @@ namespace JM.UI.Entities.Model.MesurementUnits
         /// <summary>
         /// Applies the per-unit <c>AllowsDecimal</c> flags loaded from
         /// <c>MesurementUnits</c>. Names are matched case-insensitively after trimming.
+        /// <para>
+        /// Only length units (Meter / Yard family) can ever accept decimals: a flag set
+        /// on any other unit (e.g. PCS) is ignored, because a piece can never be split.
+        /// </para>
         /// </summary>
         public static void Configure(IEnumerable<(string? Name, bool AllowsDecimal)> units)
         {
             var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (name, allowsDecimal) in units)
             {
-                if (allowsDecimal && !string.IsNullOrWhiteSpace(name))
+                if (allowsDecimal && !string.IsNullOrWhiteSpace(name) && IsLengthUnitName(name))
                     set.Add(name.Trim());
             }
 
@@ -62,6 +66,10 @@ namespace JM.UI.Entities.Model.MesurementUnits
                 _configured = true;
             }
         }
+
+        /// <summary>True for the length units (Meter / Yard family) - the only units that may accept decimals.</summary>
+        public static bool IsLengthUnitName(string? uomName)
+            => !string.IsNullOrWhiteSpace(uomName) && FallbackDecimalUnitNames.Contains(uomName.Trim());
 
         /// <summary>True when the unit allows a fractional (decimal) quantity.</summary>
         public static bool AllowsDecimalQuantity(string? uomName)
