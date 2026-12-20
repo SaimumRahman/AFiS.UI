@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Stores;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Stores
 {
@@ -63,11 +64,11 @@ namespace JM.UI.Service.Stores
 
             if (store.Id == 0)
             {
-                store.CreatedOn = DateTime.Now;
+                store.CreatedOn = AfisClock.Now;
             }
             else
             {
-                store.ModifiedOn = DateTime.Now;
+                store.ModifiedOn = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.StoreRepository.SaveUpdateStore(store);
@@ -155,7 +156,7 @@ namespace JM.UI.Service.Stores
         {
             return new StoreDTO
             {
-                CreatedOn = DateTime.Now,
+                CreatedOn = AfisClock.Now,
                 UseLetterHead = false
             };
         }

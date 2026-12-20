@@ -108,7 +108,7 @@
                         <Template Context="draft">
                             <RadzenStack Gap="0.2rem">
                                 <RadzenText TextStyle="TextStyle.Body2">@draft.CreatedDate.ToString("dd/MM/yyyy")</RadzenText>
-                                <RadzenText TextStyle="TextStyle.Caption" Style="color: #888;">@draft.CreatedDate.ToString("HH:mm")</RadzenText>
+                                <RadzenText TextStyle="TextStyle.Caption" Style="color: #888;">@draft.CreatedDate.ToString("hh:mm tt")</RadzenText>
                             </RadzenStack>
                         </Template>
                     </RadzenDataGridColumn>
@@ -119,7 +119,7 @@
                             {
                                 <RadzenStack Gap="0.2rem">
                                     <RadzenText TextStyle="TextStyle.Body2">@draft.LastModifiedDate.Value.ToString("dd/MM/yyyy")</RadzenText>
-                                    <RadzenText TextStyle="TextStyle.Caption" Style="color: #888;">@draft.LastModifiedDate.Value.ToString("HH:mm")</RadzenText>
+                                    <RadzenText TextStyle="TextStyle.Caption" Style="color: #888;">@draft.LastModifiedDate.Value.ToString("hh:mm tt")</RadzenText>
                                 </RadzenStack>
                             }
                             else

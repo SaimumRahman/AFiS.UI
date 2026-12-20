@@ -96,7 +96,7 @@
                     <Template Context="r">@(r.SettlementDate.HasValue ? AfisClock.ToBusinessLocal(r.SettlementDate.Value).ToString("dd-MMM-yyyy") : "-")</Template>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="CreatedDate" Title="Verified Date">
-                    <Template Context="r">@AfisClock.ToBusinessLocal(r.CreatedDate).ToString("dd-MMM-yyyy HH:mm")</Template>
+                    <Template Context="r">@AfisClock.ToBusinessLocal(r.CreatedDate).ToString("dd-MMM-yyyy hh:mm tt")</Template>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="BranchCode" Title="Branch" />
                 <RadzenDataGridColumn TItem="SettlementHistoryRowDTO" Property="Channel" Title="Channel" />

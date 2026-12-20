@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Reporting_D;
+using JM.UI.Entities.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -53,7 +54,7 @@ public class SalesBookingReportPdfService
         var range = (dateFrom.HasValue && dateTo.HasValue)
             ? $"{dateFrom:dd-MMM-yyyy}  TO  {dateTo:dd-MMM-yyyy}"
             : "ALL TIME";
-        var printed = DateTime.Now.ToString("dd-MMM-yyyy HH:mm");
+        var printed = AfisClock.Now.ToString("dd-MMM-yyyy hh:mm tt");
 
         container.Column(col =>
         {
@@ -116,7 +117,7 @@ public class SalesBookingReportPdfService
                         {
                             c.Item().Text(inv.InvoiceNo).Bold().FontSize(BodyFont).FontColor("#1d4ed8");
                             c.Item().Text(inv.CreatedDate.ToString("dd MMM yyyy")).FontSize(6.5f).FontColor("#666666");
-                            c.Item().Text(inv.CreatedDate.ToString("HH:mm")).FontSize(6.5f).FontColor("#666666");
+                            c.Item().Text(inv.CreatedDate.ToString("hh:mm tt")).FontSize(6.5f).FontColor("#666666");
                             if (!string.IsNullOrWhiteSpace(inv.ReturnInvoiceNo))
                                 c.Item().Text($"Ref: {inv.ReturnInvoiceNo}").FontSize(6.5f).FontColor("#666666");
                         });
@@ -209,7 +210,7 @@ public class SalesBookingReportPdfService
                         {
                             c.Item().Text(bk.BookingNo).Bold().FontColor("#0f766e");
                             c.Item().Text(bk.CreatedDate.ToString("dd MMM yyyy")).FontSize(6.5f).FontColor("#666666");
-                            c.Item().Text(bk.CreatedDate.ToString("HH:mm")).FontSize(6.5f).FontColor("#666666");
+                            c.Item().Text(bk.CreatedDate.ToString("hh:mm tt")).FontSize(6.5f).FontColor("#666666");
                         });
 
                         table.Cell().Padding(2).Column(c =>

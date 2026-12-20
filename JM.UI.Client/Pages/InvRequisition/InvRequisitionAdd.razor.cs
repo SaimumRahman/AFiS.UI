@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.InvRequisition;
+using JM.UI.Entities.Model.InvRequisition;
 using JM.UI.Entities.Model.Items;
 using JM.UI.Entities.Model.MesurementUnits;
 using JM.UI.Entities.Model.Stores;
@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Components.Web;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.InvRequisition
 {
@@ -431,7 +432,7 @@ namespace JM.UI.Client.Pages.InvRequisition
                         UnitPrice = row.UnitPrice,
                         Amount = row.Amount,
                         Remarks = row.Remarks,
-                        CreateOn = DateTime.Now
+                        CreateOn = AfisClock.Now
                     });
                 }
             }

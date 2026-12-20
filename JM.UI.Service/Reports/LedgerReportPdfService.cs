@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Reporting_D;
+using JM.UI.Entities.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -157,7 +158,7 @@ public class LedgerReportPdfService
         container.Row(row =>
         {
             row.RelativeItem().Text($"Printed by: {printedBy}").FontSize(8f);
-            row.RelativeItem().AlignRight().Text($"Printed on: {DateTime.Now:dd-MMM-yyyy HH:mm}").FontSize(8f);
+            row.RelativeItem().AlignRight().Text($"Printed on: {AfisClock.Now:dd-MMM-yyyy hh:mm tt}").FontSize(8f);
         });
     }
 }

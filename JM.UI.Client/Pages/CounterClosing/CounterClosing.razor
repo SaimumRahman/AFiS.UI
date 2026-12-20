@@ -105,7 +105,7 @@
                         <div>
                             <RadzenText TextStyle="TextStyle.Caption" class="mb-0">Period</RadzenText>
                             <RadzenText TextStyle="TextStyle.Body2" class="mb-0">
-                                @Preview.PeriodStart.ToString("dd-MMM HH:mm") → @Preview.PeriodEnd.ToString("dd-MMM HH:mm")
+                                @Preview.PeriodStart.ToString("dd-MMM hh:mm tt") → @Preview.PeriodEnd.ToString("dd-MMM hh:mm tt")
                             </RadzenText>
                         </div>
                     </RadzenStack>
@@ -117,7 +117,7 @@
                         <RadzenBadge Text="CLOSED" BadgeStyle="BadgeStyle.Success" />
                         <div class="mt-1">
                             <RadzenText TextStyle="TextStyle.Caption">
-                                By @Preview.ClosedByName on @Preview.ClosedAt?.ToString("dd-MMM-yyyy HH:mm")
+                                By @Preview.ClosedByName on @Preview.ClosedAt?.ToString("dd-MMM-yyyy hh:mm tt")
                             </RadzenText>
                         </div>
                     }
@@ -600,7 +600,7 @@
 
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="ClosedByName" Title="Closed by" Width="120px" />
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="ClosedAt" Title="Closed at"
-                                      Width="130px" FormatString="{0:dd-MMM HH:mm}" />
+                                      Width="130px" FormatString="{0:dd-MMM hh:mm tt}" />
 
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Title="Actions" Width="150px"
                                       TextAlign="TextAlign.Center" Sortable="false" Filterable="false">

@@ -159,7 +159,7 @@
                                     <RadzenColumn Size="12" SizeMD="3">
                                         <RadzenStack Gap="0.25rem">
                                             <RadzenLabel Text="Created Date" />
-                                            <RadzenTextBox Value="@ApprovalLevel.CreatedDate?.ToString("dd MMM yyyy HH:mm")"
+                                            <RadzenTextBox Value="@ApprovalLevel.CreatedDate?.ToString("dd MMM yyyy hh:mm tt")"
                                                            Disabled="true"
                                                            Style="width: 100%;" />
                                         </RadzenStack>
@@ -175,7 +175,7 @@
                                     <RadzenColumn Size="12" SizeMD="3">
                                         <RadzenStack Gap="0.25rem">
                                             <RadzenLabel Text="Last Modified Date" />
-                                            <RadzenTextBox Value="@(ApprovalLevel.LastModifiedDate?.ToString("dd MMM yyyy HH:mm") ?? "N/A")"
+                                            <RadzenTextBox Value="@(ApprovalLevel.LastModifiedDate?.ToString("dd MMM yyyy hh:mm tt") ?? "N/A")"
                                                            Disabled="true"
                                                            Style="width: 100%;" />
                                         </RadzenStack>

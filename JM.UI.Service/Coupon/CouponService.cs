@@ -1,6 +1,7 @@
 using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Coupon;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Coupon
 {
@@ -24,9 +25,9 @@ namespace JM.UI.Service.Coupon
                 return new ResponseResult { IsSuccessStatus = false, Message = validation.ErrorMessage };
 
             if (coupon.Id == 0)
-                coupon.CreatedDate = DateTime.Now;
+                coupon.CreatedDate = AfisClock.Now;
             else
-                coupon.ModifiedDate = DateTime.Now;
+                coupon.ModifiedDate = AfisClock.Now;
 
             return await _repositoryUnitOfWork.CouponRepository.SaveUpdate(coupon);
         }
@@ -71,9 +72,9 @@ namespace JM.UI.Service.Coupon
             return new CouponDTO
             {
                 IsActive = true,
-                StartDate = DateTime.Today,
-                EndDate = DateTime.Today.AddMonths(1),
-                CreatedDate = DateTime.Now,
+                StartDate = AfisClock.Today,
+                EndDate = AfisClock.Today.AddMonths(1),
+                CreatedDate = AfisClock.Now,
                 ApplicableToAll = true
             };
         }

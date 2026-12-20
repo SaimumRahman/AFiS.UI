@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.DailyExpense
 {
@@ -63,7 +64,7 @@ namespace JM.UI.Client.Pages.DailyExpense
         /// </summary>
         private static DateTime CurrentBusinessDay()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = AfisClock.Now;
             return now.TimeOfDay < TimeSpan.FromHours(BusinessDayCutOffHour)
                 ? now.Date.AddDays(-1)
                 : now.Date;

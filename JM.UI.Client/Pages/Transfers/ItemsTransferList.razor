@@ -105,7 +105,7 @@
                                 @(string.IsNullOrWhiteSpace(transfer.ReceivedByName) ? "—" : transfer.ReceivedByName)
                             </RadzenText>
                             <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-secondary-color);">
-                                @(transfer.ReceivedDate.HasValue ? transfer.ReceivedDate.Value.ToString("dd MMM yyyy HH:mm") : "—")
+                                @(transfer.ReceivedDate.HasValue ? transfer.ReceivedDate.Value.ToString("dd MMM yyyy hh:mm tt") : "-")
                             </RadzenText>
                         </RadzenStack>
                     </Template>
@@ -120,7 +120,7 @@
                                 @(string.IsNullOrWhiteSpace(transfer.DispatchedByName) ? "-" : transfer.DispatchedByName)
                             </RadzenText>
                             <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-secondary-color);">
-                                @(transfer.DispatchedDate.HasValue ? transfer.DispatchedDate.Value.ToString("dd MMM yyyy HH:mm:ss") : "-")
+                                @(transfer.DispatchedDate.HasValue ? transfer.DispatchedDate.Value.ToString("dd MMM yyyy hh:mm:ss tt") : "-")
                             </RadzenText>
                         </RadzenStack>
                     </Template>

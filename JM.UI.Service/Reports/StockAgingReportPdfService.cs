@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Stock;
+using JM.UI.Entities.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -64,7 +65,7 @@ public class StockAgingReportPdfService
             col.Item().PaddingTop(4).Row(r =>
             {
                 r.RelativeItem().Text($"Branch: {storeName}");
-                r.RelativeItem().AlignRight().Text($"Printed: {DateTime.Now:dd-MMM-yyyy HH:mm}   By: {printedBy}");
+                r.RelativeItem().AlignRight().Text($"Printed: {AfisClock.Now:dd-MMM-yyyy hh:mm tt}   By: {printedBy}");
             });
             if (kpi != null)
             {

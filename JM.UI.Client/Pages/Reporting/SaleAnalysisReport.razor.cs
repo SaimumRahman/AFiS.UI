@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.Reporting_D;
+using JM.UI.Entities.Model.Reporting_D;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.Groups;
 using JM.UI.Entities.Model.SubGroups;
@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Reporting;
 
@@ -29,8 +30,8 @@ public partial class SaleAnalysisReportComponent : PosComponentBase
     [CascadingParameter] private Task<AuthenticationState> AuthStateTask { get; set; } = default!;
 
     // â”€â”€ Filters â”€â”€
-    protected DateTime? FromDate { get; set; } = DateTime.Today.AddDays(-30);
-    protected DateTime? ToDate { get; set; } = DateTime.Today;
+    protected DateTime? FromDate { get; set; } = AfisClock.Today.AddDays(-30);
+    protected DateTime? ToDate { get; set; } = AfisClock.Today;
 
     protected List<StoreDTO> Stores { get; set; } = new();
     protected List<int> SelectedStoreIds { get; set; } = new();

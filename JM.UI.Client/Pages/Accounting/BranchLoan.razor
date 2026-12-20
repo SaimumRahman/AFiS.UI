@@ -119,7 +119,7 @@
         <RadzenText TextStyle="TextStyle.H6" class="mt-6 mb-2">Loan Audit Log</RadzenText>
         <RadzenDataGrid Data="@Audit" TItem="BranchLoanAuditRowDTO" AllowPaging="true" PageSize="15">
             <Columns>
-                <RadzenDataGridColumn TItem="BranchLoanAuditRowDTO" Property="Ts" Title="When" FormatString="{0:dd-MMM-yyyy HH:mm}" />
+                <RadzenDataGridColumn TItem="BranchLoanAuditRowDTO" Property="Ts" Title="When" FormatString="{0:dd-MMM-yyyy hh:mm tt}" />
                 <RadzenDataGridColumn TItem="BranchLoanAuditRowDTO" Property="Action" Title="Action" />
                 <RadzenDataGridColumn TItem="BranchLoanAuditRowDTO" Property="LoanNo" Title="Loan No" />
                 <RadzenDataGridColumn TItem="BranchLoanAuditRowDTO" Property="Sender" Title="Sender" />

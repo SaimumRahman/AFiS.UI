@@ -5,6 +5,7 @@ using JM.UI.Entities.Model.SalesPOS;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Discount
 {
@@ -39,11 +40,11 @@ namespace JM.UI.Service.Discount
 
             if (discountManager.Id == 0)
             {
-                discountManager.CreatedDate = DateTime.Now;
+                discountManager.CreatedDate = AfisClock.Now;
             }
             else
             {
-                discountManager.ModifiedDate = DateTime.Now;
+                discountManager.ModifiedDate = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.DiscountManagerRepository.SaveUpdate(discountManager);
@@ -133,9 +134,9 @@ namespace JM.UI.Service.Discount
             return new DiscountManagerDTO
             {
                 IsActive = true,
-                StartDate = DateTime.Today,
-                EndDate = DateTime.Today.AddMonths(1),
-                CreatedDate = DateTime.Now
+                StartDate = AfisClock.Today,
+                EndDate = AfisClock.Today.AddMonths(1),
+                CreatedDate = AfisClock.Now
             };
         }
 

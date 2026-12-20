@@ -5,6 +5,7 @@ using QuestPDF.Infrastructure;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Reports
 {
@@ -17,8 +18,8 @@ namespace JM.UI.Service.Reports
         {
             QuestPDF.Settings.License = LicenseType.Community;
             var branch = p != null ? (p.StoreName ?? "-") : "-";
-            var date = p != null ? p.BusinessDate : DateTime.Today;
-            var printedAt = DateTime.Now;
+            var date = p != null ? p.BusinessDate : AfisClock.Today;
+            var printedAt = AfisClock.Now;
             var opening = p != null ? p.OpeningCash : 0m;
             var cashSales = p != null ? p.CashIncome : 0m;
             var expenses = p != null ? (p.CashExpense + p.SupplierCashOut) : 0m;

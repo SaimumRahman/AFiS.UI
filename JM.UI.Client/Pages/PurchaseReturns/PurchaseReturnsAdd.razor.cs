@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.PurchaseReturnItems;
+using JM.UI.Entities.Model.PurchaseReturnItems;
 using JM.UI.Entities.Model.PurchaseReturns;
 using JM.UI.Entities.Model.MesurementUnits;
 using JM.UI.Entities.Model.Stores;
@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components;
 using Radzen;
 using Newtonsoft.Json;
 using JM.UI.Entities.Model.Users;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.PurchaseReturns
 {
@@ -338,7 +339,7 @@ namespace JM.UI.Client.Pages.PurchaseReturns
             ReturnItems.Clear();
             PurchaseReturn = new PurchaseReturnModelDTO
             {
-                ReturnDate = DateTime.Now,
+                ReturnDate = AfisClock.Now,
                 UserName = PurchaseReturn.UserName,
                 StoreId = WhStore?.Id ?? 0
             };

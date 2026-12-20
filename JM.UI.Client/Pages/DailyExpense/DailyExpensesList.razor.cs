@@ -166,7 +166,7 @@ namespace JM.UI.Client.Pages.DailyExpense
                     UserId = UserId,
                     Amount = RefillAmount,
                     Remarks = RefillRemarks,
-                    EntryDate = DateTime.Now
+                    EntryDate = AfisClock.Now
                 };
                 var res = await _serviceUnitOfWork.TreasuryService.RefillPettyCashAsync(req);
                 if (res.Success)

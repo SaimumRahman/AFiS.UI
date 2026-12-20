@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Reports;
 
@@ -94,7 +95,7 @@ public class InvoiceWiseSaleSummaryReportService
             {
                 text.DefaultTextStyle(x => x.FontSize(7).FontColor(GreyDarken1));
                 text.Span("Print Date: ").Bold();
-                text.Span(DateTime.Now.ToString("MM/dd/yyyy"));
+                text.Span(AfisClock.Now.ToString("MM/dd/yyyy"));
             });
 
             row.RelativeItem().AlignRight().Text(text =>

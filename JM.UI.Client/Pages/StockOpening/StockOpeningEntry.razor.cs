@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.Colors;
+using JM.UI.Entities.Model.Colors;
 using JM.UI.Entities.Model.Designs;
 using JM.UI.Entities.Model.Groups;
 using JM.UI.Entities.Model.ItemBrand;
@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.StockOpening
 {
@@ -124,7 +125,7 @@ namespace JM.UI.Client.Pages.StockOpening
         {
             StockOpening = new StockOpeningEntryDTO
             {
-                TransectionDate = DateTime.Now
+                TransectionDate = AfisClock.Now
             };
             StockOpeningItems = new List<StockOpeningItemDTO>();
             CurrentItem = CreateNewItem();

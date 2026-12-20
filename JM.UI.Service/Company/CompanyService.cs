@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Company;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Company
 {
@@ -52,11 +53,11 @@ namespace JM.UI.Service.Company
 
             if (company.Id == 0)
             {
-                company.CreatedOn = DateTime.Now;
+                company.CreatedOn = AfisClock.Now;
             }
             else
             {
-                company.ModifiedOn = DateTime.Now;
+                company.ModifiedOn = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.CompanyRepository.SaveUpdateCompany(company);
@@ -132,7 +133,7 @@ namespace JM.UI.Service.Company
         {
             return new CompanyDTO
             {
-                CreatedOn = DateTime.Now
+                CreatedOn = AfisClock.Now
             };
         }
 

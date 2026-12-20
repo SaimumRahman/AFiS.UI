@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Transfer
 {
@@ -194,7 +195,7 @@ namespace JM.UI.Client.Pages.Transfer
             if (master.Details.All(d => d.IsReceived == true))
             {
                 master.IsReceived = true;
-                master.ReceivedDate = DateTime.Now;
+                master.ReceivedDate = AfisClock.Now;
                 master.ReceivedBy = 1; // implement in PosComponentBase or inject
             }
         }
@@ -261,7 +262,7 @@ namespace JM.UI.Client.Pages.Transfer
 
                 // Mark master locally
                 transfer.IsReceived = true;
-                transfer.ReceivedDate = DateTime.Now;
+                transfer.ReceivedDate = AfisClock.Now;
                 transfer.ReceivedBy = 1;
 
                 // --- Call your API here when ready ---
@@ -339,7 +340,7 @@ namespace JM.UI.Client.Pages.Transfer
 
                     // --- Call your API here when ready ---
                     await _serviceUnitOfWork.TransferService.UpdateReceivedStatus(
-                        receivedDetailIds, fullyReceivedMasterIds, DateTime.Now, receivedByUserId);
+                        receivedDetailIds, fullyReceivedMasterIds, AfisClock.Now, receivedByUserId);
 
                     await OnInitializedAsync();
                 }

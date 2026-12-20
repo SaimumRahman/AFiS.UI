@@ -7,6 +7,7 @@ using System.Buffers.Text;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Purchases
 {
@@ -58,12 +59,12 @@ namespace JM.UI.Service.Purchases
 
             if (purchase.Id == 0)
             {
-                purchase.CreatedDate = DateTime.Now;
-                purchase.PurchaseDate = DateTime.Now;
-                purchase.BillDate ??= DateTime.Now;
+                purchase.CreatedDate = AfisClock.Now;
+                purchase.PurchaseDate = AfisClock.Now;
+                purchase.BillDate ??= AfisClock.Now;
             }
             else
-                purchase.LastModifiedDate = DateTime.Now;
+                purchase.LastModifiedDate = AfisClock.Now;
 
             // All ItemWiseFeature logic now lives inside the API handler.
             // The result carries SavedItems back if the UI needs them for display,
@@ -178,8 +179,8 @@ namespace JM.UI.Service.Purchases
         {
             return new PurchaseDTO
             {
-                PurchaseDate = DateTime.Now,
-                BillDate = DateTime.Now,
+                PurchaseDate = AfisClock.Now,
+                BillDate = AfisClock.Now,
                 IsActive = true,
                 IsVatIncluded = true,
                 PurchaseItems = new List<PurchaseItemDTO>(),
@@ -239,11 +240,11 @@ namespace JM.UI.Service.Purchases
 
             if (draft.Id == 0)
             {
-                draft.CreatedDate = DateTime.Now;
+                draft.CreatedDate = AfisClock.Now;
             }
             else
             {
-                draft.LastModifiedDate = DateTime.Now;
+                draft.LastModifiedDate = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.PurchaseRepository.SavePurchaseDraft(draft, items);
@@ -291,7 +292,7 @@ namespace JM.UI.Service.Purchases
 
         public string FormatDate(DateTime? date)
         {
-            return date?.ToString("dd/MM/yyyy HH:mm") ?? "-";
+            return date?.ToString("dd/MM/yyyy hh:mm tt") ?? "-";
         }
     }
 }

@@ -10,6 +10,7 @@ using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
 using Radzen;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Coupon;
 
@@ -391,7 +392,7 @@ public partial class CouponAddComponent : AddEditPageBase
                 ItemId = r.Item.Id,
                 ItemName = r.Item.Name,
                 Barcode = r.Item.Barcode,
-                AssignedDate = DateTime.Now
+                AssignedDate = AfisClock.Now
             })
             .ToList();
 

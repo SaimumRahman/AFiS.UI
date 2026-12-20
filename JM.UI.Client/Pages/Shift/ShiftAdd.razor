@@ -97,7 +97,7 @@
                                         <RadzenLabel Text="Start Time *" Component="Start" />
                                         <RadzenDatePicker @bind-Value="@Shift.Start"
                                                           Name="Start"
-                                                          DateFormat="HH:mm"
+                                                          DateFormat="hh:mm tt" HourFormat="12"
                                                           ShowTime="true"
                                                           ShowDate="false"
                                                           Style="width:100%;" />
@@ -111,7 +111,7 @@
                                         <RadzenLabel Text="End Time *" Component="End" />
                                         <RadzenDatePicker @bind-Value="@Shift.End"
                                                           Name="End"
-                                                          DateFormat="HH:mm"
+                                                          DateFormat="hh:mm tt" HourFormat="12"
                                                           ShowTime="true"
                                                           ShowDate="false"
                                                           Style="width:100%;" />
@@ -127,7 +127,7 @@
                                         <RadzenLabel Text="Check-In Start *" Component="CheckStart" />
                                         <RadzenDatePicker @bind-Value="@Shift.CheckStart"
                                                           Name="CheckStart"
-                                                          DateFormat="HH:mm"
+                                                          DateFormat="hh:mm tt" HourFormat="12"
                                                           ShowTime="true"
                                                           ShowDate="false"
                                                           Style="width:100%;" />
@@ -141,7 +141,7 @@
                                         <RadzenLabel Text="Check-In End *" Component="CheckEnd" />
                                         <RadzenDatePicker @bind-Value="@Shift.CheckEnd"
                                                           Name="CheckEnd"
-                                                          DateFormat="HH:mm"
+                                                          DateFormat="hh:mm tt" HourFormat="12"
                                                           ShowTime="true"
                                                           ShowDate="false"
                                                           Style="width:100%;" />
@@ -167,7 +167,7 @@
                                         <RadzenLabel Text="Check-Out Start *" Component="CheckStartFinish" />
                                         <RadzenDatePicker @bind-Value="@Shift.CheckStartFinish"
                                                           Name="CheckStartFinish"
-                                                          DateFormat="HH:mm"
+                                                          DateFormat="hh:mm tt" HourFormat="12"
                                                           ShowTime="true"
                                                           ShowDate="false"
                                                           Style="width:100%;" />
@@ -180,7 +180,7 @@
                                         <RadzenLabel Text="Check-Out End *" Component="CheckEndFinish" />
                                         <RadzenDatePicker @bind-Value="@Shift.CheckEndFinish"
                                                           Name="CheckEndFinish"
-                                                          DateFormat="HH:mm"
+                                                          DateFormat="hh:mm tt" HourFormat="12"
                                                           ShowTime="true"
                                                           ShowDate="false"
                                                           Style="width:100%;" />
@@ -261,7 +261,7 @@
                                 <RadzenColumn SizeMD="3">
                                     <RadzenStack Gap="0.25rem">
                                         <RadzenLabel Text="Created On" />
-                                        <RadzenTextBox Value="@Shift.CreatedOn?.ToString("dd MMM yyyy HH:mm")" Disabled="true" />
+                                        <RadzenTextBox Value="@Shift.CreatedOn?.ToString("dd MMM yyyy hh:mm tt")" Disabled="true" />
                                     </RadzenStack>
                                 </RadzenColumn>
                                 <RadzenColumn SizeMD="3">
@@ -273,7 +273,7 @@
                                 <RadzenColumn SizeMD="3">
                                     <RadzenStack Gap="0.25rem">
                                         <RadzenLabel Text="Modified On" />
-                                        <RadzenTextBox Value="@(Shift.ModifiedOn?.ToString("dd MMM yyyy HH:mm") ?? "N/A")" Disabled="true" />
+                                        <RadzenTextBox Value="@(Shift.ModifiedOn?.ToString("dd MMM yyyy hh:mm tt") ?? "N/A")" Disabled="true" />
                                     </RadzenStack>
                                 </RadzenColumn>
                                 <RadzenColumn SizeMD="3">

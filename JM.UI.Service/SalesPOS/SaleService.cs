@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.SalesPOS
 {
@@ -208,8 +209,8 @@ namespace JM.UI.Service.SalesPOS
         {
             return new SaleMasterDTO
             {
-                SalesDate = DateTime.Now,
-                CreatedDate = DateTime.Now,
+                SalesDate = AfisClock.Now,
+                CreatedDate = AfisClock.Now,
                 SalesType = "Sale",
                 PaymentStatus = "Due",
                 VatPercentage = 0m,

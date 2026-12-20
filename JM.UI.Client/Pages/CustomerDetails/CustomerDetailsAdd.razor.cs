@@ -1,4 +1,4 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.Entities.Model.CustomerDetails;
 using JM.UI.Entities.Model.MembershipType;
 using JM.UI.Service.UnitOfWork;
@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.CustomerDetails
 {
@@ -266,7 +267,7 @@ namespace JM.UI.Client.Pages.CustomerDetails
             if (IsAdmin && PendingRemarks.Count > 0)
             {
                 var existing = Customer.Remarks ?? string.Empty;
-                var appended = string.Join("\n", PendingRemarks.Select(r => $"[{r.At:dd/MM/yyyy HH:mm}] {r.By}: {r.Text}"));
+                var appended = string.Join("\n", PendingRemarks.Select(r => $"[{r.At:dd/MM/yyyy hh:mm tt}] {r.By}: {r.Text}"));
                 Customer.Remarks = string.IsNullOrWhiteSpace(existing) ? appended : appended + "\n" + existing;
                 PendingRemarks.Clear();
             }
@@ -313,7 +314,7 @@ namespace JM.UI.Client.Pages.CustomerDetails
             if (!IsAdmin) return;
             var text = (RemarkInput ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(text)) return;
-            PendingRemarks.Insert(0, (text, "Admin", DateTime.Now));
+            PendingRemarks.Insert(0, (text, "Admin", AfisClock.Now));
             RemarkInput = string.Empty;
             StateHasChanged();
         }

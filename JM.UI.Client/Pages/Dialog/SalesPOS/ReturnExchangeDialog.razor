@@ -212,7 +212,7 @@
             }
             else
             {
-                var ageDays = (DateTime.Now.Date - OriginalSale.CreatedDate.Date).TotalDays;
+                var ageDays = (AfisClock.Now.Date - OriginalSale.CreatedDate.Date).TotalDays;
                 if (ageDays > days)
                     ExchangeBlockReason = $"This invoice is {ageDays:0} day(s) old. Exchange is allowed only within {days} day(s) of the invoice date ({store!.Name}).";
             }

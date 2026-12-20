@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Approval;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Approval
 {
@@ -38,11 +39,11 @@ namespace JM.UI.Service.Approval
 
             if (approvalWorkflow.Id == 0)
             {
-                approvalWorkflow.CreatedDate = DateTime.Now;
+                approvalWorkflow.CreatedDate = AfisClock.Now;
             }
             else
             {
-                approvalWorkflow.LastModifiedDate = DateTime.Now;
+                approvalWorkflow.LastModifiedDate = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.ApprovalWorkflowRepository.SaveUpdateApprovalWorkflow(approvalWorkflow);
@@ -112,7 +113,7 @@ namespace JM.UI.Service.Approval
             return new ApprovalWorkflowModelDTO
             {
                 IsActive = true,
-                CreatedDate = DateTime.Now,
+                CreatedDate = AfisClock.Now,
                 EntityType = "Profile",
                 TotalLevels = 1
             };

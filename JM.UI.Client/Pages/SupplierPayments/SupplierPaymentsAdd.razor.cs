@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.Stores;
+using JM.UI.Entities.Model.Stores;
 using JM.UI.Service.StoreAccess;
 using JM.UI.Entities.Model.SupplierPayments;
 using JM.UI.Entities.Model.Suppliers;
@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.SupplierPayments
 {
@@ -85,7 +86,7 @@ namespace JM.UI.Client.Pages.SupplierPayments
         protected bool IsPostDatedCheque =>
             PaymentMode == "Cheque"
             && PaymentModel.ChequeDate.HasValue
-            && PaymentModel.ChequeDate.Value.Date > DateTime.Today;
+            && PaymentModel.ChequeDate.Value.Date > AfisClock.Today;
 
         protected bool IsInsufficient =>
             !IsPostDatedCheque
@@ -134,7 +135,7 @@ namespace JM.UI.Client.Pages.SupplierPayments
             else
             {
                 var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-                PaymentModel.PaymentDate = DateTime.Today;
+                PaymentModel.PaymentDate = AfisClock.Today;
                 PaymentModel.PaymentMethod = "Cash";
                 PaymentModel.UserName = authState.User.Identity?.Name ?? "System";
                 PaymentModel.StoreId = CurrentStoreId;

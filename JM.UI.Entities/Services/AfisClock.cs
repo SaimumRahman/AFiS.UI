@@ -14,8 +14,13 @@ namespace JM.UI.Entities.Services
         /// <summary>Bangladesh is UTC+06:00 all year (no daylight saving).</summary>
         public static readonly TimeSpan DhakaOffset = TimeSpan.FromHours(6);
 
-        /// <summary>Exact current local (Bangladesh) date and time.</summary>
-        public static DateTime Now => DateTime.UtcNow + DhakaOffset;
+        /// <summary>
+        /// Exact current local (Bangladesh) date and time, as a wall-clock value
+        /// (Kind = Unspecified). The value is already the Dhaka clock, so it must
+        /// never carry a Utc kind: a Kind-aware converter or ToLocalTime would
+        /// otherwise shift it a second time.
+        /// </summary>
+        public static DateTime Now => DateTime.SpecifyKind(DateTime.UtcNow + DhakaOffset, DateTimeKind.Unspecified);
 
         /// <summary>Calendar date of the local clock (rolls over at midnight).</summary>
         public static DateTime Today => Now.Date;

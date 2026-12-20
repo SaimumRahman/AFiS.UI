@@ -44,7 +44,7 @@
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="FromBranchCode" Title="From" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="ToBranchCode" Title="To" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="Amount" Title="Amount" FormatString="{0:N2}" />
-                <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="SentDate" Title="Sent" FormatString="{0:dd-MMM-yyyy HH:mm}" />
+                <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="SentDate" Title="Sent" FormatString="{0:dd-MMM-yyyy hh:mm tt}" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Title="Action">
                     <Template Context="r">
                         @if (r.ToStoreId == CurrentStoreId || CanSelectAnyStore)
@@ -73,7 +73,7 @@
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="ToBranchCode" Title="To" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="Amount" Title="Amount" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="Status" Title="Status" />
-                <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="SentDate" Title="Sent" FormatString="{0:dd-MMM-yyyy HH:mm}" />
+                <RadzenDataGridColumn TItem="CashSwapRowDTO" Property="SentDate" Title="Sent" FormatString="{0:dd-MMM-yyyy hh:mm tt}" />
             </Columns>
         </RadzenDataGrid>
     </RadzenCard>

@@ -278,10 +278,19 @@
         private static DateTime BdTime(string utc)
         {
             if (string.IsNullOrWhiteSpace(utc)) return default;
-            return DateTime.TryParse(utc, null,
-                System.Globalization.DateTimeStyles.RoundtripKind, out var parsed)
-                ? parsed.ToUniversalTime().AddHours(6)
-                : default;
+            if (!DateTime.TryParse(utc, null,
+                System.Globalization.DateTimeStyles.RoundtripKind, out var parsed))
+                return default;
+
+            // The snapshot holds UTC values read from the database, which arrive
+            // without an offset: a naive value is UTC here, not host-local time.
+            var utcValue = parsed.Kind switch
+            {
+                DateTimeKind.Utc => parsed,
+                DateTimeKind.Local => parsed.ToUniversalTime(),
+                _ => DateTime.SpecifyKind(parsed, DateTimeKind.Utc)
+            };
+            return utcValue.AddHours(6);
         }
     }
 

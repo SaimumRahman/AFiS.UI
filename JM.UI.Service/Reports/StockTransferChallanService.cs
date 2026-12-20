@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using JM.UI.Entities.Model.Company;
 using JM.UI.Entities.Model.Transfer;
+using JM.UI.Entities.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -123,14 +124,14 @@ namespace JM.UI.Service.Reports
                                     {
                                         r.ConstantItem(90).Text("Print Date:").AlignRight();
                                         r.RelativeItem().PaddingLeft(6)
-                                            .Text(DateTime.Now.ToString("dd-MMM-yyyy"));
+                                            .Text(AfisClock.Now.ToString("dd-MMM-yyyy"));
                                     });
 
                                     right.Item().PaddingTop(2).Row(r =>
                                     {
                                         r.ConstantItem(90).Text("Print Time:").AlignRight();
                                         r.RelativeItem().PaddingLeft(6)
-                                            .Text(DateTime.Now.ToString("HH:mm:ss"));
+                                            .Text(AfisClock.Now.ToString("hh:mm:ss tt"));
                                     });
                                 });
                             });

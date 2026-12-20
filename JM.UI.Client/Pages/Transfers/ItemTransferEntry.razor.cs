@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Transfers
 {
@@ -124,7 +125,7 @@ namespace JM.UI.Client.Pages.Transfers
         private async Task InitializeTransfer()
         {
             Transfer = TransferService.CreateNewTransfer(companyId: 1, createdBy: 1);
-            Transfer.TransferDate = DateTime.Today;
+            Transfer.TransferDate = AfisClock.Today;
             TransferDetails = new List<TransferDetailDTO>();
             CurrentDetail = TransferService.CreateNewDetailLine();
             PreviewItems = new List<TransferPreviewRow>();
@@ -266,7 +267,7 @@ namespace JM.UI.Client.Pages.Transfers
                 Transfer.StoreId = requisition.FromStore;
                 Transfer.ToStoreId = requisition.ToStore;
                 Transfer.Comments = requisition.Remarks;
-                Transfer.TransferDate = DateTime.Today;
+                Transfer.TransferDate = AfisClock.Today;
 
                 PreviewItems = new List<TransferPreviewRow>();
 
@@ -988,7 +989,7 @@ namespace JM.UI.Client.Pages.Transfers
                     }
 
                     existingConfirmed.IssueQty = totalQty;
-                    existingConfirmed.UpdatedAt = DateTime.Now;
+                    existingConfirmed.UpdatedAt = AfisClock.Now;
                     await ItemsGrid.Reload();
 
                     notificationService.Notify(
@@ -1153,7 +1154,7 @@ namespace JM.UI.Client.Pages.Transfers
 
                     // Update qty in confirmed list
                     existingLine.IssueQty = totalQty;
-                    existingLine.UpdatedAt = DateTime.Now;
+                    existingLine.UpdatedAt = AfisClock.Now;
                     updatedCount++;
                     processedRows.Add(row);
                     continue;
@@ -1181,7 +1182,7 @@ namespace JM.UI.Client.Pages.Transfers
                 newLine.SerialNo = row.SerialNo;
                 newLine.CreatedRemarks = row.CreatedRemarks;
                 newLine.IsNewItem = row.IsNewItem;
-                newLine.CreatedAt = DateTime.Now;
+                newLine.CreatedAt = AfisClock.Now;
                 newLine.SalePrice = row.SalePrice;
 
                 TransferDetails.Add(newLine);
@@ -1350,7 +1351,7 @@ namespace JM.UI.Client.Pages.Transfers
                 CreatedRemarks = row.CreatedRemarks,
                 IsNewItem = row.IsNewItem,
                 SalePrice = row.SalePrice,
-                UpdatedAt = DateTime.Now
+                UpdatedAt = AfisClock.Now
             };
 
             if (idx >= 0)

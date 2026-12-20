@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Reporting_D;
+using JM.UI.Entities.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -52,7 +53,7 @@ public class CollectionSummaryReportPdfService
             col.Item().Row(r =>
             {
                 r.RelativeItem().Text($"Bills: {count}");
-                r.RelativeItem().AlignRight().Text($"Printed: {DateTime.Now:dd-MMM-yyyy HH:mm}   By: {printedBy}");
+                r.RelativeItem().AlignRight().Text($"Printed: {AfisClock.Now:dd-MMM-yyyy hh:mm tt}   By: {printedBy}");
             });
             col.Item().PaddingTop(4).LineHorizontal(0.5f);
         });
@@ -93,7 +94,7 @@ public class CollectionSummaryReportPdfService
                 {
                     idx++;
                     table.Cell().Text(idx.ToString());
-                    table.Cell().Text(row.CreatedDate.ToString("dd MMM yy HH:mm"));
+                    table.Cell().Text(row.CreatedDate.ToString("dd MMM yy hh:mm tt"));
                     table.Cell().Text(row.StoreCode);
                     table.Cell().Text(row.SourceType);
                     table.Cell().Text(row.RefNo);

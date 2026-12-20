@@ -1,6 +1,7 @@
 using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.InvRequisition;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.InvRequisition
 {
@@ -40,11 +41,11 @@ namespace JM.UI.Service.InvRequisition
 
             if (requisition.RequisitionID == 0)
             {
-                requisition.CreateOn = DateTime.Now;
+                requisition.CreateOn = AfisClock.Now;
             }
             else
             {
-                requisition.UpdateOn = DateTime.Now;
+                requisition.UpdateOn = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.InvRequisitionRepository.InsertUpdate(requisition);
@@ -109,8 +110,8 @@ namespace JM.UI.Service.InvRequisition
         {
             return new InvRequisitionMasterDTO
             {
-                RequisitionDate = DateTime.Today,
-                CreateOn = DateTime.Now,
+                RequisitionDate = AfisClock.Today,
+                CreateOn = AfisClock.Now,
                 Details = new List<InvRequisitionDetailDTO>()
             };
         }

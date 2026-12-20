@@ -17,7 +17,7 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" AlignItems="AlignItems.Center" Gap="0.5rem">
-                    <RadzenBadge Text="@($"Today: {Result.Items.Count(i => i.SentDate.Date == DateTime.Today)} Sent")" BadgeStyle="BadgeStyle.Light" />
+                    <RadzenBadge Text="@($"Today: {Result.Items.Count(i => i.SentDate.Date == AfisClock.Today)} Sent")" BadgeStyle="BadgeStyle.Light" />
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>

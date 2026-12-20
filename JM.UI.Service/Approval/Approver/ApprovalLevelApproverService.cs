@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Approval;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Approval.Approver
 {
@@ -47,12 +48,12 @@ namespace JM.UI.Service.Approval.Approver
 
             if (approver.Id == 0)
             {
-                approver.CreatedDate = DateTime.Now;
-                approver.AssignedDate = DateTime.Now;
+                approver.CreatedDate = AfisClock.Now;
+                approver.AssignedDate = AfisClock.Now;
             }
             else
             {
-                approver.LastModifiedDate = DateTime.Now;
+                approver.LastModifiedDate = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.ApprovalLevelApproverRepository.SaveUpdateApprovalLevelApprover(approver);
@@ -122,8 +123,8 @@ namespace JM.UI.Service.Approval.Approver
             return new ApprovalLevelApproverModelDTO
             {
                 IsActive = true,
-                AssignedDate = DateTime.Now,
-                CreatedDate = DateTime.Now,
+                AssignedDate = AfisClock.Now,
+                CreatedDate = AfisClock.Now,
                 ApproverOrder = 1
             };
         }

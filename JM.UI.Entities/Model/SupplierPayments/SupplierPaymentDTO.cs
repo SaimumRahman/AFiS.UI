@@ -1,11 +1,12 @@
 using System;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Entities.Model.SupplierPayments
 {
     public class SupplierPaymentDTO
     {
         public int Id { get; set; }
-        public DateTime PaymentDate { get; set; } = DateTime.Now;
+        public DateTime PaymentDate { get; set; } = AfisClock.Now;
         public int SupplierId { get; set; }
         public int StoreId { get; set; }
 

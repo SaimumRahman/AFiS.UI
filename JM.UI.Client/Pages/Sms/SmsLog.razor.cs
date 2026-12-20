@@ -9,6 +9,7 @@ using Radzen.Blazor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Sms
 {
@@ -37,8 +38,8 @@ namespace JM.UI.Client.Pages.Sms
             CurrentStoreId = await GetLocalStorageInt("StoreId");
             await ResolveStoreSelectionPermission();
             await LoadStores();
-            ToDate = DateTime.Today;
-            FromDate = DateTime.Today.AddDays(-7);
+            ToDate = AfisClock.Today;
+            FromDate = AfisClock.Today.AddDays(-7);
             await LoadLog();
         }
 
@@ -99,8 +100,8 @@ namespace JM.UI.Client.Pages.Sms
 
         protected async Task ClearFilters()
         {
-            FromDate = DateTime.Today.AddDays(-7);
-            ToDate = DateTime.Today;
+            FromDate = AfisClock.Today.AddDays(-7);
+            ToDate = AfisClock.Today;
             SearchText = string.Empty;
             if (CanSelectAnyStore) SelectedStoreIds = StoreList.Select(s => s.Id).ToList();
             else if (CurrentStoreId > 0) SelectedStoreIds = new List<int> { CurrentStoreId };

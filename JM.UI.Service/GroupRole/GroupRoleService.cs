@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.GroupRole;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.GroupRole
 {
@@ -47,7 +48,7 @@ namespace JM.UI.Service.GroupRole
 
             if (groupRole.GroupId == 0)
             {
-                groupRole.CreatedAt = DateTime.Now;
+                groupRole.CreatedAt = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.GroupRoleRepository.SaveUpdateGroupRole(groupRole);
@@ -95,7 +96,7 @@ namespace JM.UI.Service.GroupRole
         {
             return new GroupRoleDTO
             {
-                CreatedAt = DateTime.Now,
+                CreatedAt = AfisClock.Now,
                 IsSystem = false
             };
         }

@@ -1,4 +1,4 @@
-﻿using JM.UI.Client.Pages.Dialog.Discount;
+using JM.UI.Client.Pages.Dialog.Discount;
 using JM.UI.Entities.Model.Colors;
 using JM.UI.Entities.Model.Discount;
 using JM.UI.Entities.Model.Designs;
@@ -14,6 +14,7 @@ using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
 using Radzen;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Discount;
 
@@ -746,7 +747,7 @@ public partial class DiscountManagerAddComponent : AddEditPageBase
                     DiscountTypeId = typeId,
                     DiscountTypeName = typeName,
                     CurrentSalePrice = salePrice,
-                    CreatedDate = Campaign.CreatedDate == default ? DateTime.Now : Campaign.CreatedDate
+                    CreatedDate = Campaign.CreatedDate == default ? AfisClock.Now : Campaign.CreatedDate
                 });
             }
         }

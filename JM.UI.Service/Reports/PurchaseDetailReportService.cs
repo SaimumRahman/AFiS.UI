@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Reports;
 
@@ -97,7 +98,7 @@ public class PurchaseDetailReportService
                 {
                     text.DefaultTextStyle(x => x.FontSize(7).FontColor(GreyDarken1));
                     text.Span("Print Date & Time: ").Bold();
-                    text.Span($"{DateTime.Now:dd-MMM-yyyy hh.mmtt}");
+                    text.Span($"{AfisClock.Now:dd-MMM-yyyy hh.mmtt}");
                 });
 
                 row.RelativeItem().AlignRight().Text(text =>

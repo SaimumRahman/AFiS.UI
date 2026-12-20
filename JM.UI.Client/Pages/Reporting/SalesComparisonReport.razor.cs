@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Reporting;
 
@@ -66,7 +67,7 @@ public partial class SalesComparisonReportComponent : PosComponentBase
 
         await LoadStores();
         // Default range: current year, month view.
-        var now = DateTime.Now;
+        var now = AfisClock.Now;
         FromDate = new DateTime(now.Year, 1, 1);
         ToDate = new DateTime(now.Year, 12, 31);
     }
@@ -236,7 +237,7 @@ public partial class SalesComparisonReportComponent : PosComponentBase
                 FromDate, ToDate, ReportType == "month" ? "Month Range" : "Date Range",
                 await ResolvePrintedByAsync());
 
-            var fileName = $"SalesComparison_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            var fileName = $"SalesComparison_{AfisClock.Now:yyyyMMdd_HHmmss}.pdf";
             await JS.InvokeVoidAsync("downloadFileFromBytes", fileName, "application/pdf", pdfBytes);
 
             notificationService.Notify(NotificationSeverity.Success, "Success",

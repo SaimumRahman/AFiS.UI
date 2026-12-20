@@ -1,10 +1,11 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Items;
 using JM.UI.Entities.Model.Transfer;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Transfer
 {
@@ -40,7 +41,7 @@ namespace JM.UI.Service.Transfer
             if (!validation.IsValid)
                 return new ResponseResult { IsSuccessStatus = false, Message = validation.ErrorMessage };
 
-            transfer.CreatedAt = DateTime.Now;
+            transfer.CreatedAt = AfisClock.Now;
 
             return await _repositoryUnitOfWork.TransferRepository.SaveUpdateTransfer(transfer);
         }
@@ -105,12 +106,12 @@ namespace JM.UI.Service.Transfer
         {
             return new TransferMasterDTO
             {
-                TransferDate = DateTime.Today,
+                TransferDate = AfisClock.Today,
                 IsCompleted = 0,
                 ReceiveStatusId = 1,
                 CompanyID = companyId,
                 CreatedBy = createdBy,
-                CreatedAt = DateTime.Now,
+                CreatedAt = AfisClock.Now,
                 Details = new List<TransferDetailDTO> { CreateNewDetailLine() }
             };
         }

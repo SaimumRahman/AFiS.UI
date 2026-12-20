@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Stock;
 
@@ -32,8 +33,8 @@ public partial class ItemStatementComponent : PosComponentBase
     protected override async Task OnInitializedAsync()
     {
         await TokenService.InitializeTokenAsync();
-        FromDate = DateTime.Today.AddMonths(-1);
-        ToDate = DateTime.Today;
+        FromDate = AfisClock.Today.AddMonths(-1);
+        ToDate = AfisClock.Today;
     }
 
     protected async Task LoadStatement()
@@ -66,8 +67,8 @@ public partial class ItemStatementComponent : PosComponentBase
 
     protected async Task ClearFilters()
     {
-        FromDate = DateTime.Today.AddMonths(-1);
-        ToDate = DateTime.Today;
+        FromDate = AfisClock.Today.AddMonths(-1);
+        ToDate = AfisClock.Today;
         BaseBarcode = string.Empty;
         Statement = new ItemStatementDTO();
     }
@@ -96,7 +97,7 @@ public partial class ItemStatementComponent : PosComponentBase
             catch { }
 
             var pdfBytes = ItemStatementPdfService.Generate(Statement, FromDate, ToDate, printedBy);
-            var fileName = $"ItemStatement_{Statement.BaseBarcode}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            var fileName = $"ItemStatement_{Statement.BaseBarcode}_{AfisClock.Now:yyyyMMdd_HHmmss}.pdf";
             await JS.InvokeVoidAsync("downloadFileFromBytes", fileName, "application/pdf", pdfBytes);
 
             notificationService.Notify(NotificationSeverity.Success, "Success",
@@ -131,7 +132,7 @@ public partial class ItemStatementComponent : PosComponentBase
 
         rows.Add(new ItemStatementTxnRow
         {
-            Date = size.Transactions.Count > 0 ? size.Transactions[0].Date : (FromDate ?? DateTime.Today),
+            Date = size.Transactions.Count > 0 ? size.Transactions[0].Date : (FromDate ?? AfisClock.Today),
             Description = "Opening Balance",
             BranchDelta = openingDelta,
             RunningTotal = size.TotalOpening,

@@ -26,7 +26,7 @@
             <RadzenIcon Icon="person" Style="font-size:2.2rem; color:var(--rz-primary);" />
             <div>
                 <div class="cv-name">@Customer.Name</div>
-                <div class="cv-id">CUS-@((Customer.CreatedDate.HasValue ? Customer.CreatedDate.Value.Year : DateTime.Now.Year))-@Customer.Id</div>
+                <div class="cv-id">CUS-@((Customer.CreatedDate.HasValue ? Customer.CreatedDate.Value.Year : AfisClock.Now.Year))-@Customer.Id</div>
             </div>
             <RadzenBadge Text="@Customer.Status" BadgeStyle="@(Customer.Status == "Active" ? BadgeStyle.Success : BadgeStyle.Light)" Style="margin-left:auto;" />
         </div>
@@ -69,8 +69,8 @@
 
         <div class="cv-section">Audit</div>
         <div class="cv-grid">
-            <div class="cv-row"><span class="cv-label">Created</span><span class="cv-value">@(Customer.CreatedDate.HasValue ? Customer.CreatedDate.Value.ToString("dd-MMM-yyyy HH:mm") : "N/A")</span></div>
-            <div class="cv-row"><span class="cv-label">Last Modified</span><span class="cv-value">@(Customer.LastModifiedDate != default ? Customer.LastModifiedDate.ToString("dd-MMM-yyyy HH:mm") : "N/A")</span></div>
+            <div class="cv-row"><span class="cv-label">Created</span><span class="cv-value">@(Customer.CreatedDate.HasValue ? Customer.CreatedDate.Value.ToString("dd-MMM-yyyy hh:mm tt") : "N/A")</span></div>
+            <div class="cv-row"><span class="cv-label">Last Modified</span><span class="cv-value">@(Customer.LastModifiedDate != default ? Customer.LastModifiedDate.ToString("dd-MMM-yyyy hh:mm tt") : "N/A")</span></div>
         </div>
 
         <div class="cv-actions">

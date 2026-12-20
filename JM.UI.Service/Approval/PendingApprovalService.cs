@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Approval;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Approval
 {
@@ -61,11 +62,11 @@ namespace JM.UI.Service.Approval
 
             if (pendingApproval.PendingApprovalID == 0)
             {
-                pendingApproval.CreatedDate = DateTime.Now;
+                pendingApproval.CreatedDate = AfisClock.Now;
             }
             else
             {
-                pendingApproval.LastModifiedDate = DateTime.Now;
+                pendingApproval.LastModifiedDate = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork

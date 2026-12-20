@@ -47,7 +47,7 @@
                 <!-- Customer Id -->
                 <RadzenDataGridColumn TItem="CustomerDetailsDTO" Property="Id" Title="Customer Id" Width="150px" Frozen="true" TextAlign="TextAlign.Center">
                     <Template Context="item">
-                        <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Text="@($"CUS-{(item.CreatedDate.HasValue ? item.CreatedDate.Value.Year : DateTime.Now.Year)}-{item.Id}")" />
+                        <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Text="@($"CUS-{(item.CreatedDate.HasValue ? item.CreatedDate.Value.Year : AfisClock.Now.Year)}-{item.Id}")" />
                     </Template>
                 </RadzenDataGridColumn>
 

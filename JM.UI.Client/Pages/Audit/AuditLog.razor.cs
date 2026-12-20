@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Audit
 {
@@ -32,8 +33,8 @@ namespace JM.UI.Client.Pages.Audit
         protected override async Task OnInitializedAsync()
         {
             await TokenService.InitializeTokenAsync();
-            ToDate = DateTime.Today;
-            FromDate = DateTime.Today.AddDays(-7);
+            ToDate = AfisClock.Today;
+            FromDate = AfisClock.Today.AddDays(-7);
             await LoadLog();
         }
 

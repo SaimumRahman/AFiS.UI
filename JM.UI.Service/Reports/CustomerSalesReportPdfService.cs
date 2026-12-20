@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Reports;
 
@@ -547,7 +548,7 @@ public class CustomerSalesReportPdfService
                        .FontSize(7.5f).FontColor(GreyDarken1);
 
                     col.Item().AlignCenter()
-                       .Text($"Print Date: {DateTime.Now:dd-MMM-yyyy hh.mmtt}")
+                       .Text($"Print Date: {AfisClock.Now:dd-MMM-yyyy hh.mmtt}")
                        .FontSize(7.5f).FontColor(GreyDarken1);
                 });
             });
@@ -612,7 +613,7 @@ public class CustomerSalesReportPdfService
             {
                 text.DefaultTextStyle(x => x.FontSize(7).FontColor(GreyDarken1));
                 text.Span("Print Date & Time: ").Bold();
-                text.Span($"{DateTime.Now:dd-MMM-yyyy hh.mmtt}");
+                text.Span($"{AfisClock.Now:dd-MMM-yyyy hh.mmtt}");
             });
 
             row.RelativeItem().AlignCenter().Text(text =>

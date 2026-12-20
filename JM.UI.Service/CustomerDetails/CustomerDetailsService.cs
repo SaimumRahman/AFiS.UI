@@ -4,6 +4,7 @@ using JM.UI.Entities.Model.CustomerDetails;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.CustomerDetails
 {
@@ -59,14 +60,14 @@ namespace JM.UI.Service.CustomerDetails
 
             if (customer.Id == 0)
             {
-                customer.CreatedDate = DateTime.Now;
+                customer.CreatedDate = AfisClock.Now;
                 if (customer.MemberTypeId == null) customer.MemberTypeId = 2; // General
                 if (string.IsNullOrWhiteSpace(customer.Status)) customer.Status = "Active";
                 if (string.IsNullOrWhiteSpace(customer.DefaultAddressType)) customer.DefaultAddressType = "Home";
             }
             else
             {
-                customer.LastModifiedDate = DateTime.Now;
+                customer.LastModifiedDate = AfisClock.Now;
             }
 
             // Build the single Address field from the default address for backward compat
@@ -140,7 +141,7 @@ namespace JM.UI.Service.CustomerDetails
         {
             return new CustomerDetailsDTO
             {
-                CreatedDate = DateTime.Now,
+                CreatedDate = AfisClock.Now,
                 Status = "Active",
                 DefaultAddressType = "Home",
                 MemberTypeId = 2

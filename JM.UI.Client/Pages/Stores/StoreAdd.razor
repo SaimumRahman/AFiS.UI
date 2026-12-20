@@ -304,7 +304,7 @@
                                     <RadzenColumn Size="12" SizeMD="3">
                                         <RadzenStack Gap="0.25rem">
                                             <RadzenLabel Text="Created Date" />
-                                            <RadzenTextBox Value="@Store.CreatedOn.ToString("dd MMM yyyy HH:mm")"
+                                            <RadzenTextBox Value="@Store.CreatedOn.ToString("dd MMM yyyy hh:mm tt")"
                                                            Disabled="true"
                                                            Style="width: 100%;" />
                                         </RadzenStack>
@@ -320,7 +320,7 @@
                                     <RadzenColumn Size="12" SizeMD="3">
                                         <RadzenStack Gap="0.25rem">
                                             <RadzenLabel Text="Modified Date" />
-                                            <RadzenTextBox Value="@(Store.ModifiedOn?.ToString("dd MMM yyyy HH:mm") ?? "N/A")"
+                                            <RadzenTextBox Value="@(Store.ModifiedOn?.ToString("dd MMM yyyy hh:mm tt") ?? "N/A")"
                                                            Disabled="true"
                                                            Style="width: 100%;" />
                                         </RadzenStack>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Entities.Model.Stock;
 
@@ -61,7 +62,7 @@ public class StockLedgerCampaign
     {
         get
         {
-            var days = (EndDate.Date - DateTime.Now.Date).Days;
+            var days = (EndDate.Date - AfisClock.Now.Date).Days;
             return days < 0 ? 0 : days;
         }
     }

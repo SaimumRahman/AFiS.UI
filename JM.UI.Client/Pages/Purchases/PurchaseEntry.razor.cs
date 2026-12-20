@@ -1,4 +1,4 @@
-﻿using JM.UI.Client.Pages.Dialog;
+using JM.UI.Client.Pages.Dialog;
 using JM.UI.Entities.Model.Colors;
 using JM.UI.Entities.Model.Designs;
 using JM.UI.Entities.Model.Groups;
@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Purchases
 {
@@ -343,8 +344,8 @@ protected bool IsProcessing { get; set; } = false;
                 {
                     SupplierId = draft.SupplierId,
                     StoreId = draft.StoreId,
-                    PurchaseDate = DateTime.Now,
-                    BillDate = draft.BillDate ?? draft.PurchaseDate ?? DateTime.Now,
+                    PurchaseDate = AfisClock.Now,
+                    BillDate = draft.BillDate ?? draft.PurchaseDate ?? AfisClock.Now,
                     BillInvoiceNumber = draft.BillInvoiceNumber,
                     BillInvoiceName = draft.BillInvoiceName,
                     IsVatIncluded = draft.IsVatIncluded,
@@ -1821,7 +1822,7 @@ protected bool IsProcessing { get; set; } = false;
                     PaidAmount = Purchase.PaidAmount,
                     DueAmount = Purchase.DueAmount,
                     Remarks = Purchase.Remarks,
-                    CreatedDate = DateTime.Now,
+                    CreatedDate = AfisClock.Now,
                     CreatedBy = 1,
                     IsActive = true
                 };

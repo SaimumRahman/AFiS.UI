@@ -2,6 +2,7 @@ using JM.UI.Entities.Model.SalesPOS;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Reports;
 
@@ -143,7 +144,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
 
         InfoRow("Invoice No:", sale.InvoiceNo ?? "");
         InfoRow("Served by:", servedBy);
-        InfoRow("Date:", sale.SalesDate != default ? sale.SalesDate.ToString("dd/MM/yyyy hh:mm tt") : DateTime.Now.ToString("dd/MM/yyyy hh:mm tt"));
+        InfoRow("Date:", sale.SalesDate != default ? sale.SalesDate.ToString("dd/MM/yyyy hh:mm tt") : AfisClock.Now.ToString("dd/MM/yyyy hh:mm tt"));
 
         // A booking that has been converted into a sale keeps its origin on the
         // invoice, so the customer can tie the final bill back to the booking.
@@ -270,7 +271,8 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
                 name = $"Account #{p.TransactionTypeId}";
 
             var refNo = string.IsNullOrWhiteSpace(p.TransactionNo) ? "" : $" ({p.TransactionNo})";
-            var paidOnLocal = p.CreatedDate?.ToLocalTime();
+            // The API already sends the Bangladesh wall clock, so no ToLocalTime().
+            var paidOnLocal = p.CreatedDate;
             col.Item().Row(row =>
             {
                 // Payment method on top, paid date/time underneath, amount right aligned.
