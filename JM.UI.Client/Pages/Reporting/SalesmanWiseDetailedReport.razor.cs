@@ -237,7 +237,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
     {
         if (!Rows.Any())
         {
-            notificationService.Notify(NotificationSeverity.Warning, "No Data", "There are no sales records to print.");
+            notificationService.Notify(NotificationSeverity.Warning, "No Data", "There are no sales or booking records to print.");
             return;
         }
 
@@ -274,7 +274,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
     {
         if (!Salesmen.Any())
         {
-            notificationService.Notify(NotificationSeverity.Warning, "No Data", "There are no sales records to download.");
+            notificationService.Notify(NotificationSeverity.Warning, "No Data", "There are no sales or booking records to download.");
             return;
         }
 
