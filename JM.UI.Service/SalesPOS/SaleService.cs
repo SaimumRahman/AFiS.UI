@@ -47,9 +47,9 @@ namespace JM.UI.Service.SalesPOS
                 };
             }
 
-            if (string.IsNullOrEmpty(sale.InvoiceNo))
-                sale.InvoiceNo = await GetNewInvoiceNo(sale.StoreId ?? 0, sale.CreatedDate);
-
+            // Invoice numbering is owned by the API: the number is allocated at save
+            // time inside the sale transaction (and never for a held draft), so this
+            // client-side prefetch only used to consume sequence numbers.
             var rawNet = CalculateNetAmount(sale);
             var paisaDiscount = Math.Round(rawNet - Math.Floor(rawNet), 2);
             sale.NetAmount = Math.Floor(rawNet);

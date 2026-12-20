@@ -535,7 +535,12 @@
                                         ShowPagingSummary="true"
                                         PagingSummaryFormat="Displaying page {0} of {1} (total {2} records)">
                             <Columns>
-                                <RadzenDataGridColumn TItem="SaleSummaryDTO" Property="InvoiceNo" Title="Invoice No" Width="120" />
+                                <RadzenDataGridColumn TItem="SaleSummaryDTO" Property="InvoiceNo" Title="Invoice No" Width="120">
+                                    <Template Context="inv">
+                                        @* A held draft has no invoice number until it is converted. *@
+                                        <span>@(string.IsNullOrWhiteSpace(inv.InvoiceNo) ? $"DRAFT-{inv.SaleMasterId}" : inv.InvoiceNo)</span>
+                                    </Template>
+                                </RadzenDataGridColumn>
                                 @* A system-group user sees every store's rows, so the branch is shown. *@
                                 <RadzenDataGridColumn TItem="SaleSummaryDTO" Title="Store" Width="120" Sortable="false">
                                     <Template Context="inv">

@@ -225,7 +225,9 @@ namespace JM.UI.Client.Pages.SalesPOS
             CurrentUserName = await GetLocalStorageUserName();
             await LoadInvoiceDiscountLimit();
             await LoadSystemGroupFlag();
-            Sale.InvoiceNo = await _serviceUnitOfWork.SaleService.GetNewInvoiceNo(Sale.StoreId ?? 0);
+            // No invoice number is fetched here: the number is allocated by the API
+            // at save time, inside the sale transaction. Fetching one on page load
+            // consumed a sequence number for every visit and every cart reset.
             await LoadEmployeesByStore();
             await CheckCounterAssignment();
         }
@@ -652,7 +654,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // an unpaid invoice.
                 notificationService.Notify(NotificationSeverity.Info, "Editing",
                     invoice.IsDraft == true
-                        ? $"Draft {sale.InvoiceNo} loaded for editing"
+                        ? $"Draft {(string.IsNullOrWhiteSpace(sale.InvoiceNo) ? "#" + sale.SaleMasterId : sale.InvoiceNo)} loaded for editing"
                         : $"Invoice {sale.InvoiceNo} loaded for editing", 3000);
             }
             catch (Exception ex)
@@ -1608,7 +1610,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                 if (Sale.IsDraft == true)
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Draft Saved",
-                        $"Draft {Sale.InvoiceNo} saved. No invoice was printed.", 4000);
+                        "Draft saved. No invoice was printed.", 4000);
                 }
                 else
                 {
@@ -2005,8 +2007,10 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                 if (result.IsSuccessStatus)
                 {
                     // Intentionally no invoice download here: a draft is not an issued sale.
+                    // A draft does not consume an invoice number; the number is assigned
+                    // when the draft is converted into an invoice or booking.
                     notificationService.Notify(NotificationSeverity.Success, "Draft Saved",
-                        $"Draft saved as Invoice: {Sale.InvoiceNo}", 4000);
+                        "Draft saved. It will receive an invoice number when converted.", 4000);
                     await ResetForNewSale();
                 }
                 else
@@ -2038,7 +2042,7 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                 Sale.StoreId = lastStoreId > 0 ? lastStoreId : Stores.FirstOrDefault()?.Id;
                 Sale.ShiftId = lastShiftId > 0 ? lastShiftId : Shifts.FirstOrDefault()?.Id;
                 Sale.CreatedBy = await GetLocalStorageInt("UserId");
-                Sale.InvoiceNo = await _serviceUnitOfWork.SaleService.GetNewInvoiceNo(Sale.StoreId ?? 0);
+                // The invoice number is assigned server-side when the cart is saved.
                 if (CartGrid != null)
                     await CartGrid.Reload();
             }
