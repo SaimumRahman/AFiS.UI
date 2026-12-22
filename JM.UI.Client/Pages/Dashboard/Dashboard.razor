@@ -47,9 +47,12 @@
                 <span style="font-size:14px;color:#6B6366">@CurrentDateLabel Â· Management view Â· @(SelectedStoreId == null ? "all branches" : Stores.FirstOrDefault(s => s.Id == SelectedStoreId)?.Name)</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-                <RadzenDropDown @bind-Value="SelectedStoreId" Data="@Stores" TextProperty="Name" ValueProperty="Id"
-                                AllowClear="true" Placeholder="All branches" Style="min-width:200px"
-                                Change="@OnBranchChanged" />
+                <div class="dashboard-branch-picker">
+                    <RadzenDropDown @bind-Value="SelectedStoreId" Data="@Stores" TextProperty="Name" ValueProperty="Id"
+                                    AllowClear="@CanSelectAnyStore" Placeholder="All branches" Style="min-width:200px"
+                                    Disabled="@(!CanSelectAnyStore)"
+                                    Change="@OnBranchChanged" />
+                </div>
                 <div style="display:flex;border:1px solid #D6D0CD;border-radius:8px;overflow:hidden;background:#fff">
                     <RadzenButton Text="Today" ButtonStyle="@(Period == "Today" ? ButtonStyle.Dark : ButtonStyle.Light)" Size="ButtonSize.Medium" Click="@(() => OnPeriodChanged("Today"))" Style="border:0;border-radius:0" />
                     <RadzenButton Text="7 days" ButtonStyle="@(Period == "7d" ? ButtonStyle.Dark : ButtonStyle.Light)" Size="ButtonSize.Medium" Click="@(() => OnPeriodChanged("7d"))" Style="border:0;border-radius:0" />
