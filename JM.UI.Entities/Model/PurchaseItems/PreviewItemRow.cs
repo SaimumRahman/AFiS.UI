@@ -9,6 +9,7 @@ namespace JM.UI.Entities.Model.PurchaseItems
         public int ItemId { get; set; }
         public string ItemName { get; set; } = string.Empty;
         public string Barcode { get; set; } = string.Empty;
+        public string? OldBarcode { get; set; }
         public int? ColorId { get; set; }
         public string ColorName { get; set; } = string.Empty;
         public int? SizeId { get; set; }
@@ -34,6 +35,7 @@ namespace JM.UI.Entities.Model.PurchaseItems
         public string ImageBase64 { get; set; } 
         public bool IsSaleable { get; set; } = true;
         public bool IsConsume { get; set; }
+        public bool IsRawMaterial { get; set; }
         public bool IsNewItem { get; set; }
         public bool CountStockByColor { get; set; }
         public bool CountStockBySize { get; set; }

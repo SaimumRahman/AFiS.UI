@@ -2,6 +2,7 @@ using JM.Infrastructure.Models;
 using JM.UI.Entities.Model.DailyExpense;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Service.Reports;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -12,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.DailyExpense
 {
@@ -21,6 +23,7 @@ namespace JM.UI.Client.Pages.DailyExpense
         private const int BusinessDayCutOffHour = 6;
 
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
         [Inject] public IJSRuntime JS { get; set; } = default!;
         [Inject] public DailyExpensePostReportService DailyExpensePostReportService { get; set; } = default!;
 
@@ -39,6 +42,7 @@ namespace JM.UI.Client.Pages.DailyExpense
 
         protected DateTime BusinessDay { get; set; } = CurrentBusinessDay();
         protected int? SelectedStoreId { get; set; }
+        protected bool CanSelectAnyStore { get; set; }
         protected int UserId { get; set; }
         protected bool IsLoading { get; set; }
         protected bool IsPosting { get; set; }
@@ -60,7 +64,7 @@ namespace JM.UI.Client.Pages.DailyExpense
         /// </summary>
         private static DateTime CurrentBusinessDay()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = AfisClock.Now;
             return now.TimeOfDay < TimeSpan.FromHours(BusinessDayCutOffHour)
                 ? now.Date.AddDays(-1)
                 : now.Date;
@@ -70,7 +74,8 @@ namespace JM.UI.Client.Pages.DailyExpense
         {
             await TokenService.InitializeTokenAsync();
             UserId = await GetLocalStorageInt("UserId");
-            await LoadStores();
+            int userStoreId = await GetLocalStorageInt("StoreId");
+            await LoadStores(userStoreId);
             await LoadExpenses();
         }
 
@@ -93,11 +98,16 @@ namespace JM.UI.Client.Pages.DailyExpense
             return 0;
         }
 
-        private async Task LoadStores()
+        private async Task LoadStores(int userStoreId)
         {
             try
             {
-                Stores = (await _serviceUnitOfWork.StoreService.GetStores())?.ToList() ?? new List<StoreDTO>();
+                // Branch access rule: system-group users see every store, others only
+                // the store they are signed in to.
+                var access = await StoreAccess.ResolveAsync(UserId, userStoreId);
+                CanSelectAnyStore = access.CanSelectAnyStore;
+                Stores = access.AccessibleStores.ToList();
+                if (!CanSelectAnyStore) SelectedStoreId = userStoreId;
             }
             catch (Exception ex)
             {

@@ -192,23 +192,12 @@
             Console.WriteLine("═══════════════════════════════════");
             Console.WriteLine("🔓 Attempting logout...");
 
-            // Clear token using TokenService
+            // T3.3: single logout path
             await tokenService.ClearTokenAsync();
 
-            Console.WriteLine("✅ Token cleared successfully");
-
-            // Clear all session storage
-            await sessionStorage.DeleteAsync("UserId");
-            await sessionStorage.DeleteAsync("UserInfo");
-            await sessionStorage.DeleteAsync("CompanyId");
-
-            Console.WriteLine("✅ All session data cleared");
-
-            // Notify authentication state changed
             if (AuthStateProvider is CustomAuthenticationStateProvider customAuthProvider)
             {
                 customAuthProvider.NotifyUserLogout();
-                Console.WriteLine("✅ Authentication state updated");
             }
 
             Console.WriteLine("✅ Logout successful!");

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Entities.Model.Stock;
 
@@ -61,7 +62,7 @@ public class StockLedgerCampaign
     {
         get
         {
-            var days = (EndDate.Date - DateTime.Now.Date).Days;
+            var days = (EndDate.Date - AfisClock.Now.Date).Days;
             return days < 0 ? 0 : days;
         }
     }
@@ -92,6 +93,14 @@ public class StockLedgerPivotRow
     public string Barcode { get; set; } = string.Empty;
     public string ItemName { get; set; } = string.Empty;
     public decimal SalePrice { get; set; }
+
+    public string? ImageBase64 { get; set; }
+    public string? OldBarcode { get; set; }
+    public string? Features { get; set; }
+
+    /// <summary>Purchase price and unit, shown by the product information dialog.</summary>
+    public decimal? PurchasePrice { get; set; }
+    public string? UnitName { get; set; }
 
     public string GroupName { get; set; } = string.Empty;
     public string SubGroupName { get; set; } = string.Empty;

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Reporting;
 
@@ -29,7 +30,7 @@ public partial class AccountingTrialBalanceComponent : PosComponentBase
     {
         await TokenService.InitializeTokenAsync();
         FromDate = AccountingReportOptions.CurrentFiscalYearStart();
-        ToDate = DateTime.Today;
+        ToDate = AfisClock.Today;
         await LoadReport();
     }
 

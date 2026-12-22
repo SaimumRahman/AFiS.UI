@@ -13,6 +13,7 @@ namespace JM.UI.Service.GroupRoutePermission
         Task<List<GroupRoutePermissionModelDTO?>> GetGroupRoutePermissionByGroupId(int groupId);
         Task<IEnumerable<GroupRoutePermissionModelDTO>> GetGroupRoutePermissions();
         Task<ResponseResult> SaveUpdateGroupRoutePermission(GroupRoutePermissionModelDTO permission);
+        Task<ResponseResult> BulkSaveGroupRoutePermission(int groupId, List<int> routeIds);
         Task<(bool IsValid, string ErrorMessage)> ValidateGroupRoutePermission(GroupRoutePermissionModelDTO permission);
         Task<List<GroupRoutePermissionModelDTO?>> GetRouteListByGroupId(int groupId);
         Task<List<GroupRoutePermissionModelDTO?>> GetRouteListByUserId(int userId);

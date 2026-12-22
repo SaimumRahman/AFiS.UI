@@ -1,4 +1,4 @@
-﻿using JM.UI.DataService.DAL.GroupActionPermission;
+using JM.UI.DataService.DAL.GroupActionPermission;
 using JM.UI.DataService.DAL.StockOpenings;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Service.Accounting;
@@ -26,7 +26,11 @@ using JM.UI.Service.Groups;
 using JM.UI.Service.Coupon;
 using JM.UI.Service.CustomerDetails;
 using JM.UI.Service.DailyExpense;
+using JM.UI.Service.Treasury;
+using JM.UI.Service.Dashboard;
 using JM.UI.Service.CounterClosing;
+using JM.UI.Service.Sms;
+using JM.UI.Service.Audit;
 using JM.UI.Service.Discount;
 using JM.UI.Service.ItemBrand;
 using JM.UI.Service.ItemCatalogue;
@@ -45,6 +49,7 @@ using JM.UI.Service.Purchases;
 using JM.UI.Service.Routes;
 using JM.UI.Service.Shift;
 using JM.UI.Service.Sizes;
+using JM.UI.Service.Todo;
 using JM.UI.Service.Stock;
 using JM.UI.Service.StockReport;
 using JM.UI.Service.Stores;
@@ -111,6 +116,7 @@ namespace JM.UI.Service.UnitOfWork
         public ICurrentStockReportService CurrentStockReportService { get; private set; }
         public ITransferService TransferService { get; private set; }
         public IStockService StockService { get; private set; }
+        public ITodoService TodoService { get; private set; }
         public IBarcodePrintConfigService BarcodePrintConfigService { get; private set; }
         public IMembershipTypeService MembershipTypeService { get; private set; }
         public ICustomerDetailsService CustomerDetailsService { get; private set; }
@@ -122,7 +128,12 @@ namespace JM.UI.Service.UnitOfWork
         public ISaleService SaleService { get; private set; }
         public IReportingService ReportingService { get; private set; }
         public IDailyExpenseService DailyExpenseService { get; private set; }
+        public ITreasuryService TreasuryService { get; private set; }
+        public IDashboardService DashboardService { get; private set; }
         public ICounterClosingService CounterClosingService { get; private set; }
+        public ISmsSettingsService SmsSettingsService { get; private set; }
+        public ISmsLogService SmsLogService { get; private set; }
+        public IAuditLogService AuditLogService { get; private set; }
 
         public ServiceUnitOfWork(IRepositoryUnitOfWork repoUow) 
         {
@@ -172,6 +183,7 @@ namespace JM.UI.Service.UnitOfWork
             CurrentStockReportService = new CurrentStockReportService(_repoUow);
             TransferService = new TransferService(_repoUow);
             StockService = new StockService(_repoUow);
+            TodoService = new TodoService(_repoUow.TodoRepository);
             BarcodePrintConfigService = new BarcodePrintConfigService(_repoUow);
             MembershipTypeService = new MembershipTypeService(_repoUow);
             CustomerDetailsService = new CustomerDetailsService(_repoUow);
@@ -183,7 +195,12 @@ namespace JM.UI.Service.UnitOfWork
             SaleService = new SaleService(_repoUow);
             ReportingService = new ReportingService(_repoUow);
             DailyExpenseService = new DailyExpenseService(_repoUow);
+            TreasuryService = new TreasuryService(_repoUow.TreasuryRepository);
+            DashboardService = new DashboardService(_repoUow.DashboardRepository);
             CounterClosingService = new CounterClosingService(_repoUow);
+            SmsSettingsService = new SmsSettingsService(_repoUow);
+            SmsLogService = new SmsLogService(_repoUow);
+            AuditLogService = new AuditLogService(_repoUow);
         }
         public void Dispose()
         {

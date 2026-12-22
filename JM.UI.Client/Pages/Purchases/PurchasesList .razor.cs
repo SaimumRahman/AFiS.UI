@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 public partial class PurchaseListComponent : PosComponentBase, IDisposable
 {
@@ -35,8 +36,8 @@ public partial class PurchaseListComponent : PosComponentBase, IDisposable
     protected int? IsPrintingId { get; set; }
 
     // ── Date filter state ─────────────────────────────────────────────────────
-    protected DateTime? FilterDateFrom { get; set; } = DateTime.Now;
-    protected DateTime? FilterDateTo { get; set; } = DateTime.Now;
+    protected DateTime? FilterDateFrom { get; set; } = AfisClock.Now;
+    protected DateTime? FilterDateTo { get; set; } = AfisClock.Now;
     protected string ReferenceNo;
     protected bool IsFiltered => FilterDateFrom.HasValue || FilterDateTo.HasValue;
 
@@ -133,10 +134,10 @@ public partial class PurchaseListComponent : PosComponentBase, IDisposable
         var query = Purchases.AsEnumerable();
 
         if (FilterDateFrom.HasValue)
-            query = query.Where(p => p.PurchaseDate.ToLocalTime().Date >= FilterDateFrom.Value.Date);
+            query = query.Where(p => p.PurchaseDate.Date >= FilterDateFrom.Value.Date);
 
         if (FilterDateTo.HasValue)
-            query = query.Where(p => p.PurchaseDate.ToLocalTime().Date <= FilterDateTo.Value.Date);
+            query = query.Where(p => p.PurchaseDate.Date <= FilterDateTo.Value.Date);
 
         // ReferenceNo filter — match against purchase items' ReturnRefNo
         if (!string.IsNullOrWhiteSpace(ReferenceNo))

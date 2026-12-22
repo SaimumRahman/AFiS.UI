@@ -29,7 +29,8 @@
                                     Data="@Stores"
                                     TextProperty="Name"
                                     ValueProperty="Id"
-                                    AllowClear="true"
+                                    AllowClear="@CanSelectAnyStore"
+                                    Disabled="@(!CanSelectAnyStore)"
                                     ClearValue="null"
                                     Placeholder="All Stores"
                                     Style="width: 220px" />

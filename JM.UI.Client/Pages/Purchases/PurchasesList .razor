@@ -139,17 +139,25 @@
                                     AllowSorting="true"
                                     Density="Density.Compact">
                         <Columns>
-                            <RadzenDataGridColumn TItem="PurchaseItemDTO" Title="Image" Width="60px"
-                                                  Sortable="false" Filterable="false">
-                                <!-- existing template -->
-                            </RadzenDataGridColumn>
-
                             <RadzenDataGridColumn TItem="PurchaseItemDTO" Title="#" Width="50px">
                                 <Template Context="item">@(items.IndexOf(item) + 1)</Template>
                             </RadzenDataGridColumn>
 
                             <RadzenDataGridColumn TItem="PurchaseItemDTO" Property="ItemName" Title="Item Name" Width="150px" />
-                            <RadzenDataGridColumn TItem="PurchaseItemDTO" Property="Barcode" Title="Barcode" Width="90px" />
+                            <RadzenDataGridColumn TItem="PurchaseItemDTO" Property="Barcode" Title="Barcode" Width="120px">
+                                <Template Context="item">
+                                    <div style="line-height:1.15;">
+                                        <div style="font-weight:600;">@item.Barcode</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.OldBarcode))
+                                        {
+                                            <div style="font-size:0.65rem; color:#8a6d3b;"
+                                                 title="Old barcode">
+                                                @item.OldBarcode
+                                            </div>
+                                        }
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="PurchaseItemDTO" Property="ReturnRefNo" Title="Return Ref No" Width="140px" />
                             <RadzenDataGridColumn TItem="PurchaseItemDTO" Property="Quantity" Title="Qty" Width="50px" TextAlign="TextAlign.Right" />
                             <RadzenDataGridColumn TItem="PurchaseItemDTO" Property="PurchasePrice" Title="Purchase Price" Width="90px" TextAlign="TextAlign.Right" />

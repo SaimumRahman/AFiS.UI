@@ -1,8 +1,9 @@
-﻿using QuestPDF.Fluent;
+using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using JM.UI.Entities.Model.Purchases;
 using JM.UI.Entities.Model.PurchaseItems;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Reports;
 
@@ -70,7 +71,7 @@ public class PurchaseReportService
 
             var range = (dateFrom.HasValue && dateTo.HasValue)
                 ? $"DATE RANGE- {dateFrom:dd-MMM-yyyy} TO {dateTo:dd-MMM-yyyy}"
-                : $"DATE RANGE- {DateTime.Today:dd-MMM-yyyy} TO {DateTime.Today:dd-MMM-yyyy}";
+                : $"DATE RANGE- {AfisClock.Today:dd-MMM-yyyy} TO {AfisClock.Today:dd-MMM-yyyy}";
 
             col.Item().AlignCenter().Text(range).FontSize(9);
             col.Item().PaddingTop(4).LineHorizontal(1).LineColor(Black);

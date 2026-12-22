@@ -267,7 +267,7 @@
                             <RadzenRow AlignItems="AlignItems.Center" Gap="0.15rem">
                                 <RadzenColumn Size="4"><RadzenLabel Text="Purchase Date" Style="font-weight:600; font-size:0.75rem;" /></RadzenColumn>
                                 <RadzenColumn Size="8">
-                                    <RadzenTextBox Value='@DateTime.Today.ToString("dd/MM/yyyy")' Disabled="true"
+                                    <RadzenTextBox Value='@AfisClock.Today.ToString("dd/MM/yyyy")' Disabled="true"
                                                    Style="width:100%; font-size:0.75rem; height:24px; padding:2px 6px;" />
                                 </RadzenColumn>
                             </RadzenRow>
@@ -589,7 +589,7 @@
 
                                             <InputFile id="itemImageUpload"
                                                        OnChange="@OnItemImageSelected"
-                                                       accept="image/*"
+                                                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                                                        style="display:none;" />
 
                                         </div>
@@ -687,6 +687,7 @@
                                         <RadzenLabel Text="QTY" Style="font-weight:600; font-size:0.68rem;" />
                                         <RadzenNumeric @bind-Value="SharedQuantity"
                                                        Style="width:100%; font-size:0.68rem;" Min="0" TValue="decimal?"
+                                                       Step="@SharedQtyStep" Format="@SharedQtyFormat"
                                                        Change="@OnSharedQuantityChanged" Disabled="@IsProcessing" />
                                     </RadzenColumn>
                                 </RadzenRow>
@@ -726,6 +727,19 @@
                                                 </Template>
                                             </RadzenDataGridColumn>
 
+                                            <!-- Previous Barcode (Opening Balance only) -->
+                                            @if (Purchase.IsOpenningStock)
+                                            {
+                                                <RadzenDataGridColumn TItem="PreviewItemRow" Property="OldBarcode" Title="Prev Barcode" Width="110px">
+                                                    <Template Context="row">
+                                                        <RadzenTextBox @bind-Value="row.OldBarcode"
+                                                                       Style="width:100%; font-size:0.65rem; height:22px;"
+                                                                       Placeholder="Old Barcode"
+                                                                       Disabled="@IsProcessing" />
+                                                    </Template>
+                                                </RadzenDataGridColumn>
+                                            }
+
                                             <!-- Item Name -->
                                             <RadzenDataGridColumn TItem="PreviewItemRow" Property="ItemName" Title="Product" Width="130px">
                                                 <Template Context="row">
@@ -753,7 +767,7 @@
                                             <RadzenDataGridColumn TItem="PreviewItemRow" Title="StockQTY" Width="68px">
                                                 <Template Context="row">
                                                     <span style="font-size:0.65rem; color:#1565c0; font-weight:600;">
-                                                        @row.StockQuantity.ToString("N0")
+                                                        @row.StockQuantity.ToString("0.##")
                                                     </span>
                                                 </Template>
                                             </RadzenDataGridColumn>
@@ -763,6 +777,8 @@
                                                 <Template Context="row">
                                                     <RadzenNumeric @bind-Value="row.Quantity"
                                                                    TValue="decimal" Min="0"
+                                                                   Step="@UomRules.StepFor(row.MesurementUnitName)"
+                                                                   Format="@UomRules.FormatFor(row.MesurementUnitName)"
                                                                    Style="width:100%; font-size:0.65rem; height:22px;"
                                                                    Change="@(() => OnPreviewRowPriceChanged(row))"
                                                                    Disabled="@IsProcessing" />

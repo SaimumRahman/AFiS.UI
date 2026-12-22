@@ -11,10 +11,20 @@ namespace JM.UI.Client.Services
             new Example
             {
                 Name = "Dashboard",
-                Path = "/",
+                Path = "/Dashboard",
                 Icon = "\ue88a"
             },
- 
+            new Example
+            {
+                Name        = "Admin MD Dashboard",
+                Path        = "/AdminDashboard",
+                Icon        = "\ue88a",
+                Title       = "Admin MD Dashboard",
+                Description = "Managing Director's management overview across all branches",
+                Tags        = new[] { "dashboard", "admin", "md", "management", "sales", "closing" }
+            },
+
+           
             // ─────────────────────────────────────────
             // 2. Company Setup
             // ─────────────────────────────────────────
@@ -58,7 +68,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Discount",
+                Name = "Discounts & Promotions",
                 Icon = "\ue8d2",
                 Children = new[]
                 {
@@ -136,7 +146,20 @@ namespace JM.UI.Client.Services
                         Title       = "Membership Types",
                         Description = "Manage membership type configurations",
                         Tags        = new[] { "membership", "type", "hr" }
-                    }
+                    },
+                     // ─────────────────────────────────────────
+            // 1b. To-Do List
+            // ─────────────────────────────────────────
+            new Example
+            {
+                Name        = "To Do List",
+                Path        = "/TodoDashboard",
+                Icon        = "\ue8ef",
+                Title       = "To-Do List Dashboard",
+                Description = "Assign, follow up and close work items with branch, role and person-level targeting, activity history and an admin audit view",
+                Tags        = new[] { "todo", "task", "dashboard", "followup", "activity" }
+            },
+
                 }
             },
  
@@ -145,7 +168,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Products & Inventory",
+                Name = "Catalog & Inventory",
                 Icon = "\ue8d2",
                 Children = new[]
                 {
@@ -224,9 +247,18 @@ namespace JM.UI.Client.Services
                             }
                         }
                     },
+                    new Example
+                    {
+                        Name        = "Stock Opening",
+                        Path        = "/StockOpeningList",
+                        Icon        = "\ue8f9",
+                        Title       = "Stock Opening",
+                        Description = "Create and review opening stock batches",
+                        Tags        = new[] { "stock", "opening", "inventory" }
+                    },
                 }
             },
- 
+  
             // ─────────────────────────────────────────
             // 5. Purchases
             // ─────────────────────────────────────────
@@ -277,7 +309,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Transfer",
+                Name = "Stock Transfers",
                 Icon = "\ue40a",
                 Children = new[]
                 {
@@ -313,7 +345,7 @@ namespace JM.UI.Client.Services
                         Name        = "TR Receive",
                         Path        = "/DispatchedTransferList",
                         Icon        = "\ue40a",
-                        Title       = "Dispatched Transfer List",
+                        Title       = "Receive Transfer",
                         Description = "Manage completed dispatched transfers",
                         Tags        = new[] { "transfer", "dispatched", "inventory" }
                     },
@@ -334,7 +366,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Sales",
+                Name = "Sales & Expense",
                 Icon = "\ue558",
                 Children = new[]
                 {
@@ -349,10 +381,10 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
-                        Name        = "Counter Closing",
+                        Name        = "Day-End Closing",
                         Path        = "/CounterClosing",
                         Icon        = "\ue558",
-                        Title       = "POS",
+                        Title       = "Day-End Closing",
                         Description = "Manage vendor and supplier records",
                         Tags        = new[] { "supplier", "vendor" }
                     }
@@ -412,16 +444,16 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Accounting Setup",
+                Name = "Accounting Transaction",
                 Icon = "\ue8b0",
                 Children = new[]
                 {
                     new Example
                     {
-                        Name        = "Financial Accounts",
+                        Name        = "MFS / POS Setup",
                         Path        = "/FinancialAccountsList",
                         Icon        = "\ue8b0",
-                        Title       = "Account Groups",
+                        Title       = "MFS / POS Setup",
                         Description = "Organize accounts into categories and groups",
                         Tags        = new[] { "account", "group", "finance", "coa" }
                     },
@@ -436,28 +468,28 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
-                        Name        = "Banks",
+                        Name        = "Bank Account",
                         Path        = "/BanksList",
                         Icon        = "\ue8b0",
-                        Title       = "Account Groups",
+                        Title       = "Bank Account",
                         Description = "Organize accounts into categories and groups",
                         Tags        = new[] { "account", "group", "finance", "coa" }
                     },
                     new Example
                     {
-                        Name        = "Daily Expense Entry",
+                        Name        = "Expense Entry",
                         Path        = "/DailyExpenses",
                         Icon        = "\ue8b0",
-                        Title       = "Daily Expenses",
+                        Title       = "Expense Entry",
                         Description = "Record and track daily business expenses",
                         Tags        = new[] { "expense", "daily", "billing", "finance" }
                     },
                     new Example
                     {
-                        Name        = "Post Ledger",
+                        Name        = "Verify Expense",
                         Path        = "/PostLedger",
                         Icon        = "\ue8b0",
-                        Title       = "Post Ledger",
+                        Title       = "Verify Expense",
                         Description = "Review and post the day's daily expenses to the general ledger",
                         Tags        = new[] { "ledger", "post", "expense", "finance", "gl", "voucher" }
                     },
@@ -478,6 +510,42 @@ namespace JM.UI.Client.Services
                         Title       = "Manual Journal",
                         Description = "Enter, post and reverse balanced double-entry journals (JRN) by hand",
                         Tags        = new[] { "journal", "voucher", "ledger", "finance", "accounting", "manual", "jrn" }
+                    },
+                    new Example
+                    {
+                        Name        = "Contra Entry",
+                        Path        = "/ContraEntry",
+                        Icon        = "\ue8b0",
+                        Title       = "Contra Entry",
+                        Description = "Transfer Cash to Bank, Bank to Cash, or Bank to Bank between ledgers",
+                        Tags        = new[] { "contra", "cash", "bank", "transfer", "accounting" }
+                    },
+                    new Example
+                    {
+                        Name        = "POS / MFS Settlement",
+                        Path        = "/PosSettlement",
+                        Icon        = "\ue8b0",
+                        Title       = "POS / MFS Settlement",
+                        Description = "Settle POS and MFS transactions to bank with commission split",
+                        Tags        = new[] { "pos", "mfs", "settlement", "bank", "commission" }
+                    },
+                    new Example
+                    {
+                        Name        = "Cash Swap",
+                        Path        = "/CashSwap",
+                        Icon        = "\ue8b0",
+                        Title       = "Cash Swap",
+                        Description = "Send cash between branches in transit until receiver accepts",
+                        Tags        = new[] { "cash", "swap", "branch", "transfer" }
+                    },
+                    new Example
+                    {
+                        Name        = "Branch Loan",
+                        Path        = "/BranchLoan",
+                        Icon        = "\ue8b0",
+                        Title       = "Branch Loan",
+                        Description = "Issue temporary inter-branch loans with accept and repay",
+                        Tags        = new[] { "loan", "branch", "inter-branch" }
                     }
                 }
             },
@@ -489,10 +557,10 @@ namespace JM.UI.Client.Services
                 {
                     new Example
                     {
-                        Name        = "Registration",
+                        Name        = "Customer Management",
                         Path        = "/CustomerDetailsList",
                         Icon        = "\ue8b0",
-                        Title       = "Account Groups",
+                        Title       = "Customer Management",
                         Description = "Organize accounts into categories and groups",
                         Tags        = new[] { "account", "group", "finance", "coa" }
                     }
@@ -504,10 +572,19 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Stock Reports",
+                Name = "Stock Report",
                 Icon = "\ue8f9",
                 Children = new[]
                 {
+                     new Example
+                    {
+                        Name        = "Current Stock",
+                        Path        = "/CurrentStockReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Current Stock Report",
+                        Description = "Current stock quantity and value by branch, group and product type",
+                        Tags        = new[] { "stock", "current", "inventory", "report" }
+                    },
                      new Example
                     {
                         Name        = "Stock Ledger",
@@ -633,6 +710,51 @@ namespace JM.UI.Client.Services
                         Title       = "Salesman-wise Summary Report",
                         Description = "Sales grouped by salesman and date with product-group totals, discount percentage and amount, exchange and net paid, with per-day DaySum and per-salesman subtotals",
                         Tags        = new[] { "sales", "report", "salesman", "summary", "product", "discount" }
+                    },
+                    new Example
+                    {
+                        Name        = "Sales Comparison Report",
+                        Path        = "/SalesComparisonReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Sales Comparison Report",
+                        Description = "Per-period (day/month) gross, discount and net sales for each selected branch with a combined total column and a YTD row",
+                        Tags        = new[] { "sales", "report", "branch", "comparison", "discount", "ytd" }
+                    },
+                    new Example
+                    {
+                        Name        = "Sales & Booking Report",
+                        Path        = "/SalesBookingReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Sales & Booking Report",
+                        Description = "Branch-wise sales, exchanges and new bookings with item/salesman lines, payment breakdown, dues and a collection summary",
+                        Tags        = new[] { "sales", "booking", "report", "branch", "collection", "exchange" }
+                    },
+                    new Example
+                    {
+                        Name        = "Sale Analysis Report",
+                        Path        = "/SaleAnalysisReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Sale Analysis Report (Fast / Slow Selling)",
+                        Description = "Fast and slow selling items by branch with item, group, origin, catalogue and color filters, period thresholds, KPIs and a branch pivot, PDF export",
+                        Tags        = new[] { "sale", "analysis", "fast", "slow", "selling", "report", "branch", "pivot" }
+                    },
+                    new Example
+                    {
+                        Name        = "Collection Summary",
+                        Path        = "/CollectionSummaryReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Collection Summary",
+                        Description = "Invoice-wise collection & payment mode report with channel-wise totals",
+                        Tags        = new[] { "collection", "payment", "report", "branch", "invoice" }
+                    },
+                    new Example
+                    {
+                        Name        = "Stock Aging",
+                        Path        = "/StockAgingReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Stock Aging Report",
+                        Description = "Stock aging matrix with transfer/dead-stock/broken-size-run actions",
+                        Tags        = new[] { "stock", "aging", "transfer", "report", "branch" }
                     }
                 }
             },
@@ -642,7 +764,7 @@ namespace JM.UI.Client.Services
             // ─────────────────────────────────────────
             new Example
             {
-                Name = "Accounting Reports",
+                Name = "Financial & Accounting Reports",
                 Icon = "\ue8b0",
                 Children = new[]
                 {
@@ -663,6 +785,15 @@ namespace JM.UI.Client.Services
                         Title       = "General Ledger",
                         Description = "Posted general ledger entries by date range and branch: voucher, account, party, debit, credit and net",
                         Tags        = new[] { "ledger", "general", "accounting", "report" }
+                    },
+                    new Example
+                    {
+                        Name        = "Ledger Report",
+                        Path        = "/LedgerReport",
+                        Icon        = "\ue8b0",
+                        Title       = "Ledger Report",
+                        Description = "Parent ledger statement for a date range: branch, source document, IN, OUT and the running balance per branch",
+                        Tags        = new[] { "ledger", "balance", "accounting", "report", "cash" }
                     },
                     new Example
                     {
@@ -750,6 +881,42 @@ namespace JM.UI.Client.Services
                         Title       = "Color Settings",
                         Description = "Customize application color theme",
                         Tags        = new[] { "theme", "color", "appearance" }
+                    }
+                }
+            },
+            // Settings
+            new Example
+            {
+                Name = "System & Logs",
+                Icon = "\ue8b8",
+                Children = new[]
+                {
+                    new Example
+                    {
+                        Name        = "SMS Settings",
+                        Path        = "/SmsSettings",
+                        Icon        = "\ue0b0",
+                        Title       = "SMS Settings",
+                        Description = "Configure SMS provider and message templates",
+                        Tags        = new[] { "sms", "settings", "template", "notification" }
+                    },
+                    new Example
+                    {
+                        Name        = "SMS Log",
+                        Path        = "/SmsLog",
+                        Icon        = "\ue88e",
+                        Title       = "SMS Log",
+                        Description = "View sent SMS delivery log",
+                        Tags        = new[] { "sms", "log", "delivery", "history" }
+                    },
+                    new Example
+                    {
+                        Name        = "Audit Log",
+                        Path        = "/AuditLog",
+                        Icon        = "\ue88e",
+                        Title       = "Audit Log",
+                        Description = "View before/after history of critical records",
+                        Tags        = new[] { "audit", "history", "log", "changes" }
                     }
                 }
             }

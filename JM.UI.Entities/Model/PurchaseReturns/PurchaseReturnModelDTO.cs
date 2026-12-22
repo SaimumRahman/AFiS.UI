@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using JM.UI.Entities.Model.PurchaseReturnItems;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Entities.Model.PurchaseReturns
 {
     public class PurchaseReturnModelDTO
     {
         public int Id { get; set; }
-        public DateTime ReturnDate { get; set; } = DateTime.Now;
+        public DateTime ReturnDate { get; set; } = AfisClock.Now;
         public int SupplierId { get; set; }
         public int StoreId { get; set; }
         public int StorePurchaseReturnId { get; set; }

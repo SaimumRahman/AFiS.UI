@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Entities.Model.Transfer;
 
@@ -9,7 +10,7 @@ public class TransferMasterDTO
     public int TransferId { get; set; }
     public string TransferNo { get; set; } = string.Empty;
     public int TransTypeID { get; set; }
-    public DateTime TransferDate { get; set; } = DateTime.Today;
+    public DateTime TransferDate { get; set; } = AfisClock.Today;
     public int? StoreId { get; set; }
     public int? ToStoreId { get; set; }
     public int DeliveryTypeId { get; set; }
@@ -27,6 +28,7 @@ public class TransferMasterDTO
     // ── Audit ──
     public DateTime CreatedAt { get; set; }
     public int CreatedBy { get; set; }
+    public string? CreatedByName { get; set; }
     public string? CreatedRemarks { get; set; }
     public string? UpdatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }

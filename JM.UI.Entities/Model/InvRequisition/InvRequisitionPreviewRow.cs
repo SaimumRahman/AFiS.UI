@@ -9,6 +9,7 @@ namespace JM.UI.Entities.Model.InvRequisition
         public decimal CurrentStock { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal Amount { get; set; }
+        public string? UnitName { get; set; }
         public string? Remarks { get; set; }
     }
 }

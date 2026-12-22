@@ -19,13 +19,14 @@ public class StockService : IStockService
 
     public async Task<IEnumerable<StockLedgerDTO>> GetStockLedger(
         DateTime? fromDate, DateTime? toDate, int? itemId, int? storeId,
-        int? groupId, int? subGroupId, int? designId, int? brandId)
+        int? groupId, int? subGroupId, int? designId, int? brandId,
+        string? searchTerm = null, string? oldBarcodeSearch = null)
     {
         try
         {
             return await _unitOfWork.StockRepository
                 .GetStockLedger(fromDate, toDate, itemId, storeId,
-                                groupId, subGroupId, designId, brandId);
+                                groupId, subGroupId, designId, brandId, searchTerm, oldBarcodeSearch);
         }
         catch (Exception)
         {
@@ -40,6 +41,19 @@ public class StockService : IStockService
         {
             return await _unitOfWork.StockRepository
                 .GetItemStatement(baseBarcode, fromDate, toDate);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<StockAgingReportDTO> GetStockAging(int? groupId = null, int? brandId = null, string? agingBucket = null, int? sourceStoreId = null, string? search = null, bool includeHealthy = false)
+    {
+        try
+        {
+            return await _unitOfWork.StockRepository
+                .GetStockAging(groupId, brandId, agingBucket, sourceStoreId, search, includeHealthy);
         }
         catch (Exception)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
@@ -21,7 +22,12 @@ namespace JM.UI.Service.MesurementUnits
         {
             try
             {
-                return await _unitOfWork.MesurementUnitRepository.GetMesurementUnits();
+                var units = await _unitOfWork.MesurementUnitRepository.GetMesurementUnits();
+
+                // Keep the global quantity rules in sync with the configured flags.
+                UomRules.Configure(units.Select(u => (u.Name, u.AllowsDecimal)));
+
+                return units;
             }
             catch (Exception)
             {

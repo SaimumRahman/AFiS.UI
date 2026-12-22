@@ -53,6 +53,7 @@ builder.Services.AddScoped<PurchaseReportService>();
 builder.Services.AddScoped<BookingReportService>();
 builder.Services.AddScoped<CustomerWiseSalesDetailReportService>();
 builder.Services.AddScoped<CustomerSalesReportPdfService>();
+builder.Services.AddScoped<LedgerReportPdfService>();
 builder.Services.AddScoped<ItemStatementPdfService>();
 builder.Services.AddScoped<ExchangeReportService>();
 builder.Services.AddScoped<GroupWiseSalesSummaryReportService>();
@@ -62,6 +63,11 @@ builder.Services.AddScoped<PayTypeWiseSalesDetailsReportService>();
 builder.Services.AddScoped<PurchaseDetailReportService>();
 builder.Services.AddScoped<SalesmanWiseDetailedReportService>();
 builder.Services.AddScoped<SalesComparisonReportService>();
+builder.Services.AddScoped<SalesBookingReportPdfService>();
+builder.Services.AddScoped<CounterClosingReportPdfService>();
+builder.Services.AddScoped<CollectionSummaryReportPdfService>();
+builder.Services.AddScoped<StockAgingReportPdfService>();
+builder.Services.AddScoped<SaleAnalysisReportPdfService>();
 builder.Services.AddScoped<SalesmanWiseSummaryReportService>();
 builder.Services.AddScoped<StockTransferChallanService>();
 builder.Services.AddScoped<BarcodePrintPdfService>();
@@ -82,11 +88,19 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(optio
 builder.Services.AddScoped<CircuitHandlerService>();
 builder.Services.AddScoped<CircuitHandler>(sp => sp.GetRequiredService<CircuitHandlerService>());
 builder.Services.AddScoped<ITokenProvider, CircuitTokenProvider>();
-builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddHttpClient<ITokenService, TokenService>((serviceProvider, client) =>
+{
+    var apiSettings = serviceProvider.GetRequiredService<IOptions<AppSetting>>().Value;
+    client.BaseAddress = new Uri(apiSettings.BaseUrlAuth);
+    client.Timeout = TimeSpan.FromSeconds(apiSettings.Timeout);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 builder.Services.AddScoped<IPermissionService, PermissionService>();
+// T2.5: key path from configuration (no hard-coded path).
+var dpKeyPath = builder.Configuration["DataProtection:KeyPath"] ?? @"C:\Staging\AFiS\keys";
 builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(@"C:\Staging\AFiS\keys"))
-    .SetApplicationName("JM-AFiS-ERP");
+    .PersistKeysToFileSystem(new DirectoryInfo(dpKeyPath))
+    .SetApplicationName(builder.Configuration["DataProtection:ApplicationName"] ?? "JM-AFiS-ERP");
 
 builder.Services.AddHttpClient("MainApi", (serviceProvider, client) =>
 {
@@ -94,7 +108,10 @@ builder.Services.AddHttpClient("MainApi", (serviceProvider, client) =>
     client.BaseAddress = new Uri(apiSettings.BaseUrl);
     client.Timeout = TimeSpan.FromSeconds(apiSettings.Timeout);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
-});
+})
+    // Attach the bearer token asynchronously (via TokenService.GetTokenAsync, which
+    // falls back to ProtectedLocalStorage without blocking the circuit dispatcher).
+    .AddHttpMessageHandler<AuthTokenHandler>();
 
 builder.Services.AddScoped<AuthTokenHandler>();
 builder.Services.AddHttpClient("AuthApi", (serviceProvider, client) =>

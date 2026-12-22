@@ -497,14 +497,19 @@ namespace JM.UI.DataService.DAL.SalesPOS
             }
         }
      
-        public async Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int storeId)
+        public async Task<ProductSearchDTO?> SearchByBarcode(string returnRefNo, int storeId, int? excludeDraftSaleMasterId = null)
         {
             try
             {
                 _logger.LogInformation("Searching by barcode: {Barcode} in store: {StoreId}", returnRefNo, storeId);
 
                 var httpClient = GetAuthenticatedClient("MainApi");
-                var response = await httpClient.GetAsync($"api/SalePOS/search-barcode/{Uri.EscapeDataString(returnRefNo)}/{storeId}");
+                // The scanned code may be a ReturnRefNo containing "/" (0102N/A011), so it
+                // travels as a query parameter, never as a path segment.
+                var url = $"api/SalePOS/search-barcode?returnRefNo={Uri.EscapeDataString(returnRefNo ?? string.Empty)}&storeId={storeId}";
+                if (excludeDraftSaleMasterId.HasValue && excludeDraftSaleMasterId.Value > 0)
+                    url += $"&excludeDraftSaleMasterId={excludeDraftSaleMasterId.Value}";
+                var response = await httpClient.GetAsync(url);
 
                 if (!response.IsSuccessStatusCode)
                     return null;
@@ -518,7 +523,7 @@ namespace JM.UI.DataService.DAL.SalesPOS
             }
         }
 
-        public async Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null)
+        public async Task<IEnumerable<ProductSearchDTO>> SearchProducts(string term, int? storeId = null, int? excludeDraftSaleMasterId = null)
         {
             try
             {
@@ -528,6 +533,8 @@ namespace JM.UI.DataService.DAL.SalesPOS
                 var url = $"api/SalePOS/search-products?term={Uri.EscapeDataString(term)}";
                 if (storeId.HasValue && storeId.Value > 0)
                     url += $"&storeId={storeId.Value}";
+                if (excludeDraftSaleMasterId.HasValue && excludeDraftSaleMasterId.Value > 0)
+                    url += $"&excludeDraftSaleMasterId={excludeDraftSaleMasterId.Value}";
                 var response = await httpClient.GetAsync(url);
                 response.EnsureSuccessStatusCode();
 

@@ -2,6 +2,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using JM.UI.Entities.Model.DailyExpense;
+using JM.UI.Entities.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -103,7 +104,7 @@ public class DailyExpensePostReportService
                 info.Cell().Padding(2)
                     .Text($"Posted By: {(string.IsNullOrWhiteSpace(postedByName) ? "-" : postedByName)}").FontSize(8);
                 info.Cell().Padding(2).AlignRight()
-                    .Text($"Printed: {DateTime.Now:dd-MMM-yyyy hh:mm tt}").FontSize(8);
+                    .Text($"Printed: {AfisClock.Now:dd-MMM-yyyy hh:mm tt}").FontSize(8);
             });
 
             col.Item().PaddingTop(4).LineHorizontal(1).LineColor(Black);
@@ -136,7 +137,7 @@ public class DailyExpensePostReportService
                     var voucher = expense.VoucherNo.HasValue ? $"#{expense.VoucherNo}" : "-";
 
                     AddRow(table, index.ToString(),
-                        expense.ExpenseDate.ToString("dd-MMM-yy HH:mm"),
+                        expense.ExpenseDate.ToString("dd-MMM-yy"),
                         expense.StoreName ?? "-",
                         ledger,
                         paidFrom,

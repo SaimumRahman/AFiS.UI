@@ -33,6 +33,7 @@ namespace JM.UI.Client.Pages.Employees
         // Dropdown Lists
         protected List<BanksDTO> Banks { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
+        protected bool CanSelectAnyStore { get; set; }
         protected List<DesignationDTO> Designations { get; set; } = new();
        protected List<ShiftDTO> Shifts { get; set; } = new();
 
@@ -82,7 +83,11 @@ namespace JM.UI.Client.Pages.Employees
                 Banks = (await _serviceUnitOfWork.BanksService.GetBankss()).ToList();
 
                 // Load Stores
-                Stores = (await _serviceUnitOfWork.StoreService.GetStores()).ToList();
+                var access = await ResolveStoreAccessAsync();
+            CanSelectAnyStore = access.CanSelectAnyStore;
+            Stores = access.AccessibleStores.ToList();
+            if (!CanSelectAnyStore && access.UserStoreId > 0 && Employee.StoreId <= 0)
+                Employee.StoreId = access.UserStoreId;
 
                 // Load Designations
                 Designations = (await _serviceUnitOfWork.DesignationService.GetDesignations()).ToList();

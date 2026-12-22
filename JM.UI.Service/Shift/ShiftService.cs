@@ -1,9 +1,10 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Shift;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Shift
 {
@@ -62,11 +63,11 @@ namespace JM.UI.Service.Shift
 
             if (Shift.Id == 0)
             {
-                Shift.CreatedOn = DateTime.Now;
+                Shift.CreatedOn = AfisClock.Now;
             }
             else
             {
-                Shift.ModifiedOn = DateTime.Now;
+                Shift.ModifiedOn = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.ShiftRepository.SaveUpdateShift(Shift);
@@ -121,7 +122,7 @@ namespace JM.UI.Service.Shift
         {
             return new ShiftDTO
             {
-                CreatedOn = DateTime.Now
+                CreatedOn = AfisClock.Now
             };
         }
 

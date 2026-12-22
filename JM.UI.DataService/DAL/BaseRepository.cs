@@ -35,12 +35,10 @@ namespace JM.UI.DataService.DAL
             {
                 client.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", token);
-
-                _logger.LogInformation($"✅ Token added to {clientName} client");
             }
             else
             {
-                _logger.LogWarning($"⚠️ No token available for {clientName} client");
+                _logger.LogWarning("No token available for {ClientName} client", clientName);
             }
 
             return client;

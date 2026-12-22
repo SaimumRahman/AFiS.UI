@@ -1,4 +1,4 @@
-﻿using JM.UI.Client.Pages.Dialog;
+using JM.UI.Client.Pages.Dialog;
 using JM.UI.Entities.Model.Colors;
 using JM.UI.Entities.Model.Designs;
 using JM.UI.Entities.Model.Groups;
@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Purchases
 {
@@ -65,6 +66,12 @@ namespace JM.UI.Client.Pages.Purchases
         protected decimal? SharedTransportCost { get; set; }
         protected decimal? SharedOperationalCost { get; set; }
         protected decimal? SharedQuantity { get; set; }
+
+        /// <summary>Shared QTY accepts decimals only when every preview row's unit does.</summary>
+        protected bool SharedQtyAllowsDecimal =>
+            !PreviewItems.Any() || PreviewItems.All(r => UomRules.AllowsDecimalQuantity(UnitNameOf(r)));
+        protected string SharedQtyStep => UomRules.StepFor(SharedQtyAllowsDecimal);
+        protected string SharedQtyFormat => UomRules.FormatFor(SharedQtyAllowsDecimal);
 
         // â”€â”€â”€ Lookup Data â”€â”€â”€â”€â”€â”€
         protected IEnumerable<SupplierModelDTO> Suppliers { get; set; } = new List<SupplierModelDTO>();
@@ -337,8 +344,8 @@ protected bool IsProcessing { get; set; } = false;
                 {
                     SupplierId = draft.SupplierId,
                     StoreId = draft.StoreId,
-                    PurchaseDate = DateTime.Now,
-                    BillDate = draft.BillDate ?? draft.PurchaseDate ?? DateTime.Now,
+                    PurchaseDate = AfisClock.Now,
+                    BillDate = draft.BillDate ?? draft.PurchaseDate ?? AfisClock.Now,
                     BillInvoiceNumber = draft.BillInvoiceNumber,
                     BillInvoiceName = draft.BillInvoiceName,
                     IsVatIncluded = draft.IsVatIncluded,
@@ -372,6 +379,7 @@ protected bool IsProcessing { get; set; } = false;
                     FeatureIds = di.FeatureIds ?? new List<int>(),
                     FeaturesDisplay = di.FeaturesDisplay ?? string.Empty,
                     Barcode = di.Barcode,
+                    OldBarcode = di.OldBarcode,
                     Quantity = di.Quantity,
                     PurchasePrice = di.PurchasePrice,
                     ProductPricePercentage = di.ProductPricePercentage,
@@ -384,6 +392,7 @@ protected bool IsProcessing { get; set; } = false;
                     TotalAmount = di.TotalAmount,
                     IsSaleable = di.IsSaleable,
                     IsConsume = di.IsConsume,
+                    IsRawMaterial = di.IsRawMaterial,
                     SalePrice = di.SalePrice,
                     ProductType = di.ProductType,
                     MaterialType = di.MaterialType,
@@ -428,6 +437,15 @@ protected bool IsProcessing { get; set; } = false;
         {
             var file = e.File;
             if (file == null) return;
+
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var allowedContentTypes = new[] { "image/jpeg", "image/png", "image/webp" };
+            var ext = System.IO.Path.GetExtension(file.Name ?? string.Empty).ToLowerInvariant();
+            if (!allowedExtensions.Contains(ext) || !allowedContentTypes.Contains((file.ContentType ?? string.Empty).ToLowerInvariant()))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Invalid File", "Only JPG, JPEG, PNG and WEBP images are allowed.");
+                return;
+            }
 
             const long maxBytes = 2 * 1024 * 1024;
             if (file.Size > maxBytes)
@@ -788,10 +806,17 @@ protected bool IsProcessing { get; set; } = false;
 
         protected void OnSharedQuantityChanged()
         {
+            bool rounded = false;
             foreach (var row in PreviewItems)
             {
                 row.Quantity = SharedQuantity ?? 0;
+                rounded |= NormalizePreviewQuantity(row);
                 RecalculatePreviewRowTotal(row);
+            }
+            if (rounded)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "One or more units do not allow decimals. Quantities were rounded to whole numbers.", 3000);
             }
             PreviewGrid?.Reload();
             StateHasChanged();
@@ -809,11 +834,31 @@ protected bool IsProcessing { get; set; } = false;
 
         protected void OnPreviewRowPriceChanged(PreviewItemRow row)
         {
-            // Direct row edit (Qty / P.Rate / VAT) — keep the row's P.Rate as typed
+            // Direct row edit (Qty / P.Rate / VAT) - keep the row's P.Rate as typed
             // and recompute Total from P.Rate, Qty and VAT%.
+            if (NormalizePreviewQuantity(row))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "This unit does not allow decimals. Quantity rounded to a whole number.", 3000);
+            }
             RecalculatePreviewRowTotal(row);
             PreviewGrid?.Reload();
             StateHasChanged();
+        }
+
+        /// <summary>Unit name of a preview row (row value first, then the unit list).</summary>
+        private string? UnitNameOf(PreviewItemRow row)
+            => !string.IsNullOrWhiteSpace(row.MesurementUnitName)
+                ? row.MesurementUnitName
+                : Units.FirstOrDefault(u => u.Id == row.MesurementUnitId)?.Name;
+
+        /// <summary>Rounds the row quantity to a whole number when its unit does not allow decimals.</summary>
+        private bool NormalizePreviewQuantity(PreviewItemRow row)
+        {
+            var qty = row.Quantity;
+            if (!UomRules.Normalize(UnitNameOf(row), ref qty)) return false;
+            row.Quantity = qty;
+            return true;
         }
 
         // Recompute P.Rate from base price + costs, then recompute Total (shared pricing).
@@ -899,7 +944,9 @@ protected bool IsProcessing { get; set; } = false;
                         SupplierId = item.SupplierId,
                         SupplierName = item.SupplierName ?? string.Empty,
                         IsNewItem = false,
-                        IsSaleable = item.SalePrice.HasValue && item.SalePrice > 0,
+                        IsSaleable = item.IsSaleable ?? (item.SalePrice.HasValue && item.SalePrice > 0),
+                        IsConsume = item.IsConsume == true,
+                        IsRawMaterial = item.RawMaterial == true,
                         ProductType = item.ProductType ?? "Sell Product",
                         MaterialType = item.MaterialType,
                         CountStockByColor = item.CountStockByColor,
@@ -946,6 +993,8 @@ protected bool IsProcessing { get; set; } = false;
                         DesignId = CurrentItem.DesignId,          // â† ADD THIS
                         IsNewItem = true,
                         IsSaleable = CurrentItem.IsSaleable,
+                        IsConsume = CurrentItem.IsConsume,
+                        IsRawMaterial = CurrentItem.IsRawMaterial,
                         ProductType = CurrentItem.ProductType ?? "Sell Product",
                         CountStockByColor = CurrentItem.CountStockByColor,
                         CountStockBySize = CurrentItem.CountStockBySize,
@@ -1025,6 +1074,13 @@ protected bool IsProcessing { get; set; } = false;
 
                 foreach (var row in validRows)
                 {
+                    // Whole-number units (PCS, ...) never accept a fraction.
+                    if (NormalizePreviewQuantity(row))
+                    {
+                        notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                            $"'{row.ItemName}' unit does not allow decimals. Quantity rounded to {row.Quantity:0}.", 3000);
+                    }
+
                     // â”€â”€ P.Rate validation (calculated value) â”€â”€
                     if (row.PurchasePrice <= 0)
                     {
@@ -1081,6 +1137,7 @@ protected bool IsProcessing { get; set; } = false;
                         FeatureIds = row.FeatureIds,
                         FeaturesDisplay = row.FeaturesDisplay,
                         Barcode = row.Barcode,
+                        OldBarcode = row.OldBarcode,
                         Quantity = row.Quantity,
                         PurchasePrice = row.PurchasePrice,
                         OtherCost = row.OtherCost,
@@ -1091,6 +1148,7 @@ protected bool IsProcessing { get; set; } = false;
                         TotalAmount = row.TotalAmount,
                         IsSaleable = row.IsSaleable,
                         IsConsume = row.IsConsume,
+                        IsRawMaterial = row.IsRawMaterial,
                         SalePrice = row.SalePrice,
                         ProductType = row.ProductType,
                         MaterialType = row.MaterialType,
@@ -1194,15 +1252,18 @@ protected bool IsProcessing { get; set; } = false;
                 FeatureIds = CurrentItem.FeatureIds,
                 FeaturesDisplay = CurrentItem.FeaturesDisplay,
                 Barcode = CurrentItem.Barcode,
+                OldBarcode = CurrentItem.OldBarcode,
                 Quantity = CurrentItem.Quantity,
                 PurchasePrice = CurrentItem.PurchasePrice,
                 OtherCost = CurrentItem.OtherCost,
                 CarryingCost = CurrentItem.CarryingCost,
                 TransportCost = CurrentItem.TransportCost,
+                OperationalCost = CurrentItem.OperationalCost,
                 VatPercentage = CurrentItem.VatPercentage,
                 TotalAmount = CurrentItem.TotalAmount,
                 IsSaleable = CurrentItem.IsSaleable,
                 IsConsume = CurrentItem.IsConsume,
+                IsRawMaterial = CurrentItem.IsRawMaterial,
                 SalePrice = CurrentItem.SalePrice,
                 ProductType = CurrentItem.ProductType,
                 MaterialType = CurrentItem.MaterialType,
@@ -1301,6 +1362,7 @@ protected bool IsProcessing { get; set; } = false;
                 IsNewItem = item.IsNewItem,
                 IsSaleable = item.IsSaleable,
                 IsConsume = item.IsConsume,
+                IsRawMaterial = item.IsRawMaterial,
                 ProductType = item.ProductType ?? "Sell Product",
                 MaterialType = item.MaterialType,
                 CountStockByColor = item.CountStockByColor,
@@ -1346,6 +1408,7 @@ protected bool IsProcessing { get; set; } = false;
                 FeatureIds = item.FeatureIds?.ToList() ?? new List<int>(),
                 FeaturesDisplay = item.FeaturesDisplay,
                 Barcode = item.Barcode,
+                OldBarcode = item.OldBarcode,
                 Quantity = item.Quantity,
                 PurchasePrice = item.PurchasePrice,
                 ProductPricePercentage = item.ProductPricePercentage,
@@ -1358,6 +1421,7 @@ protected bool IsProcessing { get; set; } = false;
                 TotalAmount = item.TotalAmount,
                 IsSaleable = item.IsSaleable,
                 IsConsume = item.IsConsume,
+                IsRawMaterial = item.IsRawMaterial,
                 SalePrice = item.SalePrice,
                 ProductType = item.ProductType,
                 MaterialType = item.MaterialType,
@@ -1502,6 +1566,7 @@ protected bool IsProcessing { get; set; } = false;
             FeatureIds = CurrentItem.FeatureIds,
             FeaturesDisplay = CurrentItem.FeaturesDisplay,
             Barcode = CurrentItem.Barcode,
+            OldBarcode = CurrentItem.OldBarcode,
             Quantity = CurrentItem.Quantity,
             PurchasePrice = CurrentItem.PurchasePrice,
             ProductPricePercentage = CurrentItem.ProductPricePercentage,
@@ -1514,6 +1579,7 @@ protected bool IsProcessing { get; set; } = false;
             TotalAmount = CurrentItem.TotalAmount,
             IsSaleable = CurrentItem.IsSaleable,
             IsConsume = CurrentItem.IsConsume,
+            IsRawMaterial = CurrentItem.IsRawMaterial,
             SalePrice = CurrentItem.SalePrice,
             ProductType = CurrentItem.ProductType,
             MaterialType = CurrentItem.MaterialType,
@@ -1756,7 +1822,7 @@ protected bool IsProcessing { get; set; } = false;
                     PaidAmount = Purchase.PaidAmount,
                     DueAmount = Purchase.DueAmount,
                     Remarks = Purchase.Remarks,
-                    CreatedDate = DateTime.Now,
+                    CreatedDate = AfisClock.Now,
                     CreatedBy = 1,
                     IsActive = true
                 };
@@ -1786,6 +1852,7 @@ protected bool IsProcessing { get; set; } = false;
                     FeatureIds = pi.FeatureIds ?? new List<int>(),
                     FeaturesDisplay = pi.FeaturesDisplay ?? string.Empty,
                     Barcode = pi.Barcode,
+                    OldBarcode = pi.OldBarcode,
                     MesurementUnitId = pi.MesurementUnitId,
                     MesurementUnitName = pi.MesurementUnitName,  // â† ADD THIS
                     Quantity = pi.Quantity,
@@ -1801,6 +1868,7 @@ protected bool IsProcessing { get; set; } = false;
                     SalePrice = pi.SalePrice,
                     IsSaleable = pi.IsSaleable,
                     IsConsume = pi.IsConsume,
+                    IsRawMaterial = pi.IsRawMaterial,
                     ProductType = pi.ProductType,
                     CountStockByColor = pi.CountStockByColor,
                     CountStockBySize = pi.CountStockBySize,
@@ -2017,11 +2085,14 @@ protected bool IsProcessing { get; set; } = false;
                             OriginId = CurrentItem.OriginId,
                             OriginName = OriginSearchText,
                             MesurementUnitId = CurrentItem.MesurementUnitId,
+                            MesurementUnitName = Units.FirstOrDefault(u => u.Id == CurrentItem.MesurementUnitId)?.Name ?? string.Empty,
                             CatalogueId = CurrentItem.CatalogueId,
                             CatalogueName = CatalogueSearchText,
                             DesignId = CurrentItem.DesignId,   // â† ADD THIS LINE to each block
                             IsNewItem = true,
                             IsSaleable = CurrentItem.IsSaleable,
+                            IsConsume = CurrentItem.IsConsume,
+                            IsRawMaterial = CurrentItem.IsRawMaterial,
                             ProductType = CurrentItem.ProductType ?? "Sell Product",
                             CountStockByColor = CurrentItem.CountStockByColor,
                             CountStockBySize = CurrentItem.CountStockBySize,
@@ -2073,7 +2144,9 @@ Quantity = 0,
                             SupplierId = item.SupplierId,
                             SupplierName = item.SupplierName ?? string.Empty,
                             IsNewItem = false,
-                            IsSaleable = item.SalePrice.HasValue && item.SalePrice > 0,
+                            IsSaleable = item.IsSaleable ?? (item.SalePrice.HasValue && item.SalePrice > 0),
+                            IsConsume = item.IsConsume == true,
+                            IsRawMaterial = item.RawMaterial == true,
                             ProductType = item.ProductType ?? "Sell Product",
                             MaterialType = item.MaterialType,
                             CountStockByColor = item.CountStockByColor,
@@ -2110,10 +2183,13 @@ Quantity = 0,
                         OriginId = CurrentItem.OriginId,
                         OriginName = OriginSearchText,
                         MesurementUnitId = CurrentItem.MesurementUnitId,
+                        MesurementUnitName = Units.FirstOrDefault(u => u.Id == CurrentItem.MesurementUnitId)?.Name ?? string.Empty,
                         CatalogueId = CurrentItem.CatalogueId,
                         CatalogueName = CatalogueSearchText,
                         IsNewItem = true,
                         IsSaleable = CurrentItem.IsSaleable,
+                        IsConsume = CurrentItem.IsConsume,
+                        IsRawMaterial = CurrentItem.IsRawMaterial,
                         ProductType = CurrentItem.ProductType ?? "Sell Product",
                         CountStockByColor = CurrentItem.CountStockByColor,
                         CountStockBySize = CurrentItem.CountStockBySize,

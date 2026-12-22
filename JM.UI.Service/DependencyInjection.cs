@@ -1,4 +1,4 @@
-﻿using JM.Infrastructure.Base;
+using JM.Infrastructure.Base;
 using JM.UI.DataService.DAL.Actions;
 using JM.UI.DataService.DAL.Approval.Aprrover;
 using JM.UI.DataService.DAL.Routes;
@@ -24,6 +24,7 @@ using JM.UI.Service.Coupon;
 using JM.UI.Service.CustomerDetails;
 using JM.UI.Service.DailyExpense;
 using JM.UI.Service.CounterClosing;
+using JM.UI.Service.Sms;
 using JM.UI.Service.Discount;
 using JM.UI.Service.ItemBrand;
 using JM.UI.Service.ItemCatalogue;
@@ -44,6 +45,7 @@ using JM.UI.Service.Sizes;
 using JM.UI.Service.Stock;
 using JM.UI.Service.StockReport;
 using JM.UI.Service.Stores;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.SubGroups;
 using JM.UI.Service.SupplierPayments;
 using JM.UI.Service.Suppliers;
@@ -80,6 +82,7 @@ namespace JM.UI.Service
             services.AddScoped<IDesignationService, DesignationService>();
             services.AddScoped<IEmployeeService, EmployeeService>();
             services.AddScoped<IStoreService, StoreService>();
+            services.AddScoped<IStoreAccessService, StoreAccessService>();
             services.AddScoped<IBanksService, BanksService>();
             services.AddScoped<IFinancialAccountsService, FinancialAccountsService>();
             services.AddScoped<IChartOfAccountService, ChartOfAccountService>();
@@ -134,6 +137,8 @@ namespace JM.UI.Service
             services.AddScoped<ISaleService, SaleService>();
             services.AddScoped<IDailyExpenseService, DailyExpenseService>();
             services.AddScoped<ICounterClosingService, CounterClosingService>();
+            services.AddScoped<ISmsSettingsService, SmsSettingsService>();
+            services.AddScoped<ISmsLogService, SmsLogService>();
         }
     }
 }

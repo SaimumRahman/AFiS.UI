@@ -7,6 +7,7 @@ using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Radzen;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.Barcode;
 
@@ -37,8 +38,8 @@ public partial class BarcodePrintComponent : PosComponentBase
     protected bool IsLoadingTemplates { get; set; } = false;
 
     // ── Filter State ─────────────────────────────────────────────
-    protected DateTime FromDate { get; set; } = DateTime.Today.AddDays(-30);
-    protected DateTime ToDate { get; set; } = DateTime.Today;
+    protected DateTime FromDate { get; set; } = AfisClock.Today.AddDays(-30);
+    protected DateTime ToDate { get; set; } = AfisClock.Today;
 
     // ── Purchase Dropdown ────────────────────────────────────────
     protected List<PurchaseInvoiceDTO> PurchaseList { get; set; } = new();
@@ -483,7 +484,7 @@ public partial class BarcodePrintComponent : PosComponentBase
                 Items = PrintItems,
                 TemplateId = SelectedTemplateId ?? 0,
                 PrintedBy = 1,   // TODO: replace with actual session userId
-                PrintedAt = DateTime.Now
+                PrintedAt = AfisClock.Now
             };
 
             // TODO: Call service → POST /api/barcode/print
@@ -531,7 +532,7 @@ public partial class BarcodePrintComponent : PosComponentBase
                 return;
             }
 
-            var fileName = $"BarcodeLabels_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            var fileName = $"BarcodeLabels_{AfisClock.Now:yyyyMMdd_HHmmss}.pdf";
             await JsRuntime.InvokeVoidAsync("downloadFileFromBytes",
                 fileName,
                 "application/pdf",

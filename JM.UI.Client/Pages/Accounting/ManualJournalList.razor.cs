@@ -1,4 +1,5 @@
 using JM.UI.Entities.Model.Accounting_D;
+using JM.UI.Entities.Services;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
@@ -23,8 +24,8 @@ public partial class ManualJournalListComponent : PosComponentBase
 
     protected List<string> StatusOptions { get; } = new() { "DRAFT", "POSTED", "REVERSED" };
 
-    protected DateTime FromDate { get; set; } = DateTime.Today.AddMonths(-1);
-    protected DateTime ToDate { get; set; } = DateTime.Today;
+    protected DateTime FromDate { get; set; } = AfisClock.CurrentBusinessDate.AddMonths(-1);
+    protected DateTime ToDate { get; set; } = AfisClock.CurrentBusinessDate;
     protected string? BranchFilter { get; set; }
     protected string? StatusFilter { get; set; }
     protected string? SearchText { get; set; }
@@ -41,7 +42,7 @@ public partial class ManualJournalListComponent : PosComponentBase
         try
         {
             var context = await _serviceUnitOfWork.ManualJournalService.GetContext(
-                CompanyCode, await GetLocalStorageInt("StoreId"), DateTime.Today);
+                CompanyCode, await GetLocalStorageInt("StoreId"), AfisClock.CurrentBusinessDate);
             Branches = context?.Branches ?? new List<AccountingBranchDTO>();
         }
         catch (Exception ex)

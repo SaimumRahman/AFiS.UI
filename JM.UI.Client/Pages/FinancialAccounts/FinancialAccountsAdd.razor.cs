@@ -19,6 +19,7 @@ public partial class FinancialAccountsAddComponent : AddEditPageBase
     protected List<MFSTypeDTO> MFSTypes { get; set; } = new();
     protected List<BanksDTO> Banks { get; set; } = new();
     protected List<StoreDTO> Stores { get; set; } = new();
+    protected bool CanSelectAnyStore { get; set; }
     protected List<ChartOfAccountDTO> Ledgers { get; set; } = new();
     protected bool IsProcessing { get; set; } = false;
     protected bool IsLoading { get; set; } = false;
@@ -58,7 +59,11 @@ public partial class FinancialAccountsAddComponent : AddEditPageBase
             Banks = (await _serviceUnitOfWork.FinancialAccountsService.GetBanks()).ToList();
 
             // Store and GL ledger code are mandatory on a financial account.
-            Stores = (await _serviceUnitOfWork.StoreService.GetStores())?.ToList() ?? new List<StoreDTO>();
+            var access = await ResolveStoreAccessAsync();
+            CanSelectAnyStore = access.CanSelectAnyStore;
+            Stores = access.AccessibleStores.ToList();
+            if (!CanSelectAnyStore && access.UserStoreId > 0 && FinancialAccount.StoreId <= 0)
+                FinancialAccount.StoreId = access.UserStoreId;
             Ledgers = (await _serviceUnitOfWork.ChartOfAccountService.GetLedgerAccounts())?.ToList() ?? new List<ChartOfAccountDTO>();
         }
         catch (Exception ex)

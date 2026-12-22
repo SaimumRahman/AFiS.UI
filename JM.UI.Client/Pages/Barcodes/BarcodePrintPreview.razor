@@ -329,7 +329,7 @@
                             Label size: @(LabelWidthMm)mm × @(LabelHeightMm)mm
                         </div>
                         <div class="bp-paper-meta">
-                            Printed: @DateTime.Now.ToString("dd MMM yyyy HH:mm")<br />
+                            Printed: @AfisClock.Now.ToString("dd MMM yyyy hh:mm tt")<br />
                             Total labels: @TotalLabels<br />
                             Unique barcodes: @Items.Count
                         </div>

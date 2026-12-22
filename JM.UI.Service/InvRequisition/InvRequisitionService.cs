@@ -1,6 +1,7 @@
 using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.InvRequisition;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.InvRequisition
 {
@@ -40,14 +41,26 @@ namespace JM.UI.Service.InvRequisition
 
             if (requisition.RequisitionID == 0)
             {
-                requisition.CreateOn = DateTime.Now;
+                requisition.CreateOn = AfisClock.Now;
             }
             else
             {
-                requisition.UpdateOn = DateTime.Now;
+                requisition.UpdateOn = AfisClock.Now;
             }
 
             return await _repositoryUnitOfWork.InvRequisitionRepository.InsertUpdate(requisition);
+        }
+
+        public async Task<ResponseResult> Reject(int requisitionId, string reason, int statusBy, int userStoreId, bool isSystemGroupUser, int refundMethodId, string? refundTransactionNo)
+        {
+            try
+            {
+                return await _repositoryUnitOfWork.InvRequisitionRepository.Reject(requisitionId, reason, statusBy, userStoreId, isSystemGroupUser, refundMethodId, refundTransactionNo);
+            }
+            catch (Exception ex)
+            {
+                return new ResponseResult { IsSuccessStatus = false, Message = $"Failed to reject requisition: {ex.Message}" };
+            }
         }
 
         public async Task<ResponseResult> Delete(int id)
@@ -97,8 +110,8 @@ namespace JM.UI.Service.InvRequisition
         {
             return new InvRequisitionMasterDTO
             {
-                RequisitionDate = DateTime.Today,
-                CreateOn = DateTime.Now,
+                RequisitionDate = AfisClock.Today,
+                CreateOn = AfisClock.Now,
                 Details = new List<InvRequisitionDetailDTO>()
             };
         }

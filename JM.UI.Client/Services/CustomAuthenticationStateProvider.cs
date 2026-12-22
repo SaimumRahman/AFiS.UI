@@ -11,6 +11,10 @@ namespace JM.UI.Client.Services
         private readonly ProtectedLocalStorage _localStorage; // Changed to LocalStorage
         private readonly ITokenService _tokenService;
         private ClaimsPrincipal _cachedPrincipal = new ClaimsPrincipal(new ClaimsIdentity());
+        // Circuit-scoped cache (T4.1b): avoid re-reading the token blob on every
+        // GetAuthenticationStateAsync call. Invalidated on login/logout/refresh.
+        private DateTime _cacheExpiresAt = DateTime.MinValue;
+        private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(30);
 
         public CustomAuthenticationStateProvider(
             ProtectedLocalStorage localStorage, // Changed to LocalStorage
@@ -22,6 +26,12 @@ namespace JM.UI.Client.Services
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
+            // T4.1b: circuit-scoped cache (30s). Invalidated on login/logout/refresh.
+            if (DateTime.UtcNow < _cacheExpiresAt)
+            {
+                return new AuthenticationState(_cachedPrincipal);
+            }
+
             try
             {
                 Console.WriteLine("🔍 Checking authentication state...");
@@ -33,7 +43,8 @@ namespace JM.UI.Client.Services
                 {
                     Console.WriteLine("❌ No token found - User not authenticated");
                     _cachedPrincipal = new ClaimsPrincipal(new ClaimsIdentity());
-                    return new AuthenticationState(_cachedPrincipal);
+                    _cacheExpiresAt = DateTime.UtcNow.Add(CacheTtl);
+                return new AuthenticationState(_cachedPrincipal);
                 }
 
                 var token = tokenResult.Value;
@@ -51,6 +62,7 @@ namespace JM.UI.Client.Services
 
                     if (refreshSuccessful)
                     {
+                        _cacheExpiresAt = DateTime.MinValue; // invalidate so we re-validate with the new token
                         Console.WriteLine("✅ Token refreshed successfully - revalidating");
                         // Re-read the (new) token from local storage
                         var newTokenResult = await _localStorage.GetAsync<string>("Credentials");
@@ -59,7 +71,8 @@ namespace JM.UI.Client.Services
                             Console.WriteLine("❌ No token found after refresh - clearing session");
                             await ClearSessionAsync();
                             _cachedPrincipal = new ClaimsPrincipal(new ClaimsIdentity());
-                            return new AuthenticationState(_cachedPrincipal);
+                            _cacheExpiresAt = DateTime.UtcNow.Add(CacheTtl);
+                return new AuthenticationState(_cachedPrincipal);
                         }
 
                         token = newTokenResult.Value;
@@ -71,7 +84,8 @@ namespace JM.UI.Client.Services
                         Console.WriteLine("❌ Refresh failed or token still invalid - clearing session");
                         await ClearSessionAsync();
                         _cachedPrincipal = new ClaimsPrincipal(new ClaimsIdentity());
-                        return new AuthenticationState(_cachedPrincipal);
+                        _cacheExpiresAt = DateTime.UtcNow.Add(CacheTtl);
+                return new AuthenticationState(_cachedPrincipal);
                     }
                 }
 
@@ -88,9 +102,13 @@ namespace JM.UI.Client.Services
                     Console.WriteLine("⚠️ Token found but UserId missing - User still authenticated");
                 }
 
-                var identity = new ClaimsIdentity(claims, "JwtAuth");
+                // T3.1: an empty claim set must NOT report IsAuthenticated == true.
+                var identity = claims.Count > 0
+                    ? new ClaimsIdentity(claims, "JwtAuth")
+                    : new ClaimsIdentity();
                 _cachedPrincipal = new ClaimsPrincipal(identity);
 
+                _cacheExpiresAt = DateTime.UtcNow.Add(CacheTtl);
                 return new AuthenticationState(_cachedPrincipal);
             }
             catch (Exception ex)
@@ -98,18 +116,21 @@ namespace JM.UI.Client.Services
                 Console.WriteLine($"❌ Auth state error: {ex.Message}");
                 Console.WriteLine($"Stack trace: {ex.StackTrace}");
                 _cachedPrincipal = new ClaimsPrincipal(new ClaimsIdentity());
+                _cacheExpiresAt = DateTime.UtcNow.Add(CacheTtl);
                 return new AuthenticationState(_cachedPrincipal);
             }
         }
 
         public void NotifyUserAuthentication()
         {
+            _cacheExpiresAt = DateTime.MinValue; // invalidate
             NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
         }
 
         public void NotifyUserLogout()
         {
             _cachedPrincipal = new ClaimsPrincipal(new ClaimsIdentity());
+            _cacheExpiresAt = DateTime.MinValue; // invalidate
             var authState = Task.FromResult(new AuthenticationState(_cachedPrincipal));
             NotifyAuthenticationStateChanged(authState);
         }

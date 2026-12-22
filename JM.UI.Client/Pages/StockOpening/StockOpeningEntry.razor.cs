@@ -1,4 +1,4 @@
-﻿using JM.UI.Entities.Model.Colors;
+using JM.UI.Entities.Model.Colors;
 using JM.UI.Entities.Model.Designs;
 using JM.UI.Entities.Model.Groups;
 using JM.UI.Entities.Model.ItemBrand;
@@ -14,20 +14,25 @@ using JM.UI.Entities.Model.Sizes;
 using JM.UI.Entities.Model.StockOpening;
 using JM.UI.Entities.Model.Stores;
 using JM.UI.Entities.Model.SubGroups;
+using JM.UI.Service.StoreAccess;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Radzen;
 using Radzen.Blazor;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.StockOpening
 {
     public partial class StockOpeningEntryComponent : AddEditPageBase
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+        [Inject] public IStoreAccessService StoreAccess { get; set; } = default!;
 
         protected bool IsProductNameFieldChange { get; set; } = false;
+        protected bool CanSelectAnyStore { get; set; } = false;
+        protected int UserStoreId { get; set; }
 
         // â”€â”€â”€ Image Upload â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         protected string CurrentItemImageBase64 { get; set; } = string.Empty;
@@ -54,6 +59,12 @@ namespace JM.UI.Client.Pages.StockOpening
         protected decimal SharedPurchasePrice { get; set; } = 0;
         protected decimal SharedSalePrice { get; set; } = 0;
         protected decimal? SharedQuantity { get; set; }
+
+        /// <summary>Shared QTY accepts decimals only when every preview row's unit does.</summary>
+        protected bool SharedQtyAllowsDecimal =>
+            !PreviewItems.Any() || PreviewItems.All(r => UomRules.AllowsDecimalQuantity(r.MesurementUnitName));
+        protected string SharedQtyStep => UomRules.StepFor(SharedQtyAllowsDecimal);
+        protected string SharedQtyFormat => UomRules.FormatFor(SharedQtyAllowsDecimal);
 
         // â”€â”€â”€ Lookup Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         protected IEnumerable<StoreDTO> Stores { get; set; } = new List<StoreDTO>();
@@ -114,13 +125,17 @@ namespace JM.UI.Client.Pages.StockOpening
         {
             StockOpening = new StockOpeningEntryDTO
             {
-                TransectionDate = DateTime.Now
+                TransectionDate = AfisClock.Now
             };
             StockOpeningItems = new List<StockOpeningItemDTO>();
             CurrentItem = CreateNewItem();
             PreviewItems = new List<StockOpeningPreviewRow>();
 
-            if (Stores != null)
+            if (!CanSelectAnyStore && UserStoreId > 0)
+            {
+                StockOpening.StoreId = UserStoreId;
+            }
+            else if (Stores != null)
             {
                 var central = Stores.FirstOrDefault(s => s.Name.Contains("Central", StringComparison.OrdinalIgnoreCase));
                 if (central != null) StockOpening.StoreId = central.Id;
@@ -220,7 +235,18 @@ namespace JM.UI.Client.Pages.StockOpening
         {
             try
             {
-                Stores = await _serviceUnitOfWork.StoreService.GetStores() ?? new List<StoreDTO>();
+                // Branch access rule: system-group users see every store, others
+                // only the store they are signed in to.
+                var userIdResult = await _localStorage.GetAsync<string>("UserId");
+                int.TryParse(userIdResult.Value, out int userId);
+                var storeIdResult = await _localStorage.GetAsync<string>("StoreId");
+                int.TryParse(storeIdResult.Value, out int userStoreId);
+                UserStoreId = userStoreId;
+
+                var access = await StoreAccess.ResolveAsync(userId, userStoreId);
+                CanSelectAnyStore = access.CanSelectAnyStore;
+                Stores = access.AccessibleStores;
+
                 Groups = await _serviceUnitOfWork.GroupService.GetGroups() ?? new List<GroupModelDTO>();
                 Colors = await _serviceUnitOfWork.ColorsService.GetColorss() ?? new List<ColorsDTO>();
                 Sizes = await _serviceUnitOfWork.SizesService.GetSizess() ?? new List<SizesDTO>();
@@ -546,12 +572,19 @@ namespace JM.UI.Client.Pages.StockOpening
         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         protected void OnSharedPriceChanged()
         {
+            bool rounded = false;
             foreach (var row in PreviewItems)
             {
                 row.PurchasePrice = SharedPurchasePrice;
                 row.SalePrice = SharedSalePrice;
                 row.Quantity = SharedQuantity ?? 0;
+                rounded |= NormalizePreviewQuantity(row);
                 RecalculatePreviewRow(row);
+            }
+            if (rounded)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "One or more units do not allow decimals. Quantities were rounded to whole numbers.", 3000);
             }
             PreviewGrid?.Reload();
             StateHasChanged();
@@ -559,9 +592,23 @@ namespace JM.UI.Client.Pages.StockOpening
 
         protected void OnPreviewRowChanged(StockOpeningPreviewRow row)
         {
+            if (NormalizePreviewQuantity(row))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                    "This unit does not allow decimals. Quantity rounded to a whole number.", 3000);
+            }
             RecalculatePreviewRow(row);
             PreviewGrid?.Reload();
             StateHasChanged();
+        }
+
+        /// <summary>Rounds the row quantity to a whole number when its unit does not allow decimals.</summary>
+        private bool NormalizePreviewQuantity(StockOpeningPreviewRow row)
+        {
+            var qty = row.Quantity;
+            if (!UomRules.Normalize(row.MesurementUnitName, ref qty)) return false;
+            row.Quantity = qty;
+            return true;
         }
 
         // Stock Opening total = PurchasePrice * Quantity
@@ -697,6 +744,13 @@ namespace JM.UI.Client.Pages.StockOpening
 
                 foreach (var row in validRows)
                 {
+                    // Whole-number units (PCS, ...) never accept a fraction.
+                    if (NormalizePreviewQuantity(row))
+                    {
+                        notificationService.Notify(NotificationSeverity.Warning, "Whole Units Only",
+                            $"'{row.ItemName}' unit does not allow decimals. Quantity rounded to {row.Quantity:0}.", 3000);
+                    }
+
                     if (StockOpeningItems.Any(i => i.Barcode == row.Barcode))
                     {
                         notificationService.Notify(NotificationSeverity.Warning, "Duplicate",
@@ -1194,6 +1248,9 @@ namespace JM.UI.Client.Pages.StockOpening
             {
                 IsProcessing = true;
                 StockOpening.Items = StockOpeningItems;
+                var userResult = await _localStorage.GetAsync<string>("UserId");
+                if (userResult.Success && int.TryParse(userResult.Value, out var userId))
+                    StockOpening.CreatedBy = userId;
                 var result = await _serviceUnitOfWork.StockOpeningService.InsertStockOpening(StockOpening);
 
                 if (result != null && result.IsSuccessStatus)

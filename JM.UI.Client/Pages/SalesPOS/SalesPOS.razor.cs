@@ -19,6 +19,7 @@ using Microsoft.JSInterop;
 using Radzen;
 using Radzen.Blazor;
 using JM.UI.Service.Reports;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Client.Pages.SalesPOS
 {
@@ -33,6 +34,7 @@ namespace JM.UI.Client.Pages.SalesPOS
         protected bool IsBookingMode => _currentMode == "Booking";
         protected bool IsInvoicesMode => _currentMode == "Invoices";
         protected bool IsDraftMode => _currentMode == "Draft";
+        protected int? EditingDraftSaleMasterId => (Sale?.SaleMasterId > 0 && Sale?.IsDraft == true) ? Sale.SaleMasterId : null;
         protected string PageTitle => $"Sales POS - {_currentMode}";
 
         // ── Lookup Data ──
@@ -73,6 +75,13 @@ namespace JM.UI.Client.Pages.SalesPOS
         protected int SelectedCustomerId { get; set; }
         protected CustomerDetailsDTO? SelectedCustomer { get; set; }
 
+        // Customer recorded on the invoice whose exchange credit was applied. Kept so
+        // the finalise step can refuse to save if the cart customer was changed to a
+        // different person after the exchange was applied.
+        private int _exchangeInvoiceCustomerId;
+        private string? _exchangeInvoiceCustomerName;
+        private string? _exchangeInvoiceNo;
+
         // ── Customer Search ──
         protected string CustomerSearchText { get; set; } = "";
         protected List<CustomerDetailsDTO> FilteredCustomers =>
@@ -105,6 +114,11 @@ namespace JM.UI.Client.Pages.SalesPOS
         // GroupsRole.MaxDiscount caps the invoice discount % this user may give.
         // NULL = no limit (user in no group, or the group sets no limit).
         protected int CurrentUserId { get; set; }
+
+        /// <summary>Login name of the signed-in user (used for the invoice "Served by" line).</summary>
+        protected string? CurrentUserName { get; set; }
+        protected bool HasCounterAssigned { get; set; } = true;
+        protected string? CounterWarning { get; set; }
         protected decimal? MaxInvoiceDiscountPercent { get; set; }
 
         // Effective invoice discount of the current cart as a percentage of SubTotal,
@@ -208,10 +222,14 @@ namespace JM.UI.Client.Pages.SalesPOS
             Sale.StoreId = localStoreId > 0 ? localStoreId : Stores.FirstOrDefault()?.Id;
             CurrentUserId = await GetLocalStorageInt("UserId");
             Sale.CreatedBy = CurrentUserId;
+            CurrentUserName = await GetLocalStorageUserName();
             await LoadInvoiceDiscountLimit();
             await LoadSystemGroupFlag();
-            Sale.InvoiceNo = await _serviceUnitOfWork.SaleService.GetNewInvoiceNo(Sale.StoreId ?? 0);
+            // No invoice number is fetched here: the number is allocated by the API
+            // at save time, inside the sale transaction. Fetching one on page load
+            // consumed a sequence number for every visit and every cart reset.
             await LoadEmployeesByStore();
+            await CheckCounterAssignment();
         }
 
         /// <summary>
@@ -272,8 +290,67 @@ namespace JM.UI.Client.Pages.SalesPOS
 
             return 0;
         }
+
+        /// <summary>
+        /// The signed-in user's login name, read from the "UserInfo" blob stored at
+        /// sign-in. Only a fallback: an invoice printed straight after saving has no
+        /// server-resolved creator name yet, while a re-opened invoice does.
+        /// </summary>
+        private async Task<string?> GetLocalStorageUserName()
+        {
+            try
+            {
+                var result = await _localStorage.GetAsync<string>("UserInfo");
+                if (result.Success && !string.IsNullOrWhiteSpace(result.Value))
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(result.Value);
+                    if (doc.RootElement.TryGetProperty("Username", out var name) ||
+                        doc.RootElement.TryGetProperty("UserName", out name))
+                    {
+                        var value = name.GetString();
+                        if (!string.IsNullOrWhiteSpace(value)) return value;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[DEBUG] GetLocalStorageUserName failed: {ex.Message}");
+            }
+
+            return null;
+        }
         protected List<string> PaymentTypeOptions { get; set; } = new() { "Cash", "MFS", "Card" };
         protected List<string> DiscountTypeOptions { get; set; } = new() { "Percentage", "Flat" };
+
+        private async Task CheckCounterAssignment()
+        {
+            HasCounterAssigned = true;
+            CounterWarning = null;
+            if (!Sale.StoreId.HasValue || Sale.StoreId.Value <= 0) return;
+
+            try
+            {
+                var counters = (await _serviceUnitOfWork.CounterClosingService.GetCounters(Sale.StoreId.Value))?.ToList();
+                HasCounterAssigned = counters != null && counters.Any(c => c.IsActive);
+                if (!HasCounterAssigned)
+                {
+                    CounterWarning = "You cannot make a sale because no counter is assigned to your store. Please contact an administrator to assign a counter.";
+                    notificationService.Notify(NotificationSeverity.Error, "No Counter Assigned", CounterWarning, 10000);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[DEBUG] CheckCounterAssignment failed: {ex.Message}");
+            }
+        }
+
+        private bool EnsureCounterAssigned()
+        {
+            if (HasCounterAssigned) return true;
+            notificationService.Notify(NotificationSeverity.Error, "No Counter Assigned",
+                CounterWarning ?? "You cannot make a sale because no counter is assigned to your store.", 8000);
+            return false;
+        }
 
         protected async Task LoadLookupData()
         {
@@ -378,7 +455,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // A member of any group with GroupsRole.IsSystem = 1 sees every store's
                 // invoices for today; everyone else is limited to their own store.
                 var storeId = GetScopeStoreId();
-                var today = DateTime.Today;
+                var today = AfisClock.CurrentBusinessDate;
 
                 var all = await _serviceUnitOfWork.SaleService.GetInvoices(today, storeId);
                 Invoices = (all ?? new List<SaleSummaryDTO>()).OrderByDescending(i => i.CreatedDate).ToList();
@@ -526,11 +603,15 @@ namespace JM.UI.Client.Pages.SalesPOS
                     "You are not allowed to edit an issued invoice. Please contact an administrator.", 4500);
                 return;
             }
+            if (IsBookingMode && !IsSystemGroupUser)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Not Allowed",
+                    "You are not allowed to edit a booking. Please contact an administrator.", 4500);
+                return;
+            }
 
             try
             {
-                bool editingFromDraft = IsDraftMode;
-
                 var sale = await _serviceUnitOfWork.SaleService.GetSaleById(invoice.SaleMasterId);
                 if (sale == null)
                 {
@@ -556,26 +637,25 @@ namespace JM.UI.Client.Pages.SalesPOS
                 SelectedCustomer = null;
                 SelectedCustomerId = 0;
 
-                var customer = AllCustomers.FirstOrDefault(c => c.Id == sale.CustomerId);
-                if (customer != null) SelectCustomer(customer);
-
-                // When editing from the Draft list, the draft is now converted to a sale.
-                if (editingFromDraft)
+                // Restore the customer that was saved with the draft — but only when the
+                // draft actually carries one. A missing/zero CustomerId must not attach an
+                // unrelated customer (which would then compute a membership discount over
+                // the restored lines).
+                if (sale.CustomerId is > 0)
                 {
-                    var unmarkResult = await _serviceUnitOfWork.SaleService.UnmarkDraftSale(sale.SaleMasterId);
-                    if (unmarkResult.IsSuccessStatus)
-                    {
-                        sale.IsDraft = false;
-                    }
-                    else
-                    {
-                        notificationService.Notify(NotificationSeverity.Warning, "Draft Status",
-                            $"Could not unmark draft: {unmarkResult.Message}", 4000);
-                    }
+                    var customer = AllCustomers.FirstOrDefault(c => c.Id == sale.CustomerId.Value);
+                    if (customer != null) SelectCustomer(customer);
                 }
 
+                // Editing a draft must NOT clear IsDraft: the cart is still a held sale
+                // until it is actually converted. IsDraft only becomes 0 in
+                // OpenPaymentModal (invoice) or on the server when a booking is created,
+                // so an abandoned edit stays in the Draft list instead of turning into
+                // an unpaid invoice.
                 notificationService.Notify(NotificationSeverity.Info, "Editing",
-                    $"Invoice {sale.InvoiceNo} loaded for editing", 3000);
+                    invoice.IsDraft == true
+                        ? $"Draft {(string.IsNullOrWhiteSpace(sale.InvoiceNo) ? "#" + sale.SaleMasterId : sale.InvoiceNo)} loaded for editing"
+                        : $"Invoice {sale.InvoiceNo} loaded for editing", 3000);
             }
             catch (Exception ex)
             {
@@ -618,7 +698,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                     return;
                 }
 
-                var product = await _serviceUnitOfWork.SaleService.SearchByBarcode(barcode, Sale.StoreId);
+                var product = await _serviceUnitOfWork.SaleService.SearchByBarcode(barcode, Sale.StoreId, EditingDraftSaleMasterId);
                 if (product == null || product.ItemId == 0 || product.StockQuantity == 0)
                 {
                     var storeName = Stores.FirstOrDefault(s => s.Id == Sale.StoreId)?.Name ?? "current store";
@@ -637,6 +717,28 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // The barcode lookup is always scoped to the current sale's branch,
                 // so a product without an explicit store belongs to that branch.
                 product.StoreId ??= Sale.StoreId;
+
+                // A ReturnRefNo / barcode can resolve to a branch other than the cashier's
+                // when their own branch does not stock it. Tell them where the stock came
+                // from; the line is then added as a booking from that branch (same as the
+                // "search in other stores" flow).
+                if (product.IsOtherStore && !string.IsNullOrWhiteSpace(product.StoreName))
+                {
+                    notificationService.Notify(NotificationSeverity.Warning, "Other Branch",
+                        $"'{product.ProductName ?? product.Barcode}' is not stocked in your branch. " +
+                        $"Loaded with {product.StoreName} stock and will be added as a booking from {product.StoreName}.",
+                        6000);
+                }
+
+                var available = product.AvailableQuantity ?? product.StockQuantity;
+                if (available <= 0)
+                {
+                    var storeName = Stores.FirstOrDefault(s => s.Id == product.StoreId)?.Name ?? "this branch";
+                    notificationService.Notify(NotificationSeverity.Warning, "No Saleable Balance",
+                        $"'{product.ProductName ?? product.Barcode}' has no saleable balance in {storeName}. Physical {product.StockQuantity:N2}, booked {product.BookedQty:N2}, draft {product.DraftQty:N2}, in transit {product.OnHoldQty:N2}.",
+                        6000);
+                    return;
+                }
 
                 SearchedProduct = product;
                 await PromptQuantityAndAdd(product);
@@ -657,6 +759,12 @@ namespace JM.UI.Client.Pages.SalesPOS
         // (defaults to 1), then adds the chosen quantity to the cart.
         protected async Task PromptQuantityAndAdd(ProductSearchDTO product)
         {
+            // Refuse before asking for a quantity: a cart is locked to the branch of
+            // its first item, so there is no point walking the cashier through the
+            // quantity dialog for an item that cannot be added.
+            if (RejectDifferentBranch(product))
+                return;
+
             var result = await dialogService.OpenAsync<ItemQuantityDialog>("Item Quantity",
                 new Dictionary<string, object>
                 {
@@ -681,8 +789,45 @@ namespace JM.UI.Client.Pages.SalesPOS
                 .Sum(c => c.Qty);
         }
 
+        // Branch the cart is locked to: the store of its first line. Once a BANDARTILA
+        // item is in the cart, only BANDARTILA items can be added; the lock only changes
+        // when the cart is emptied.
+        protected int? CartStoreId => CartItems.FirstOrDefault()?.StoreId;
+
+        // True (and notifies the cashier) when the product belongs to a different
+        // branch than the one the cart is already locked to.
+        private bool RejectDifferentBranch(ProductSearchDTO product)
+        {
+            if (CartItems.Count == 0 || product.StoreId is null)
+                return false;
+
+            var cartStoreId = CartStoreId;
+            if (cartStoreId is null || cartStoreId.Value == product.StoreId.Value)
+                return false;
+
+            var cartStoreName = GetStoreName(cartStoreId);
+            var productStoreName = string.IsNullOrWhiteSpace(product.StoreName)
+                ? GetStoreName(product.StoreId)
+                : product.StoreName!;
+            var itemName = product.ProductName ?? product.ItemName ?? product.Barcode ?? "This item";
+
+            notificationService.Notify(NotificationSeverity.Error, "Different Branch",
+                $"'{itemName}' is stocked in {productStoreName}. The cart is already locked to {cartStoreName} — " +
+                $"remove the {cartStoreName} items (or clear the cart) before selling an item from another branch.",
+                6000);
+            return true;
+        }
+
         protected async Task AddProductToCart(ProductSearchDTO product, decimal qty, decimal? unitPrice = null)
         {
+            if (!EnsureCounterAssigned())
+                return;
+
+            // Final guard for every caller (barcode, product search, dialog): the cart
+            // is single-branch, so an item from another branch is refused outright.
+            if (RejectDifferentBranch(product))
+                return;
+
             // Whole-unit items (everything except Yards / Meter) cannot take a fractional
             // quantity: snap it to a whole number before the cart ever sees it.
             if (UomRules.Normalize(product.UomName, ref qty))
@@ -697,14 +842,19 @@ namespace JM.UI.Client.Pages.SalesPOS
                 c.ItemId == product.ItemId && c.StoreId == product.StoreId);
 
             var inCartQty = existing?.Qty ?? 0;
-            if (inCartQty + qty > product.StockQuantity)
+            var sellableBalance = product.AvailableQuantity ?? product.StockQuantity;
+            if (inCartQty + qty > sellableBalance)
             {
-                var remaining = product.StockQuantity - inCartQty;
-                notificationService.Notify(NotificationSeverity.Error, "Insufficient Stock",
+                var remaining = sellableBalance - inCartQty;
+                var storeName = GetStoreName(product.StoreId);
+                var detail = product.AvailableQuantity.HasValue
+                    ? $" Physical {product.StockQuantity:N2}, booked {product.BookedQty:N2}, draft {product.DraftQty:N2}, in transit {product.OnHoldQty:N2}."
+                    : string.Empty;
+                notificationService.Notify(NotificationSeverity.Error, "Insufficient Balance",
                     remaining > 0
-                        ? $"Only {remaining:N2} more available in {GetStoreName(product.StoreId)}. You already have {inCartQty:N2} in the cart."
-                        : $"No more stock available in {GetStoreName(product.StoreId)}. You already have {inCartQty:N2} in the cart.",
-                    5000);
+                        ? $"Only {remaining:N2} more can be sold in {storeName}. You already have {inCartQty:N2} in the cart.{detail}"
+                        : $"No saleable balance remaining in {storeName}. You already have {inCartQty:N2} in the cart.{detail}",
+                    6000);
                 return;
             }
 
@@ -768,11 +918,15 @@ namespace JM.UI.Client.Pages.SalesPOS
         // ── Search Product Modal ──
         protected async Task OpenProductSearch()
         {
+            var parameters = new Dictionary<string, object>
+            {
+                { "StoreId", Sale.StoreId ?? 0 }
+            };
+            if (EditingDraftSaleMasterId.HasValue)
+                parameters["ExcludeDraftSaleMasterId"] = EditingDraftSaleMasterId.Value;
+
             var product = await dialogService.OpenAsync<ProductSearchDialog>("Product Search",
-                new Dictionary<string, object>
-                {
-                    { "StoreId", Sale.StoreId }
-                },
+                parameters,
                 new DialogOptions { Width = "1000px", Height = "700px" });
             if (product is ProductSearchDTO selected && selected.ItemId > 0)
             {
@@ -782,8 +936,16 @@ namespace JM.UI.Client.Pages.SalesPOS
 
         protected async Task OpenProductSearchWithTerm(string term)
         {
+            var parameters = new Dictionary<string, object>
+            {
+                { "Barcode", term },
+                { "StoreId", Sale.StoreId ?? 0 }
+            };
+            if (EditingDraftSaleMasterId.HasValue)
+                parameters["ExcludeDraftSaleMasterId"] = EditingDraftSaleMasterId.Value;
+
             var product = await dialogService.OpenAsync<ProductSearchDialog>("Product Search",
-                new Dictionary<string, object> { { "Barcode", term }, { "StoreId", Sale.StoreId } },
+                parameters,
                 new DialogOptions { Width = "700px", Height = "550px" });
             if (product is ProductSearchDTO selected && selected.ItemId > 0)
             {
@@ -912,6 +1074,13 @@ namespace JM.UI.Client.Pages.SalesPOS
             Sale.InvoiceDiscount = null;
             Sale.CampaignDiscount = null;
             Sale.VatPercentage = 0;
+            Sale.ExchangeAmount = null;
+            Sale.ReturnInvoiceNo = null;
+            Sale.ReturnedItems = new();
+            Sale.IsReturnExchange = false;
+            _exchangeInvoiceCustomerId = 0;
+            _exchangeInvoiceCustomerName = null;
+            _exchangeInvoiceNo = null;
             if (CartGrid != null)
                 CartGrid.Reload();
             StateHasChanged();
@@ -923,7 +1092,12 @@ namespace JM.UI.Client.Pages.SalesPOS
             if (!CartItems.Any()) return;
 
             // Only distribute across items that don't already have a product-level discount.
-            var eligible = CartItems.Where(i => !i.HasDiscount).ToList();
+            // Zero-value lines (e.g. a free shopping bag) are excluded: the invoice
+            // discount is a percentage of the priced goods and must never make a 0.00
+            // line go negative.
+            var eligible = CartItems
+                .Where(i => !i.HasDiscount && i.UnitPrice * i.Qty > 0)
+                .ToList();
             if (!eligible.Any()) return;
 
             // When distribution is OFF, don't auto-distribute — leave the manually
@@ -995,12 +1169,12 @@ namespace JM.UI.Client.Pages.SalesPOS
                 if (storeId > 0)
                 {
                     var employees = await _serviceUnitOfWork.EmployeeService.GetEmployeesByStoreId(storeId);
-                    Employees = employees.ToList();
+                    Employees = employees.Where(e => e.Status == 1 && !e.LockoutEnabled).ToList();
                 }
                 else
                 {
                     var employees = await _serviceUnitOfWork.EmployeeService.GetEmployees();
-                    Employees = employees.ToList();
+                    Employees = employees.Where(e => e.Status == 1 && !e.LockoutEnabled).ToList();
                 }
                 SelectedEmployeeId = 0;
                 SelectedEmployeeName = null;
@@ -1107,7 +1281,10 @@ namespace JM.UI.Client.Pages.SalesPOS
             }
 
             // Only distribute across items that don't already have a product-level discount.
-            var eligible = CartItems.Where(i => !i.HasDiscount).ToList();
+            // Zero-value lines are excluded for the same reason as the invoice discount.
+            var eligible = CartItems
+                .Where(i => !i.HasDiscount && i.UnitPrice * i.Qty > 0)
+                .ToList();
             if (!eligible.Any()) return;
 
             decimal totalDiscountAmount = NonCampaignSubTotal * (discountRate / 100m);
@@ -1228,7 +1405,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 {
                     { "StoreId", storeId },
                     { "UserId", userId },
-                    { "BillingTotal", BillingTotalBeforeExchange }
+                    { "BillingTotal", BillingTotalBeforeExchange },
+                    { "CartCustomerId", SelectedCustomerId },
+                    { "CartCustomerName", SelectedCustomer?.Name ?? string.Empty }
                 },
                 new DialogOptions { Width = "760px" });
 
@@ -1240,8 +1419,11 @@ namespace JM.UI.Client.Pages.SalesPOS
                 Sale.ReturnInvoiceNo = exchange.ReturnInvoiceNo;
                 Sale.ReturnedItems = exchange.ReturnedItems;
                 Sale.IsReturnExchange = true;
+                _exchangeInvoiceCustomerId = exchange.InvoiceCustomerId;
+                _exchangeInvoiceCustomerName = exchange.InvoiceCustomerName;
+                _exchangeInvoiceNo = exchange.ReturnInvoiceNo;
                 notificationService.Notify(NotificationSeverity.Success, "Exchange Applied",
-                    $"Credit {exchange.ExchangeAmount:N2} from invoice {exchange.ReturnInvoiceNo} applied to this sale", 5000);
+                    $"Exchange credit of {exchange.ExchangeAmount:N2} applied to this sale", 5000);
                 StateHasChanged();
             }
             else if (result is ResponseResult res)
@@ -1266,12 +1448,18 @@ namespace JM.UI.Client.Pages.SalesPOS
             Sale.ReturnInvoiceNo = null;
             Sale.ReturnedItems = new();
             Sale.IsReturnExchange = false;
+            _exchangeInvoiceCustomerId = 0;
+            _exchangeInvoiceCustomerName = null;
+            _exchangeInvoiceNo = null;
             StateHasChanged();
         }
 
         // ── Payment Modal ──
         protected async Task OpenPaymentModal()
         {
+            if (!EnsureCounterAssigned())
+                return;
+
             // The invoice discount may not exceed the cap configured on the group of
             // the signed-in user (Group Roles -> Maximum Discount). The server repeats
             // this check on save; this is the user-facing guard.
@@ -1327,12 +1515,41 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
+            // Exchange amount may not exceed the billing total of the current cart.
+            if ((Sale.ExchangeAmount ?? 0) > BillingTotalBeforeExchange)
+            {
+                await dialogService.Alert(
+                    $"Exchange amount of {(Sale.ExchangeAmount ?? 0):N2} cannot exceed the billing total of {BillingTotalBeforeExchange:N2}. Reduce it or remove the exchange credit before finalising.",
+                    "Exchange Amount Too High",
+                    new AlertOptions { OkButtonText = "OK" });
+                return;
+            }
+
+            // The exchange credit was taken from an invoice that belongs to a
+            // specific customer. If the cart customer was changed afterwards, the
+            // exchange no longer matches and must not be saved.
+            if (Sale.IsReturnExchange == true
+                && (Sale.ExchangeAmount ?? 0) > 0
+                && _exchangeInvoiceCustomerId > 0
+                && SelectedCustomerId > 0
+                && SelectedCustomerId != _exchangeInvoiceCustomerId)
+            {
+                await dialogService.Alert(
+                    $"The customer in the cart ({SelectedCustomer?.Name}) does not match the customer on the exchange invoice "
+                    + $"{_exchangeInvoiceNo} ({_exchangeInvoiceCustomerName}). "
+                    + "Please change the customer in the cart back to match the invoice, or remove the exchange credit.",
+                    "Customer Mismatch",
+                    new AlertOptions { OkButtonText = "OK" });
+                return;
+            }
+
             var result = await dialogService.OpenAsync<PaymentDialog>("Payment",
                 new Dictionary<string, object>
                 {
                     { "NetPayable", NetPayable },
                     { "StoreId", Sale.StoreId },
-                    { "CustomerSelected", SelectedCustomer != null }
+                    { "CustomerSelected", SelectedCustomer != null },
+                    { "IsBooking", IsCrossStoreSale }
                 });
             if (result is not PaymentResultDTO paymentResult || paymentResult.Payments.Count == 0)
                 return;
@@ -1356,8 +1573,21 @@ namespace JM.UI.Client.Pages.SalesPOS
             //     return;
             // }
 
+            // Cash tendered / change returned are kept for the printed invoice
+            // ("Cash Tendered" / "Balance (returned)"). Only the applied part of
+            // each payment is stored in PaymentTransactions, so the GL voucher
+            // stays balanced.
+            Sale.CashTendered = paymentResult.CashTendered > 0 ? paymentResult.CashTendered : null;
+            Sale.BalanceReturned = paymentResult.BalanceReturned > 0 ? paymentResult.BalanceReturned : null;
+
             Sale.SaleDetails = CartItems.ToList();
             Sale.PaymentTransactions = paymentResult.Payments.ToList();
+
+            // This is the point where a held draft actually becomes a sale: clearing
+            // IsDraft lets the server run the paid path (payments, stock out,
+            // requisition, booking split) instead of the draft-only path. A draft that
+            // is opened for editing and then abandoned therefore stays IsDraft = 1.
+            Sale.IsDraft = false;
 
             var saveResult = await _serviceUnitOfWork.SaleService.SaveSale(Sale);
 
@@ -1368,24 +1598,27 @@ namespace JM.UI.Client.Pages.SalesPOS
                 // auto-downloaded PDF prints the right heading and number.
                 if (!string.IsNullOrEmpty(saveResult.Id))
                     Sale.InvoiceNo = saveResult.Id;
-                if (saveResult.Data != null)
-                {
-                    var isBookingStr = saveResult.Data.ToString();
-                    bool parsed = false;
-                    if (!string.IsNullOrEmpty(isBookingStr) && bool.TryParse(isBookingStr, out parsed))
-                        Sale.IsBooking = parsed;
-                }
+
+                // A booking is identified by its BK- invoice number (the server decides
+                // the prefix). Derive IsBooking from the number rather than from the
+                // dynamic Data payload, which deserialises as a System.Text.Json
+                // JsonElement and breaks a plain `!= null` check at runtime.
+                Sale.IsBooking = !string.IsNullOrEmpty(Sale.InvoiceNo)
+                    && Sale.InvoiceNo.StartsWith("BK-", StringComparison.OrdinalIgnoreCase);
 
                 // A draft is held for later, not issued, so it must never produce a PDF.
                 if (Sale.IsDraft == true)
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Draft Saved",
-                        $"Draft {Sale.InvoiceNo} saved. No invoice was printed.", 4000);
+                        "Draft saved. No invoice was printed.", 4000);
                 }
                 else
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Sale Saved",
                         $"Invoice: {Sale.InvoiceNo}, Amount: {Sale.NetAmount:N2}", 5000);
+                    if (paymentResult.BalanceReturned > 0)
+                        notificationService.Notify(NotificationSeverity.Info, "Return Change",
+                            $"Return {paymentResult.BalanceReturned:N2} to the customer.", 6000);
                     await DownloadPosInvoice(Sale);
                 }
 
@@ -1409,12 +1642,37 @@ namespace JM.UI.Client.Pages.SalesPOS
             }
         }
 
+        /// <summary>
+        /// "Served by" text for the printed invoice. The API resolves the creator's login
+        /// name (core_users.UserName) on every read; an invoice printed immediately after
+        /// saving has no such read, so fall back to the signed-in user's own name when the
+        /// sale was created by them. Never print a raw user id.
+        /// </summary>
+        protected string ResolveServedBy(SaleMasterDTO sale)
+        {
+            if (!string.IsNullOrWhiteSpace(sale.CreatedByName))
+                return sale.CreatedByName!;
+
+            if (sale.CreatedBy.HasValue && sale.CreatedBy.Value > 0
+                && sale.CreatedBy.Value == CurrentUserId
+                && !string.IsNullOrWhiteSpace(CurrentUserName))
+                return CurrentUserName!;
+
+            return string.Empty;
+        }
+
         // ── POS Invoice PDF ──
         protected async Task DownloadPosInvoice(SaleMasterDTO sale)
         {
             try
             {
                 if (sale == null || sale.SaleDetails == null || sale.SaleDetails.Count == 0) return;
+
+                // A sale loaded back from the API carries CreatedDate, not SalesDate;
+                // fall back to it so the printed invoice shows the sale date rather
+                // than the moment the PDF was generated.
+                if (sale.SalesDate == default && sale.CreatedDate != default)
+                    sale.SalesDate = sale.CreatedDate;
 
                 var store = Stores.FirstOrDefault(s => s.Id == sale.StoreId);
 
@@ -1437,15 +1695,17 @@ namespace JM.UI.Client.Pages.SalesPOS
 
                 var pdfBytes = PosInvoicePdfService.GeneratePosInvoice(
                     sale,
-                    companyName: store?.Name ?? "ASIA FASHION",
+                    companyName: "ASIA FASHION",
                     companyAddress: store?.Address ?? "HOSSAIN PLAZA (1ST FLOOR), BANDARTILA, CHATTOGRAM",
                     companyContact: string.Join(" | ", new[] { store?.Contact, store?.Email }.Where(x => !string.IsNullOrWhiteSpace(x))),
                     companyVat: store?.VAT ?? "",
-                    servedBy: $"{(sale.CreatedBy?.ToString() ?? "User")}",
+                    servedBy: ResolveServedBy(sale),
                     terms: store?.TermsOfService ?? "",
-                    paymentTypeNames: paymentTypeNames);
+                    paymentTypeNames: paymentTypeNames,
+                    branchName: store?.Name ?? "");
 
-                var fileName = $"Invoice_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                var prefix = (sale.IsBooking == true || (sale.InvoiceNo?.StartsWith("BK-") ?? false)) ? "Booking" : "Invoice";
+var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                 await jsRuntimes.InvokeVoidAsync("downloadFileFromBytes", fileName, "application/pdf", pdfBytes);
             }
             catch (Exception ex)
@@ -1491,6 +1751,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                         { "StoreId", bookingStoreId },
                         { "AllowBookingOption", false },
                         { "ShowDeliveredOption", true },
+                        { "IsBooking", true },
                         { "ExistingPayments", sale?.PaymentTransactions ?? new List<PaymentTransactionDTO>() }
                     });
 
@@ -1506,13 +1767,30 @@ namespace JM.UI.Client.Pages.SalesPOS
                     {
                         notificationService.Notify(NotificationSeverity.Success, "Payment Saved",
                             saveResult.Message, 4000);
-                        if (sale != null)
+
+                        // When the due was cleared and the booking was delivered, the
+                        // server returns the new sale id. Reload it so the printed
+                        // document is the sale invoice (new INV number, booking
+                        // reference and the complete payment history), not the booking.
+                        int convertedSaleId = int.TryParse(saveResult.Id, out var parsedSaleId) ? parsedSaleId : 0;
+                        SaleMasterDTO? printableSale = sale;
+                        if (convertedSaleId > 0)
+                        {
+                            printableSale = await _serviceUnitOfWork.SaleService.GetSaleById(convertedSaleId) ?? sale;
+                        }
+                        else if (sale != null)
                         {
                             var existingPaid = sale.PaymentTransactions?.Sum(p => p.PaidAmount ?? 0) ?? 0;
                             sale.PaidAmount = existingPaid + paymentResult.Payments.Sum(p => p.PaidAmount ?? 0);
                             sale.DueAmount = Math.Max(0, sale.NetAmount - (sale.PaidAmount ?? 0));
-                            await DownloadPosInvoice(sale);
+                            sale.PaymentTransactions = (sale.PaymentTransactions ?? new List<PaymentTransactionDTO>())
+                                .Concat(paymentResult.Payments)
+                                .ToList();
                         }
+
+                        if (printableSale != null)
+                            await DownloadPosInvoice(printableSale);
+
                         ExpandedInvoiceDetails.Remove(booking.SaleMasterId);
                         await LoadBookings();
                         StateHasChanged();
@@ -1555,6 +1833,17 @@ namespace JM.UI.Client.Pages.SalesPOS
                 {
                     notificationService.Notify(NotificationSeverity.Success, "Delivered",
                         $"Invoice {booking.InvoiceNo} converted to sale.", 4000);
+
+                    // Print the converted sale invoice (with booking reference and the
+                    // full advance + final payment history) instead of the booking.
+                    int convertedSaleId = int.TryParse(saveResult.Id, out var parsedSaleId) ? parsedSaleId : 0;
+                    if (convertedSaleId > 0)
+                    {
+                        var convertedSale = await _serviceUnitOfWork.SaleService.GetSaleById(convertedSaleId);
+                        if (convertedSale != null)
+                            await DownloadPosInvoice(convertedSale);
+                    }
+
                     await LoadBookings();
                     StateHasChanged();
                 }
@@ -1611,6 +1900,43 @@ namespace JM.UI.Client.Pages.SalesPOS
             }
         }
 
+        // ── Delete Draft ──
+        protected async Task DeleteDraft(SaleSummaryDTO draft)
+        {
+            if (draft == null) return;
+
+            var confirmed = await dialogService.Confirm(
+                $"Delete draft {draft.InvoiceNo}? The held items will be discarded and cannot be recovered.",
+                "Delete Draft",
+                new ConfirmOptions { OkButtonText = "Yes, Delete", CancelButtonText = "No" });
+            if (confirmed != true) return;
+
+            try
+            {
+                var result = await _serviceUnitOfWork.SaleService.DeleteSale(draft.SaleMasterId);
+
+                if (result.IsSuccessStatus)
+                {
+                    notificationService.Notify(NotificationSeverity.Success, "Draft Deleted",
+                        result.Message, 4000);
+                    ExpandedInvoiceDetails.Remove(draft.SaleMasterId);
+                    ExpandedInvoiceLoading.Remove(draft.SaleMasterId);
+                    await LoadDrafts();
+                    StateHasChanged();
+                }
+                else
+                {
+                    notificationService.Notify(NotificationSeverity.Error, "Error",
+                        result.Message, 4000);
+                }
+            }
+            catch (Exception ex)
+            {
+                notificationService.Notify(NotificationSeverity.Error, "Delete Failed",
+                    $"Error deleting draft: {ex.Message}", 4000);
+            }
+        }
+
         // ── Void Invoice ──
         protected async Task VoidInvoice(SaleSummaryDTO invoice)
         {
@@ -1653,6 +1979,9 @@ namespace JM.UI.Client.Pages.SalesPOS
         // ── Hold Draft ──
         protected async Task HoldAsDraft()
         {
+            if (!EnsureCounterAssigned())
+                return;
+
             // Customer is mandatory for drafts too.
             if (SelectedCustomer == null)
             {
@@ -1667,6 +1996,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 Sale.VatAmount = CalculatedVat;
                 Sale.CampaignDiscount = CampaignDiscountAmount > 0 ? CampaignDiscountAmount : null;
                 Sale.MembershipDiscount = MembershipDiscountAmount > 0 ? MembershipDiscountAmount : null;
+                // The discount breakdown has to be stored with the draft exactly as the
+                // pay path does, otherwise the draft row carries a stale TotalDiscount.
+                Sale.TotalDiscount = InvoiceDiscountAmount + CampaignDiscountAmount + MembershipDiscountAmount + PaisaDiscount;
                 Sale.NetAmount = NetPayable;
                 Sale.SaleDetails = CartItems.ToList();
                 Sale.IsDraft = true;
@@ -1675,8 +2007,10 @@ namespace JM.UI.Client.Pages.SalesPOS
                 if (result.IsSuccessStatus)
                 {
                     // Intentionally no invoice download here: a draft is not an issued sale.
+                    // A draft does not consume an invoice number; the number is assigned
+                    // when the draft is converted into an invoice or booking.
                     notificationService.Notify(NotificationSeverity.Success, "Draft Saved",
-                        $"Draft saved as Invoice: {Sale.InvoiceNo}", 4000);
+                        "Draft saved. It will receive an invoice number when converted.", 4000);
                     await ResetForNewSale();
                 }
                 else
@@ -1708,7 +2042,7 @@ namespace JM.UI.Client.Pages.SalesPOS
                 Sale.StoreId = lastStoreId > 0 ? lastStoreId : Stores.FirstOrDefault()?.Id;
                 Sale.ShiftId = lastShiftId > 0 ? lastShiftId : Shifts.FirstOrDefault()?.Id;
                 Sale.CreatedBy = await GetLocalStorageInt("UserId");
-                Sale.InvoiceNo = await _serviceUnitOfWork.SaleService.GetNewInvoiceNo(Sale.StoreId ?? 0);
+                // The invoice number is assigned server-side when the cart is saved.
                 if (CartGrid != null)
                     await CartGrid.Reload();
             }

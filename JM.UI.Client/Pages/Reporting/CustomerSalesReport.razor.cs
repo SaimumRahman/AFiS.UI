@@ -48,6 +48,7 @@ public partial class CustomerSalesReportComponent : PosComponentBase
     protected decimal? MinAmount { get; set; }
     protected decimal? MaxAmount { get; set; }
     protected int? SelectedStoreId { get; set; }
+    protected bool CanSelectAnyStore { get; set; }
     protected int? SelectedGroupId { get; set; }
     protected int? SelectedSubGroupId { get; set; }
     protected int? SelectedDesignId { get; set; }
@@ -82,7 +83,14 @@ public partial class CustomerSalesReportComponent : PosComponentBase
 
     private async Task LoadLookups()
     {
-        try { Stores = (await _serviceUnitOfWork.StoreService.GetStores())?.ToList() ?? new(); }
+        try
+        {
+            var access = await ResolveStoreAccessAsync();
+            CanSelectAnyStore = access.CanSelectAnyStore;
+            Stores = access.AccessibleStores.ToList();
+            if (!CanSelectAnyStore && access.UserStoreId > 0)
+                SelectedStoreId = access.UserStoreId;
+        }
         catch (Exception ex) { Console.WriteLine($"[CustomerSalesReport] Stores: {ex.Message}"); }
 
         try { Groups = (await _serviceUnitOfWork.GroupService.GetGroups())?.ToList() ?? new(); }

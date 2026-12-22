@@ -21,10 +21,13 @@ namespace JM.UI.Entities.Model.Items
         public int? UnitId { get; set; }
         public int? ColorId { get; set; }
         public int? SizeId { get; set; }
+        public string? ColorName { get; set; }
+        public string? SizeName { get; set; }
         public decimal CurrentStock { get; set; }
         public string? UnitName { get; set; }
         public string? ShadeNo { get; set; }
         public string? ImageBase64 { get; set; }
+        public string? OldBarcode { get; set; }
         public string? MaterialType { get; set; }
         public string? Origin { get; set; }
         public string? Features { get; set; }
@@ -40,6 +43,8 @@ namespace JM.UI.Entities.Model.Items
         public string? SupplierName { get; set; }
         public bool? RawMaterial { get; set; }
         public bool? FinishedGood { get; set; }
+        public bool? IsConsume { get; set; }
+        public bool? IsSaleable { get; set; }
         public int? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public int? LastModifiedBy { get; set; }

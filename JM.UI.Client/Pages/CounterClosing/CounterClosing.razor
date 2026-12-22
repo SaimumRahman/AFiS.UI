@@ -3,7 +3,7 @@
 @attribute [Authorize]
 @inherits CounterClosingComponent
 
-<PageTitle>Counter Day-End Closing</PageTitle>
+<PageTitle>Day-End Closing</PageTitle>
 
 <RadzenContent Container="main" class="p-4">
 
@@ -14,7 +14,7 @@
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
                     <RadzenIcon Icon="point_of_sale" Style="font-size: 2rem; color: var(--rz-primary);" />
                     <div>
-                        <RadzenText TextStyle="TextStyle.H4" class="mb-0">Counter Day-End Closing</RadzenText>
+                        <RadzenText TextStyle="TextStyle.H4" class="mb-0">Day-End Closing</RadzenText>
                         <RadzenText TextStyle="TextStyle.Caption" class="mb-0">
                             Business day runs 06:00:00 → 05:59:59 (Asia/Dhaka)
                         </RadzenText>
@@ -29,6 +29,11 @@
                                   Click="@OpenCounterManagement" />
                     <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Light"
                                   Click="@RefreshClick" />
+                    @* The closing report is only available once the counter has been
+                       submitted and closed for the selected business day. *@
+                    <RadzenButton Icon="picture_as_pdf" Text="Download PDF" ButtonStyle="ButtonStyle.Success"
+                                  Disabled="@(Preview == null || !Preview.IsClosed)" IsBusy="@IsPrinting"
+                                  Click="@PrintReport" />
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -100,7 +105,7 @@
                         <div>
                             <RadzenText TextStyle="TextStyle.Caption" class="mb-0">Period</RadzenText>
                             <RadzenText TextStyle="TextStyle.Body2" class="mb-0">
-                                @Preview.PeriodStart.ToString("dd-MMM HH:mm") → @Preview.PeriodEnd.ToString("dd-MMM HH:mm")
+                                @Preview.PeriodStart.ToString("dd-MMM hh:mm tt") → @Preview.PeriodEnd.ToString("dd-MMM hh:mm tt")
                             </RadzenText>
                         </div>
                     </RadzenStack>
@@ -112,7 +117,7 @@
                         <RadzenBadge Text="CLOSED" BadgeStyle="BadgeStyle.Success" />
                         <div class="mt-1">
                             <RadzenText TextStyle="TextStyle.Caption">
-                                By @Preview.ClosedByName on @Preview.ClosedAt?.ToString("dd-MMM-yyyy HH:mm")
+                                By @Preview.ClosedByName on @Preview.ClosedAt?.ToString("dd-MMM-yyyy hh:mm tt")
                             </RadzenText>
                         </div>
                     }
@@ -140,7 +145,7 @@
 
         <!-- ══════════════════════ PAYMENT SUMMARY ══════════════════════ -->
         <RadzenCard class="mb-4">
-            <RadzenText TextStyle="TextStyle.H6">Payment totals</RadzenText>
+            <RadzenText TextStyle="TextStyle.H6">Payment mix</RadzenText>
             <RadzenRow Gap="0.75rem" class="mt-2">
                 @foreach (var method in Preview.PaymentSummary)
                 {
@@ -163,89 +168,120 @@
             </RadzenRow>
         </RadzenCard>
 
-        <!-- ══════════════════════ PAYMENT TOTALS (cash / card / MFS) ══════════════════════ -->
-        <RadzenCard class="mb-4">
-            <RadzenText TextStyle="TextStyle.H6" class="mb-2">Payment totals</RadzenText>
-            <RadzenRow Gap="0.75rem">
-                <RadzenColumn Size="6" SizeMD="3">
-                    <div style="border:1px solid var(--rz-base-300); border-radius:6px; padding:8px 12px;">
-                        <RadzenText TextStyle="TextStyle.Caption" class="mb-0">Cash</RadzenText>
-                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@Preview.CashIncome.ToString("N2")</RadzenText>
-                    </div>
-                </RadzenColumn>
-                <RadzenColumn Size="6" SizeMD="3">
-                    <div style="border:1px solid var(--rz-base-300); border-radius:6px; padding:8px 12px;">
-                        <RadzenText TextStyle="TextStyle.Caption" class="mb-0">Bank / POS</RadzenText>
-                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@Preview.BankPosAmount.ToString("N2")</RadzenText>
-                    </div>
-                </RadzenColumn>
-                <RadzenColumn Size="6" SizeMD="3">
-                    <div style="border:1px solid var(--rz-base-300); border-radius:6px; padding:8px 12px;">
-                        <RadzenText TextStyle="TextStyle.Caption" class="mb-0">MFS</RadzenText>
-                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@Preview.MfsAmount.ToString("N2")</RadzenText>
-                    </div>
-                </RadzenColumn>
-                <RadzenColumn Size="6" SizeMD="3">
-                    <div style="border:1px solid var(--rz-primary); border-radius:6px; padding:8px 12px;">
-                        <RadzenText TextStyle="TextStyle.Caption" class="mb-0">All income</RadzenText>
-                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@Preview.AllIncome.ToString("N2")</RadzenText>
-                    </div>
-                </RadzenColumn>
-            </RadzenRow>
-        </RadzenCard>
-
-        <!-- ══════════════════════ TRANSACTIONS ══════════════════════ -->
+        <!-- ══════════════════════ TREASURY (branch cash documents) ══════════════════════ -->
         <RadzenCard class="mb-4">
             <RadzenRow AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" class="mb-2">
                 <RadzenColumn Size="12" SizeMD="6">
-                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">Transactions</RadzenText>
+                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">Treasury (branch cash movements)</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" class="mb-0">
+                        Contra, cash swap, branch loan, POS settlement and journal cash posted for this branch on this business day.
+                        Sales, expenses, supplier payments and purchases are shown in the Cash reconciliation below.
+                    </RadzenText>
                 </RadzenColumn>
-                <RadzenColumn Size="12" SizeMD="4">
-                    <RadzenTextBox @bind-Value="SearchText" Placeholder="Filter invoice / customer / method / status"
-                                   Style="width:100%" />
+            </RadzenRow>
+
+            @if (TreasuryRows.Count > 0)
+            {
+                <RadzenDataGrid Data="@TreasuryRows"
+                                TItem="CounterCashLedgerRowDTO"
+                                AllowColumnResize="true"
+                                AllowAlternatingRows="true"
+                                AllowPaging="true"
+                                AllowSorting="true"
+                                PageSize="10"
+                                ShowPagingSummary="true"
+                                IsLoading="@IsLoading"
+                                GridLines="DataGridGridLines.Both"
+                                Density="Density.Compact">
+
+                    <Columns>
+                        <RadzenDataGridColumn TItem="CounterCashLedgerRowDTO" Property="VoucherType" Title="Type" Width="90px" />
+                        <RadzenDataGridColumn TItem="CounterCashLedgerRowDTO" Property="VoucherNo" Title="Voucher #" Width="100px" />
+                        <RadzenDataGridColumn TItem="CounterCashLedgerRowDTO" Property="EntryDate" Title="Date"
+                                              Width="120px" FormatString="{0:dd-MMM-yyyy}" />
+                        <RadzenDataGridColumn TItem="CounterCashLedgerRowDTO" Property="Narration" Title="Description" />
+                        <RadzenDataGridColumn TItem="CounterCashLedgerRowDTO" Property="CashIn" Title="Cash In"
+                                              Width="130px" TextAlign="TextAlign.Right">
+                            <Template Context="r">@(r.CashIn > 0 ? r.CashIn.ToString("N2") : "-")</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="CounterCashLedgerRowDTO" Property="CashOut" Title="Cash Out"
+                                              Width="130px" TextAlign="TextAlign.Right">
+                            <Template Context="r">@(r.CashOut > 0 ? r.CashOut.ToString("N2") : "-")</Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+
+                <div style="margin-top:8px; padding:8px 12px; border-top:2px solid var(--rz-base-500); font-weight:600;">
+                    <RadzenRow JustifyContent="JustifyContent.End" Gap="1rem">
+                        <span>Total in: @Preview.OtherCashIn.ToString("N2") &nbsp; · &nbsp; Total out: @Preview.OtherCashOut.ToString("N2") &nbsp; · &nbsp; Net: @((Preview.OtherCashIn - Preview.OtherCashOut).ToString("N2"))</span>
+                    </RadzenRow>
+                </div>
+            }
+            else
+            {
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--rz-text-secondary-color);">
+                    @(Preview.IsStoreOwnerCounter
+                        ? "No treasury cash movements for this business day."
+                        : "Treasury cash movements are recorded once per branch and shown on the store's default counter.")
+                </RadzenText>
+            }
+        </RadzenCard>
+
+        <!-- ══════════════════════ SUMMARY (per cashier) ══════════════════════ -->
+        <RadzenCard class="mb-4">
+            <RadzenRow AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" class="mb-2">
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">Summary (per cashier)</RadzenText>
                 </RadzenColumn>
             </RadzenRow>
 
             <RadzenDataGrid @ref="TransactionsGrid"
-                            Data="@Transactions"
-                            TItem="CounterTransactionDTO"
-                            AllowFiltering="true"
+                            Data="@SummaryRows"
+                            TItem="CounterClosingSummaryRowDTO"
                             AllowColumnResize="true"
                             AllowAlternatingRows="true"
                             AllowPaging="true"
                             AllowSorting="true"
                             PageSize="15"
-                            FilterMode="FilterMode.Advanced"
                             ShowPagingSummary="true"
                             IsLoading="@IsLoading"
                             GridLines="DataGridGridLines.Both"
                             Density="Density.Compact">
 
                 <Columns>
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="CreatedDate" Title="Time"
-                                          Width="130px" FormatString="{0:dd-MMM HH:mm}" />
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="InvoiceNo" Title="Invoice" Width="150px" />
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Title="Type" Width="100px" Filterable="false">
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="ServedBy" Title="Served by" Width="120px" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="BusinessDate" Title="Date"
+                                          Width="110px" FormatString="{0:dd-MMM-yyyy}" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="CashierName" Title="Cashier Name" Width="150px" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="PosSale" Title="POS Sale"
+                                          Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="Booking" Title="Booking"
+                                          Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="Discount" Title="Discount"
+                                          Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}">
                         <Template Context="row">
-                            <span style="color:@TransactionTypeColor(row.TransactionType); font-weight:600;">@row.TransactionType</span>
+                            <span style="color:#c62828; font-weight:600;">@row.Discount.ToString("N2")</span>
                         </Template>
                     </RadzenDataGridColumn>
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="CustomerName" Title="Customer" Width="150px" />
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="PaymentMethod" Title="Payment" Width="150px" />
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="TotalBill" Title="Bill"
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="NetTotal" Title="NET Total"
                                           Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="PaidAmount" Title="Paid"
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="Mfs" Title="MFS"
                                           Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
-
-                    <RadzenDataGridColumn TItem="CounterTransactionDTO" Property="Status" Title="Status" Width="110px" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="BankPos" Title="BANKPOS"
+                                          Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
+                    <RadzenDataGridColumn TItem="CounterClosingSummaryRowDTO" Property="Cash" Title="CASH"
+                                          Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
                 </Columns>
             </RadzenDataGrid>
+
+            @if (Preview?.SummaryRows != null && Preview.SummaryRows.Count > 0)
+            {
+                <div style="margin-top:8px; padding:8px 12px; border-top:2px solid var(--rz-base-500); font-weight:600;">
+                    <RadzenRow JustifyContent="JustifyContent.End" Gap="1rem">
+                        <span>Total: POS @SummaryTotalPos.ToString("N2") · Booking @SummaryTotalBooking.ToString("N2") · Discount @SummaryTotalDiscount.ToString("N2") · NET @SummaryTotalNet.ToString("N2") · MFS @SummaryTotalMfs.ToString("N2") · BANKPOS @SummaryTotalBankPos.ToString("N2") · CASH @SummaryTotalCash.ToString("N2")</span>
+                    </RadzenRow>
+                </div>
+            }
         </RadzenCard>
 
         <!-- ══════════════════════ CASH RECONCILIATION ══════════════════════ -->
@@ -285,6 +321,22 @@
                                 <td style="padding:8px 0;">Less: supplier cash payments</td>
                                 <td style="padding:8px 0; text-align:right;">-@Preview.SupplierCashOut.ToString("N2")</td>
                             </tr>
+                            <tr style="border-bottom:1px solid var(--rz-base-300);">
+                                <td style="padding:8px 0;">Add: branch cash received (treasury / other)</td>
+                                <td style="padding:8px 0; text-align:right; color:#2e7d32;">+@Preview.OtherCashIn.ToString("N2")</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid var(--rz-base-300);">
+                                <td style="padding:8px 0;">Less: branch cash paid (treasury / other)</td>
+                                <td style="padding:8px 0; text-align:right; color:#c62828;">-@Preview.OtherCashOut.ToString("N2")</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid var(--rz-base-300);">
+                                <td style="padding:8px 0;">Add: manual cash in</td>
+                                <td style="padding:8px 0; text-align:right; color:#2e7d32;">+@((Preview.IsClosed ? Preview.ManualCashIn : ManualCashIn).ToString("N2"))</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid var(--rz-base-300);">
+                                <td style="padding:8px 0;">Less: manual cash out</td>
+                                <td style="padding:8px 0; text-align:right; color:#c62828;">-@((Preview.IsClosed ? Preview.ManualCashOut : ManualCashOut).ToString("N2"))</td>
+                            </tr>
                             <tr style="border-top:2px solid var(--rz-base-500);">
                                 <td style="padding:10px 0;"><strong>Closing balance</strong></td>
                                 <td style="padding:10px 0; text-align:right;"><strong>@ExpectedCash.ToString("N2")</strong></td>
@@ -294,14 +346,66 @@
 
                     @if (Preview.UnpostedExpenseCount > 0)
                     {
-                        <div class="mt-2" style="color:#ef6c00; font-size:12px;">
-                            ⚠ @Preview.UnpostedExpenseCount unposted daily expense(s) excluded from the calculation.
-                        </div>
+                        @if (Preview.IsClosed)
+                        {
+                            <div class="mt-2" style="color:#ef6c00; font-size:12px;">
+                                ⚠ @Preview.UnpostedExpenseCount unposted voucher(s) recorded on this already-closed day.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mt-2" style="border:1px solid var(--rz-danger); border-radius:8px; padding:10px 12px; background:var(--rz-danger-lighter); color:var(--rz-danger); font-size:12px;">
+                                <div style="font-weight:600;">
+                                    ⛔ @Preview.UnpostedExpenseCount unposted voucher(s) must be posted or deleted before the day can be closed.
+                                </div>
+                                @if (Preview.UnpostedVouchers != null && Preview.UnpostedVouchers.Count > 0)
+                                {
+                                    <table class="mt-1" style="width:100%; border-collapse:collapse;">
+                                        <tbody>
+                                            @foreach (var v in Preview.UnpostedVouchers)
+                                            {
+                                                <tr style="border-top:1px solid rgba(0,0,0,.08);">
+                                                    <td style="padding:4px 0;">@v.VoucherNo</td>
+                                                    <td style="padding:4px 0;">@v.LedgerName</td>
+                                                    <td style="padding:4px 0; text-align:right;">@v.Amount.ToString("N2")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                <div class="mt-1">
+                                    Post them from the <a href="/PostLedger" style="color:inherit; text-decoration:underline; font-weight:600;">Post Ledger</a> page, or delete the expense.
+                                </div>
+                            </div>
+                        }
                     }
                     @if (Preview.PendingCount > 0)
                     {
                         <div class="mt-1" style="color:#ef6c00; font-size:12px;">
                             ⚠ @Preview.PendingCount draft sale(s) still open on this counter.
+                        </div>
+                    }
+
+                    @if (Preview.PendingSwapOut > 0 || Preview.PendingSwapIn > 0 || Preview.PendingLoanOut > 0 || Preview.PendingLoanIn > 0)
+                    {
+                        <div class="mt-3" style="border:1px dashed var(--rz-base-400); border-radius:8px; padding:10px 12px; font-size:12px;">
+                            <div style="font-weight:600; margin-bottom:4px;">⏳ Pending treasury documents (not part of the balance)</div>
+                            @if (Preview.PendingSwapOut > 0)
+                            {
+                                <div>Cash swap out — already deducted from this branch: <strong>@Preview.PendingSwapOut.ToString("N2")</strong></div>
+                            }
+                            @if (Preview.PendingSwapIn > 0)
+                            {
+                                <div>Cash swap in — added only when accepted: <strong>@Preview.PendingSwapIn.ToString("N2")</strong></div>
+                            }
+                            @if (Preview.PendingLoanOut > 0)
+                            {
+                                <div>Branch loan out — already deducted from this branch: <strong>@Preview.PendingLoanOut.ToString("N2")</strong></div>
+                            }
+                            @if (Preview.PendingLoanIn > 0)
+                            {
+                                <div>Branch loan in — added only when accepted: <strong>@Preview.PendingLoanIn.ToString("N2")</strong></div>
+                            }
                         </div>
                     }
                 </RadzenColumn>
@@ -349,7 +453,7 @@
                             <RadzenButton Text="Submit day-end closing"
                                           Icon="task_alt"
                                           ButtonStyle="ButtonStyle.Primary"
-                                          Disabled="@(IsSubmitting || Preview.PendingCount > 0 || !ActualCash.HasValue)"
+                                          Disabled="@(IsSubmitting || Preview.PendingCount > 0 || Preview.UnpostedExpenseCount > 0 || !ActualCash.HasValue)"
                                           Click="@SubmitClosing"
                                           Style="width:100%; margin-top:1rem;" />
                         }
@@ -360,6 +464,64 @@
                     </RadzenText>
                 </RadzenColumn>
             </RadzenRow>
+        </RadzenCard>
+
+        <!-- ── MANUAL CASH MOVEMENTS ── -->
+        <RadzenCard class="mb-4">
+            <RadzenText TextStyle="TextStyle.H6">Manual cash movements</RadzenText>
+            <RadzenText TextStyle="TextStyle.Caption" class="mb-2">Record cash taken to bank, change brought in, or any drawer movement not captured by the system. These are included in the closing balance.</RadzenText>
+
+            @if (CanAddManualMovements)
+            {
+                <RadzenRow Gap="0.5rem" AlignItems="AlignItems.End" class="mb-2">
+                    <RadzenColumn Size="12" SizeMD="2">
+                        <RadzenText TextStyle="TextStyle.Caption">Type</RadzenText>
+                        <RadzenDropDown @bind-Value="NewMovementDirection" Data="@(new[] { "IN", "OUT" })" Style="width:100%" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="2">
+                        <RadzenText TextStyle="TextStyle.Caption">Amount</RadzenText>
+                        <RadzenNumeric TValue="decimal?" @bind-Value="NewMovementAmount" Min="0" Style="width:100%" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <RadzenText TextStyle="TextStyle.Caption">Reason</RadzenText>
+                        <RadzenTextBox @bind-Value="NewMovementReason" Style="width:100%" Placeholder="e.g. Cash deposited to bank / Change brought in" MaxLength="200" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="2">
+                        <RadzenButton Text="Add" Icon="add" ButtonStyle="ButtonStyle.Secondary" Click="@AddManualMovement" Style="width:100%" />
+                    </RadzenColumn>
+                </RadzenRow>
+            }
+            else if (!Preview.IsClosed)
+            {
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--rz-text-secondary-color);">
+                    Only an administrator can add manual cash movements.
+                </RadzenText>
+            }
+
+            @if (ManualMovements != null && ManualMovements.Count > 0)
+            {
+                <RadzenDataGrid TItem="CounterCashMovementDTO" Data="@ManualMovements" Density="Density.Compact" AllowPaging="false">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="CounterCashMovementDTO" Property="Direction" Title="Type" Width="100px" />
+                        <RadzenDataGridColumn TItem="CounterCashMovementDTO" Property="Amount" Title="Amount" Width="140px" TextAlign="TextAlign.Right">
+                            <Template Context="m">@m.Amount.ToString("N2")</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="CounterCashMovementDTO" Property="Reason" Title="Reason" />
+                        @if (CanAddManualMovements)
+                        {
+                            <RadzenDataGridColumn TItem="CounterCashMovementDTO" Title="" Width="80px" TextAlign="TextAlign.Center">
+                                <Template Context="m">
+                                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => RemoveManualMovement(m))" />
+                                </Template>
+                            </RadzenDataGridColumn>
+                        }
+                    </Columns>
+                </RadzenDataGrid>
+            }
+            else
+            {
+                <RadzenText TextStyle="TextStyle.Caption" Style="color:var(--rz-text-secondary-color);">No manual movements.</RadzenText>
+            }
         </RadzenCard>
     }
     else
@@ -409,6 +571,10 @@
                                       Width="90px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="CashOut" Title="Out"
                                       Width="90px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
+                <RadzenDataGridColumn TItem="CounterClosingDTO" Property="OtherCashIn" Title="Other In"
+                                      Width="100px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
+                <RadzenDataGridColumn TItem="CounterClosingDTO" Property="OtherCashOut" Title="Other Out"
+                                      Width="100px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="ExpectedCash" Title="Expected"
                                       Width="110px" TextAlign="TextAlign.Right" FormatString="{0:N2}" />
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="ActualCash" Title="Counted"
@@ -435,7 +601,7 @@
 
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="ClosedByName" Title="Closed by" Width="120px" />
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Property="ClosedAt" Title="Closed at"
-                                      Width="130px" FormatString="{0:dd-MMM HH:mm}" />
+                                      Width="130px" FormatString="{0:dd-MMM hh:mm tt}" />
 
                 <RadzenDataGridColumn TItem="CounterClosingDTO" Title="Actions" Width="150px"
                                       TextAlign="TextAlign.Center" Sortable="false" Filterable="false">

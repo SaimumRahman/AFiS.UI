@@ -208,7 +208,7 @@ else
                             <RadzenColumn Size="8">
                                 <RadzenDatePicker @bind-Value="Transfer.TransferDate"
                                                   Style="width:100%; font-size:0.75rem;" DateFormat="dd/MM/yyyy"
-                                                  Placeholder="Pick Date" Disabled="@IsProcessing" />
+                                                  Placeholder="Pick Date" Disabled="@(IsProcessing || !IsEditMode)" />
                             </RadzenColumn>
                         </RadzenRow>
 
@@ -252,7 +252,7 @@ else
                                                     TextProperty="Name" ValueProperty="Id"
                                                     Placeholder="Select store..."
                                                     Style="width:100%; font-size:0.75rem;" AllowFiltering="true"
-                                                    Change="@(args => OnFromStoreChanged((int?)args))"
+                                                    Change="@(async args => await OnFromStoreChanged((int?)args))"
                                                     Disabled="@(IsProcessing || IsDamagedMode)" />
                                 }
                             </RadzenColumn>
@@ -494,7 +494,7 @@ else
                                         <RadzenDataGridColumn TItem="TransferPreviewRow" Title="Stock QTY" Width="75px">
                                             <Template Context="row">
                                                 <span style="font-size:0.65rem; color:#1565c0; font-weight:600;">
-                                                    @row.StockQuantity.ToString(UomRules.FormatFor(row.UnitName))
+                                                    @UomRules.FormatQuantity(row.StockQuantity)
                                                 </span>
                                             </Template>
                                         </RadzenDataGridColumn>
@@ -621,7 +621,7 @@ else
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="TransferDetailDTO" Property="IssueQty" Title="Issue Qty" Width="75px">
                         <Template Context="item">
-                            <span style="font-weight:600;">@item.IssueQty.ToString(UomRules.FormatFor(item.UnitName))</span>
+                            <span style="font-weight:600;">@UomRules.FormatQuantity(item.IssueQty)</span>
                         </Template>
                         <FooterTemplate>
                             <span style="font-weight:600;">@TransferDetails.Sum(i => i.IssueQty).ToString("0.##")</span>

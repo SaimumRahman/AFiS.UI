@@ -39,6 +39,8 @@ namespace JM.UI.Entities.Model.SalesPOS
         public string? MembershipTypeName { get; set; }
         public int? DiscountRate { get; set; }
         public int? CreatedBy { get; set; }
+        /// <summary>"Served by" display name resolved by the API (core_users.UserName).</summary>
+        public string? CreatedByName { get; set; }
         public DateTime CreatedDate { get; set; }
         public int? LastModifiedBy { get; set; }
         public DateTime? LastModifiedDate { get; set; }
@@ -59,6 +61,11 @@ namespace JM.UI.Entities.Model.SalesPOS
         // Counter day-end closing attributes (must round-trip on edit).
         public int? CounterId { get; set; }
         public DateTime? BusinessDate { get; set; }
+
+        // Booking conversion provenance.
+        public int? SourceBookingMasterId { get; set; }
+        public string? BookingNo { get; set; }
+        public DateTime? BookingDate { get; set; }
 
         public List<SaleDetailDTO> SaleDetails { get; set; } = new();
         public List<PaymentTransactionDTO> PaymentTransactions { get; set; } = new();

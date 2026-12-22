@@ -1,4 +1,4 @@
-﻿using JM.Infrastructure.Models;
+using JM.Infrastructure.Models;
 using JM.UI.DataService.DAL.UnitOfWork;
 using JM.UI.Entities.Model.Employees;
 using JM.UI.Entities.Model.Users;
@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Service.Employee
 {
@@ -154,16 +155,34 @@ namespace JM.UI.Service.Employee
 
             if (employee.Id == 0)
             {
-                employee.CreatedOn = DateTime.Now;
+                employee.CreatedOn = AfisClock.Now;
                 employee.Status = 1;
             }
             else
             {
-                employee.ModifiedOn = DateTime.Now;
+                employee.ModifiedOn = AfisClock.Now;
             }
             return await _repositoryUnitOfWork
                 .EmployeeRepository
                 .SaveUpdateEmployee(employee);
+        }
+
+        public async Task<ResponseResult> UpdateEmployeeStatus(int id, int status)
+        {
+            try
+            {
+                return await _repositoryUnitOfWork
+                    .EmployeeRepository
+                    .UpdateEmployeeStatus(id, status);
+            }
+            catch (Exception ex)
+            {
+                return new ResponseResult
+                {
+                    IsSuccessStatus = false,
+                    Message = $"Failed to update status: {ex.Message}"
+                };
+            }
         }
 
         public async Task<ResponseResult> DeleteEmployee(int id)
@@ -246,9 +265,9 @@ namespace JM.UI.Service.Employee
             var code = await GetEmployeeCode();
             return new EmployeeModelDTO
             {
-                CreatedOn = DateTime.Now,
+                CreatedOn = AfisClock.Now,
                 Status = 1,
-                DateJoined = DateTime.Now,
+                DateJoined = AfisClock.Now,
                 EmployeeCode = code?.EmployeeCode ?? string.Empty
             };
         }

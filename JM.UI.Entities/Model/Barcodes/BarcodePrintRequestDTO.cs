@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using JM.UI.Entities.Services;
 
 namespace JM.UI.Entities.Model.Barcodes
 {
@@ -9,6 +10,6 @@ namespace JM.UI.Entities.Model.Barcodes
         public List<BarcodePrintItemDTO> Items { get; set; } = new();
         public int TemplateId { get; set; }
         public int? PrintedBy { get; set; }
-        public DateTime PrintedAt { get; set; } = DateTime.Now;
+        public DateTime PrintedAt { get; set; } = AfisClock.Now;
     }
 }

@@ -23,6 +23,8 @@ namespace JM.UI.Client.Pages.StockReport
         };
 
         protected bool IsLoading { get; set; } = false;
+        /// <summary>Admins (system group) may pick any branch; others only their own.</summary>
+        protected bool CanSelectAnyStore { get; set; }
         protected HashSet<string> ExpandedGroups { get; set; } = new();
 
         // ── Lifecycle ────────────────────────────────────────────────
@@ -38,8 +40,11 @@ namespace JM.UI.Client.Pages.StockReport
         {
             try
             {
-                Stores = await _serviceUnitOfWork.StoreService.GetStores()
-                         ?? new List<StoreDTO>();
+                var access = await ResolveStoreAccessAsync();
+                CanSelectAnyStore = access.CanSelectAnyStore;
+                Stores = access.AccessibleStores;
+                if (!CanSelectAnyStore && access.UserStoreId > 0)
+                    Filter.StoreId = access.UserStoreId;
 
                 Groups = await _serviceUnitOfWork.GroupService.GetGroups()
                          ?? new List<GroupModelDTO>();

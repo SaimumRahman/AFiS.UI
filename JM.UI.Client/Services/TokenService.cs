@@ -239,6 +239,9 @@ namespace JM.UI.Client.Services
                 await _localStorage.DeleteAsync("UserInfo");
                 await _localStorage.DeleteAsync("UserId");
                 await _localStorage.DeleteAsync("RefreshToken");
+                // T3.3: also clear permissions and store so a re-login gets a fresh set.
+                await _localStorage.DeleteAsync("Permissions");
+                await _localStorage.DeleteAsync("StoreId");
 
                 Console.WriteLine("✅ Token cleared from local storage");
             }

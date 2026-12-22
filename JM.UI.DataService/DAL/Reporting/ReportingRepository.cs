@@ -331,13 +331,133 @@ namespace JM.UI.DataService.DAL.Reporting
             }
         }
 
+        public async Task<SalesBookingReportDTO> GetSalesBookingReport(
+            DateTime? fromDate,
+            DateTime? toDate,
+            int? storeId = null,
+            int? groupId = null,
+            int? subGroupId = null,
+            int? designId = null,
+            int? catalogueId = null,
+            string? salesmanName = null,
+            int? servedByUserId = null)
+        {
+            try
+            {
+                var url = "api/SalesBooking/detail";
+                var query = new List<string>();
+                if (fromDate.HasValue)
+                    query.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
+                if (toDate.HasValue)
+                    query.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+                if (storeId.HasValue && storeId.Value > 0)
+                    query.Add($"storeId={storeId.Value}");
+                if (groupId.HasValue && groupId.Value > 0)
+                    query.Add($"groupId={groupId.Value}");
+                if (subGroupId.HasValue && subGroupId.Value > 0)
+                    query.Add($"subGroupId={subGroupId.Value}");
+                if (designId.HasValue && designId.Value > 0)
+                    query.Add($"designId={designId.Value}");
+                if (catalogueId.HasValue && catalogueId.Value > 0)
+                    query.Add($"catalogueId={catalogueId.Value}");
+                if (!string.IsNullOrWhiteSpace(salesmanName))
+                    query.Add($"salesmanName={Uri.EscapeDataString(salesmanName)}");
+                if (servedByUserId.HasValue && servedByUserId.Value > 0)
+                    query.Add($"servedByUserId={servedByUserId.Value}");
+                if (query.Any())
+                    url += "?" + string.Join("&", query);
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<SalesBookingReportDTO>();
+                return result ?? new SalesBookingReportDTO();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching sales & booking report");
+                throw new Exception("Failed to fetch sales & booking report: " + ex.Message, ex);
+            }
+        }
+
+        public async Task<CollectionSummaryReportDTO> GetCollectionSummary(DateTime? fromDate, DateTime? toDate, int? storeId = null, string? sourceType = null, string? channel = null, string? search = null)
+        {
+            try
+            {
+                var url = "api/CollectionSummary/detail";
+                var query = new List<string>();
+                if (fromDate.HasValue) query.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
+                if (toDate.HasValue) query.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+                if (storeId.HasValue && storeId.Value > 0) query.Add($"storeId={storeId.Value}");
+                if (!string.IsNullOrWhiteSpace(sourceType) && sourceType != "ALL") query.Add($"sourceType={Uri.EscapeDataString(sourceType)}");
+                if (!string.IsNullOrWhiteSpace(channel) && channel != "ALL") query.Add($"channel={Uri.EscapeDataString(channel)}");
+                if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
+                if (query.Any()) url += "?" + string.Join("&", query);
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<CollectionSummaryReportDTO>();
+                return result ?? new CollectionSummaryReportDTO();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching collection summary report");
+                throw new Exception("Failed to fetch collection summary report: " + ex.Message, ex);
+            }
+        }
+
+        public async Task<IEnumerable<SalesBookingUserDTO>> GetSalesBookingUsers(int? storeId = null)
+        {
+            try
+            {
+                var url = "api/SalesBooking/users";
+                if (storeId.HasValue && storeId.Value > 0)
+                    url += $"?storeId={storeId.Value}";
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<List<SalesBookingUserDTO>>();
+                return result ?? new List<SalesBookingUserDTO>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching sales & booking report users");
+                throw new Exception("Failed to fetch served-by users: " + ex.Message, ex);
+            }
+        }
+        public async Task<SalesBookingEditResultDTO> UpdateSalesBooking(SalesBookingEditRequestDTO dto)
+        {
+            try
+            {
+                var client = GetAuthenticatedClient("MainApi");
+                var response = await client.PostAsJsonAsync("api/SalesBooking/update", dto);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var err = await response.Content.ReadAsStringAsync();
+                    return new SalesBookingEditResultDTO { Success = false, Message = string.IsNullOrWhiteSpace(err) ? (response.ReasonPhrase ?? "Request failed") : err };
+                }
+                var result = await response.Content.ReadFromJsonAsync<SalesBookingEditResultDTO>();
+                return result ?? new SalesBookingEditResultDTO { Success = true, Message = "Updated." };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating sales/booking from report");
+                return new SalesBookingEditResultDTO { Success = false, Message = ex.Message };
+            }
+        }
+
+
         public async Task<IEnumerable<SalesmanWiseDetailedDTO>> GetSalesmanWiseDetailed(
             DateTime? fromDate, DateTime? toDate, int? storeId = null, string? salesmanName = null)
         {
             try
             {
-                var url = "api/SalesmanWiseDetailed/detail";
-                var query = new List<string>();
+                var url = "api/SalesmanWiseDetailed/detail";                var query = new List<string>();
                 if (fromDate.HasValue)
                     query.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
                 if (toDate.HasValue)
@@ -456,6 +576,36 @@ namespace JM.UI.DataService.DAL.Reporting
             }
         }
 
+        public async Task<LedgerReportDTO> GetLedgerReport(string? companyCode, DateTime? fromDate, DateTime? toDate, int accountId, int? storeId)
+        {
+            try
+            {
+                var url = "api/LedgerReport/detail";
+                var query = new List<string> { $"accountId={accountId}" };
+                if (fromDate.HasValue)
+                    query.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
+                if (toDate.HasValue)
+                    query.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+                if (storeId.HasValue && storeId.Value > 0)
+                    query.Add($"storeId={storeId.Value}");
+                if (!string.IsNullOrWhiteSpace(companyCode))
+                    query.Add($"companyCode={Uri.EscapeDataString(companyCode)}");
+                url += "?" + string.Join("&", query);
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<LedgerReportDTO>();
+                return result ?? new LedgerReportDTO();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching ledger report");
+                throw new Exception("Failed to fetch ledger report: " + ex.Message, ex);
+            }
+        }
+
         public async Task<IEnumerable<PartyBalanceDTO>> GetPartyBalance(string? companyCode, string? partyType)
         {
             try
@@ -507,6 +657,49 @@ namespace JM.UI.DataService.DAL.Reporting
             {
                 _logger.LogError(ex, "Error fetching balance rollup report");
                 throw new Exception("Failed to fetch balance rollup report: " + ex.Message, ex);
+            }
+        }
+
+        public async Task<SaleAnalysisReportDTO> GetSaleAnalysis(
+            DateTime? fromDate, DateTime? toDate,
+            string? storeIds = null,
+            int? groupId = null, int? subGroupId = null, int? designId = null,
+            int? originId = null, int? colorId = null, int? catalogueId = null,
+            string? features = null, string? productTerm = null,
+            decimal? minPrice = null, decimal? maxPrice = null,
+            int fastThreshold = 0, int slowThreshold = 0)
+        {
+            try
+            {
+                var url = "api/SaleAnalysis/detail";
+                var q = new List<string>();
+                if (fromDate.HasValue) q.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
+                if (toDate.HasValue) q.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+                if (!string.IsNullOrWhiteSpace(storeIds)) q.Add($"storeIds={Uri.EscapeDataString(storeIds)}");
+                if (groupId.HasValue) q.Add($"groupId={groupId.Value}");
+                if (subGroupId.HasValue) q.Add($"subGroupId={subGroupId.Value}");
+                if (designId.HasValue) q.Add($"designId={designId.Value}");
+                if (originId.HasValue) q.Add($"originId={originId.Value}");
+                if (colorId.HasValue) q.Add($"colorId={colorId.Value}");
+                if (catalogueId.HasValue) q.Add($"catalogueId={catalogueId.Value}");
+                if (!string.IsNullOrWhiteSpace(features)) q.Add($"features={Uri.EscapeDataString(features)}");
+                if (!string.IsNullOrWhiteSpace(productTerm)) q.Add($"productTerm={Uri.EscapeDataString(productTerm)}");
+                if (minPrice.HasValue) q.Add($"minPrice={minPrice.Value}");
+                if (maxPrice.HasValue) q.Add($"maxPrice={maxPrice.Value}");
+                q.Add($"fastThreshold={fastThreshold}");
+                q.Add($"slowThreshold={slowThreshold}");
+                if (q.Any()) url += "?" + string.Join("&", q);
+
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<SaleAnalysisReportDTO>();
+                return result ?? new SaleAnalysisReportDTO();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching sale analysis report");
+                throw new Exception("Failed to fetch sale analysis report: " + ex.Message, ex);
             }
         }
     }

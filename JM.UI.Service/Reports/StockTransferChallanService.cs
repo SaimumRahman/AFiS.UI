@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using JM.UI.Entities.Model.Company;
 using JM.UI.Entities.Model.Transfer;
+using JM.UI.Entities.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -123,14 +124,14 @@ namespace JM.UI.Service.Reports
                                     {
                                         r.ConstantItem(90).Text("Print Date:").AlignRight();
                                         r.RelativeItem().PaddingLeft(6)
-                                            .Text(DateTime.Now.ToString("dd-MMM-yyyy"));
+                                            .Text(AfisClock.Now.ToString("dd-MMM-yyyy"));
                                     });
 
                                     right.Item().PaddingTop(2).Row(r =>
                                     {
                                         r.ConstantItem(90).Text("Print Time:").AlignRight();
                                         r.RelativeItem().PaddingLeft(6)
-                                            .Text(DateTime.Now.ToString("HH:mm:ss"));
+                                            .Text(AfisClock.Now.ToString("hh:mm:ss tt"));
                                     });
                                 });
                             });
@@ -181,7 +182,7 @@ namespace JM.UI.Service.Reports
                                     table.Cell().Element(DataCell).AlignRight()
                                         .Text((item.SalePrice ?? 0).ToString("N2")).FontSize(8);
                                     table.Cell().Element(DataCell).AlignCenter()
-                                        .Text($"{item.IssueQty:N2} Pcs").FontSize(8);
+                                        .Text($"{item.IssueQty:0.##} {(string.IsNullOrWhiteSpace(item.UomName) ? "units" : item.UomName.Trim())}").FontSize(8);
                                     table.Cell().Element(DataCell).AlignRight()
                                         .Text(item.Amount.ToString("N2")).FontSize(8);
                                 }

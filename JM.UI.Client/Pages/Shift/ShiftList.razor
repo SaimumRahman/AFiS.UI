@@ -72,14 +72,14 @@
                 <!-- Start Time -->
                 <RadzenDataGridColumn Property="Start" Title="Start Time" Width="110px" TextAlign="TextAlign.Center">
                     <Template Context="s">
-                        @s.Start?.ToString("HH:mm")
+                        @s.Start?.ToString("hh:mm tt")
                     </Template>
                 </RadzenDataGridColumn>
 
                 <!-- End Time -->
                 <RadzenDataGridColumn Property="End" Title="End Time" Width="110px" TextAlign="TextAlign.Center">
                     <Template Context="s">
-                        @s.End?.ToString("HH:mm")
+                        @s.End?.ToString("hh:mm tt")
                     </Template>
                 </RadzenDataGridColumn>
 

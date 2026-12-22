@@ -96,6 +96,18 @@ namespace JM.UI.Service.GroupRoutePermission
             return Task.FromResult((true, string.Empty));
         }
 
+        public async Task<ResponseResult> BulkSaveGroupRoutePermission(int groupId, List<int> routeIds)
+        {
+            try
+            {
+                return await _repositoryUnitOfWork.GroupRoutePermissionRepository.BulkSaveGroupRoutePermission(groupId, routeIds);
+            }
+            catch (Exception ex)
+            {
+                return new ResponseResult { IsSuccessStatus = false, Message = $"Failed to bulk save: {ex.Message}" };
+            }
+        }
+
         public GroupRoutePermissionModelDTO CreateNewGroupRoutePermission()
         {
             return new GroupRoutePermissionModelDTO

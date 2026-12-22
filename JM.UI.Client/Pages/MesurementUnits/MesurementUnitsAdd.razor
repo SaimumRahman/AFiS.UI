@@ -34,6 +34,16 @@
                             <RadzenRequiredValidator Component="Name" Text="Name is required" />
                         </RadzenStack>
                     </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <RadzenStack Gap="0.5rem">
+                            <RadzenLabel Text="Allows Decimal Quantity" Component="AllowsDecimal" />
+                            <RadzenSwitch Name="AllowsDecimal" @bind-Value="@MesurementUnit.AllowsDecimal" />
+                            <div style="font-size:0.78rem; color:#666;">
+                                On: quantities in this unit may be fractional (2.50). Off: whole numbers only.
+                                Meter / Yards style units should stay on.
+                            </div>
+                        </RadzenStack>
+                    </RadzenColumn>
                 </RadzenRow>
 
                 <RadzenRow JustifyContent="JustifyContent.End" Gap="1rem" class="mt-4">

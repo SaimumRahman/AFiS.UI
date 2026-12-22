@@ -21,6 +21,7 @@ namespace JM.UI.Entities.Model.Transfer
         public string? ItemName { get; set; }
         public decimal? SalePrice { get; set; }
         public decimal IssueQty { get; set; }
+        public string? UomName { get; set; }
         public decimal Amount { get; set; }
         public string? UserName { get; set; }
     }

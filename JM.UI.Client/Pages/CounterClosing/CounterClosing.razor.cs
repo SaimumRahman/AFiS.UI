@@ -1,8 +1,10 @@
 using JM.UI.Entities.Model.CounterClosing;
 using JM.UI.Entities.Model.Stores;
+using JM.UI.Service.Reports;
 using JM.UI.Service.UnitOfWork;
 using JM.UIWeb.CustomBase;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using Radzen;
 using Radzen.Blazor;
 using System;
@@ -16,8 +18,10 @@ namespace JM.UI.Client.Pages.CounterClosing
     public partial class CounterClosingComponent : PosComponentBase, IDisposable
     {
         [Inject] public IServiceUnitOfWork _serviceUnitOfWork { get; set; } = default!;
+        [Inject] public CounterClosingReportPdfService PdfService { get; set; } = default!;
+        [Inject] public IJSRuntime JS { get; set; } = default!;
 
-        protected RadzenDataGrid<CounterTransactionDTO> TransactionsGrid = default!;
+        protected RadzenDataGrid<CounterClosingSummaryRowDTO> TransactionsGrid = default!;
         protected RadzenDataGrid<CounterClosingDTO> HistoryGrid = default!;
 
         protected List<StoreDTO> Stores = new();
@@ -31,7 +35,10 @@ namespace JM.UI.Client.Pages.CounterClosing
         protected CounterClosingPreviewDTO? Preview;
         protected decimal? ActualCash;
         protected string? Note;
-        // Cash movements are no longer declared manually - the closing balance is derived.
+        protected List<CounterCashMovementDTO> ManualMovements = new();
+        protected string NewMovementDirection = "OUT";
+        protected decimal? NewMovementAmount;
+        protected string? NewMovementReason;
 
         protected string? SearchText;
 
@@ -50,7 +57,10 @@ namespace JM.UI.Client.Pages.CounterClosing
 
         /* ── Totals (server-computed; client never recomputes) ───────────────── */
 
-        protected decimal ExpectedCash => Preview?.ExpectedCash ?? 0;
+        protected decimal ManualCashIn => ManualMovements.Where(m => m.Direction == "IN").Sum(m => m.Amount);
+        protected decimal ManualCashOut => ManualMovements.Where(m => m.Direction == "OUT").Sum(m => m.Amount);
+        protected decimal ExpectedCash => (Preview?.ExpectedCash ?? 0)
+            + ((Preview != null && !Preview.IsClosed) ? (ManualCashIn - ManualCashOut) : 0);
 
         protected decimal Difference => Math.Round((ActualCash ?? 0) - ExpectedCash, 2);
 
@@ -62,23 +72,21 @@ namespace JM.UI.Client.Pages.CounterClosing
 
         protected decimal PaymentTotal => Preview?.PaymentSummary?.Sum(p => p.Amount) ?? 0;
 
-        protected List<CounterTransactionDTO> Transactions
-        {
-            get
-            {
-                var all = Preview?.Transactions ?? new List<CounterTransactionDTO>();
-                if (string.IsNullOrWhiteSpace(SearchText))
-                    return all;
+        protected bool CanAddManualMovements => Preview != null && !Preview.IsClosed && CanManageCounters;
 
-                var term = SearchText.Trim();
-                return all.Where(t =>
-                        (t.InvoiceNo?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (t.CustomerName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (t.PaymentMethod?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (t.Status?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false))
-                    .ToList();
-            }
-        }
+        protected List<CounterCashLedgerRowDTO> TreasuryRows
+            => Preview?.CashLedgerRows ?? new List<CounterCashLedgerRowDTO>();
+
+        protected List<CounterClosingSummaryRowDTO> SummaryRows
+            => Preview?.SummaryRows ?? new List<CounterClosingSummaryRowDTO>();
+
+        protected decimal SummaryTotalPos => SummaryRows.Sum(r => r.PosSale);
+        protected decimal SummaryTotalBooking => SummaryRows.Sum(r => r.Booking);
+        protected decimal SummaryTotalDiscount => SummaryRows.Sum(r => r.Discount);
+        protected decimal SummaryTotalNet => SummaryRows.Sum(r => r.NetTotal);
+        protected decimal SummaryTotalMfs => SummaryRows.Sum(r => r.Mfs);
+        protected decimal SummaryTotalBankPos => SummaryRows.Sum(r => r.BankPos);
+        protected decimal SummaryTotalCash => SummaryRows.Sum(r => r.Cash);
 
         /* ── Lifecycle ───────────────────────────────────────────────────────── */
 
@@ -107,14 +115,16 @@ namespace JM.UI.Client.Pages.CounterClosing
                     CanManageCounters = false;
                 }
 
+                // System-group admins may pick any branch; everyone else is
+                // pinned to the store on their session.
+                IsStoreLocked = localStoreId > 0 && !CanManageCounters;
+                if (IsStoreLocked)
+                    Stores = Stores.Where(s => s.Id == localStoreId).ToList();
+
                 if (localStoreId > 0 && Stores.Any(s => s.Id == localStoreId))
                     SelectedStoreId = localStoreId;
                 else
                     SelectedStoreId = Stores.FirstOrDefault()?.Id;
-
-                // System-group admins may pick any branch; everyone else is
-                // pinned to the store on their session.
-                IsStoreLocked = localStoreId > 0 && !CanManageCounters;
 
                 await LoadCounters();
                 await LoadHistory();
@@ -180,6 +190,10 @@ namespace JM.UI.Client.Pages.CounterClosing
 
                 ActualCash = null;
                 Note = null;
+                ManualMovements = new List<CounterCashMovementDTO>();
+                NewMovementDirection = "OUT";
+                NewMovementAmount = null;
+                NewMovementReason = null;
 
                 if (Preview == null)
                 {
@@ -193,6 +207,7 @@ namespace JM.UI.Client.Pages.CounterClosing
                     // Closed days are read-only: hydrate the stored reconciliation.
                     ActualCash = Preview.ActualCash;
                     Note = Preview.Note;
+                    ManualMovements = Preview.CashMovements?.ToList() ?? new List<CounterCashMovementDTO>();
                 }
             }
             catch (Exception ex)
@@ -228,6 +243,34 @@ namespace JM.UI.Client.Pages.CounterClosing
         /* ── (cash movements no longer declared manually) ────────────────────── */
         /* ── Submit ──────────────────────────────────────────────────────────── */
 
+        protected void AddManualMovement()
+        {
+            if (!CanAddManualMovements)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Not allowed",
+                    "Only an administrator can add manual cash movements.", 4000);
+                return;
+            }
+            if (!NewMovementAmount.HasValue || NewMovementAmount.Value <= 0)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Amount", "Enter an amount greater than zero.", 3000);
+                return;
+            }
+            ManualMovements.Add(new CounterCashMovementDTO
+            {
+                Direction = NewMovementDirection == "IN" ? "IN" : "OUT",
+                Amount = Math.Round(NewMovementAmount.Value, 2),
+                Reason = string.IsNullOrWhiteSpace(NewMovementReason) ? null : NewMovementReason.Trim()
+            });
+            NewMovementAmount = null;
+            NewMovementReason = null;
+        }
+
+        protected void RemoveManualMovement(CounterCashMovementDTO movement)
+        {
+            ManualMovements.Remove(movement);
+        }
+
         protected async Task SubmitClosing()
         {
             if (Preview == null || !SelectedCounterId.HasValue || !SelectedStoreId.HasValue)
@@ -244,6 +287,13 @@ namespace JM.UI.Client.Pages.CounterClosing
             {
                 notificationService.Notify(NotificationSeverity.Warning, "Open drafts",
                     $"{Preview.PendingCount} draft sale(s) are still open on this counter. Complete or discard them first.", 6000);
+                return;
+            }
+
+            if (Preview.UnpostedExpenseCount > 0)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Unposted vouchers",
+                    $"{Preview.UnpostedExpenseCount} unposted voucher(s) exist for this business day. Post them from the Post Ledger page (or delete them) before closing.", 7000);
                 return;
             }
 
@@ -265,6 +315,8 @@ namespace JM.UI.Client.Pages.CounterClosing
                 $"Close {Preview.CounterName} for business day {Preview.BusinessDate:dd-MMM-yyyy}?\n\n" +
                 $"Opening: {Preview.OpeningCash:N2} | All income: {Preview.AllIncome:N2}\n" +
                 $"Cash expenses: {Preview.CashExpense:N2} | Supplier cash: {Preview.SupplierCashOut:N2}\n" +
+                $"Branch cash in: {Preview.OtherCashIn:N2} | Branch cash out: {Preview.OtherCashOut:N2}\n" +
+                $"Manual in: {ManualCashIn:N2} | Manual out: {ManualCashOut:N2}\n" +
                 $"BankPOS: {Preview.BankPosAmount:N2} | MFS: {Preview.MfsAmount:N2}\n" +
                 $"Closing balance: {ExpectedCash:N2} | Counted: {ActualCash.Value:N2}\n\n" +
                 "No new sale, return or edit will be allowed on this counter for that business day.",
@@ -288,7 +340,14 @@ namespace JM.UI.Client.Pages.CounterClosing
                     Note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim(),
                     ClosedBy = CurrentUserId,
                     ClosedByName = CurrentUserName,
-                    CashMovements = new List<CounterCashMovementDTO>()
+                    CashMovements = ManualMovements
+                        .Where(m => m.Amount > 0)
+                        .Select(m => new CounterCashMovementDTO
+                        {
+                            Direction = m.Direction == "IN" ? "IN" : "OUT",
+                            Amount = Math.Round(m.Amount, 2),
+                            Reason = string.IsNullOrWhiteSpace(m.Reason) ? null : m.Reason.Trim()
+                        }).ToList()
                 };
 
                 var result = await _serviceUnitOfWork.CounterClosingService.CloseCounter(dto);
@@ -594,5 +653,22 @@ namespace JM.UI.Client.Pages.CounterClosing
             public decimal? Amount { get; set; }
             public string? Reason { get; set; }
         }
-    }
+    protected bool IsPrinting { get; set; }
+
+    protected async Task PrintReport()
+    {
+        if (Preview == null) { notificationService.Notify(NotificationSeverity.Warning, "No Data", "Load a day first."); return; }
+        IsPrinting = true;
+        StateHasChanged();
+        try
+        {
+            var pdfBytes = PdfService.Generate(Preview, CurrentUserName ?? "User");
+            await JS.InvokeVoidAsync("downloadFileFromBytes", "DayClosingReport.pdf", "application/pdf", pdfBytes);
+        }
+        catch (Exception ex)
+        {
+            notificationService.Notify(NotificationSeverity.Error, "Error", "PDF generation failed: " + ex.Message);
+        }
+        finally { IsPrinting = false; StateHasChanged(); }
+    }    }
 }

@@ -53,6 +53,9 @@
                 <Columns>
                     <RadzenDataGridColumn TItem="MesurementUnitModelDTO" Property="Id" Visible="false" Title="ID" Width="80px" Frozen="true" TextAlign="TextAlign.Center" />
                     <RadzenDataGridColumn TItem="MesurementUnitModelDTO" Property="Name" Title="Name" />
+                    <RadzenDataGridColumn TItem="MesurementUnitModelDTO" Property="AllowsDecimal" Title="Allows Decimal" Width="140px" TextAlign="TextAlign.Center">
+                        <Template Context="unit">@(unit.AllowsDecimal ? "Yes" : "No")</Template>
+                    </RadzenDataGridColumn>
                     
                     <RadzenDataGridColumn TItem="MesurementUnitModelDTO" Title="Actions" Width="120px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                         <Template Context="unit">

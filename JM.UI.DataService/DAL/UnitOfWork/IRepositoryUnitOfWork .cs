@@ -1,4 +1,4 @@
-﻿using JM.UI.DataService.DAL.Accounting;
+using JM.UI.DataService.DAL.Accounting;
 using JM.UI.DataService.DAL.Actions;
 using JM.UI.DataService.DAL.Approval;
 using JM.UI.DataService.DAL.Approval.Aprrover;
@@ -25,6 +25,8 @@ using JM.UI.DataService.DAL.Groups;
 using JM.UI.DataService.DAL.CustomerDetails;
 using JM.UI.DataService.DAL.Coupon;
 using JM.UI.DataService.DAL.DailyExpense;
+using JM.UI.DataService.DAL.Treasury;
+using JM.UI.DataService.DAL.Dashboard;
 using JM.UI.DataService.DAL.Discount;
 using JM.UI.DataService.DAL.ItemBrand;
 using JM.UI.DataService.DAL.ItemCalalogue;
@@ -51,9 +53,12 @@ using JM.UI.DataService.DAL.Shift;
 using JM.UI.DataService.DAL.Sizes;
 using JM.UI.DataService.DAL.Sizes;
 using JM.UI.DataService.DAL.Sizes;
+using JM.UI.DataService.DAL.Todo;
 using JM.UI.DataService.DAL.Stock;
 using JM.UI.DataService.DAL.StockOpenings;
 using JM.UI.DataService.DAL.StockReport;
+using JM.UI.DataService.DAL.Sms;
+using JM.UI.DataService.DAL.Audit;
 using JM.UI.DataService.DAL.Stores;
 using JM.UI.DataService.DAL.CostCenters;
 using JM.UI.DataService.DAL.SubGroups;
@@ -119,6 +124,7 @@ namespace JM.UI.DataService.DAL.UnitOfWork
         ICurrentStockReportRepository CurrentStockReportRepository { get; }
         ITransferRepository TransferRepository { get; }
         IStockRepository StockRepository { get; }
+        ITodoRepository TodoRepository { get; }
         IBarcodePrintConfigRepository BarcodePrintConfigRepository { get; }
         IMembershipTypeRepository MembershipTypeRepository { get; }
         ICustomerDetailsRepository CustomerDetailsRepository { get; }
@@ -130,6 +136,11 @@ namespace JM.UI.DataService.DAL.UnitOfWork
         ISaleRepository SaleRepository { get; }
         IReportingRepository ReportingRepository { get; }
         IDailyExpenseRepository DailyExpenseRepository { get; }
+        ITreasuryRepository TreasuryRepository { get; }
+        IDashboardRepository DashboardRepository { get; }
         ICounterClosingRepository CounterClosingRepository { get; }
+        ISmsSettingsRepository SmsSettingsRepository { get; }
+        ISmsLogRepository SmsLogRepository { get; }
+        IAuditLogRepository AuditLogRepository { get; }
     }
 }

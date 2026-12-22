@@ -1,4 +1,4 @@
-﻿using JM.UI.DataService.DAL.Accounting;
+using JM.UI.DataService.DAL.Accounting;
 using JM.UI.DataService.DAL.Actions;
 using JM.UI.DataService.DAL.Approval;
 using JM.UI.DataService.DAL.Approval.Aprrover;
@@ -25,6 +25,8 @@ using JM.UI.DataService.DAL.Groups;
 using JM.UI.DataService.DAL.CustomerDetails;
 using JM.UI.DataService.DAL.Coupon;
 using JM.UI.DataService.DAL.DailyExpense;
+using JM.UI.DataService.DAL.Treasury;
+using JM.UI.DataService.DAL.Dashboard;
 using JM.UI.DataService.DAL.Discount;
 using JM.UI.DataService.DAL.ItemBrand;
 using JM.UI.DataService.DAL.ItemCalalogue;
@@ -51,9 +53,12 @@ using JM.UI.DataService.DAL.Shift;
 using JM.UI.DataService.DAL.Sizes;
 using JM.UI.DataService.DAL.Sizes;
 using JM.UI.DataService.DAL.Sizes;
+using JM.UI.DataService.DAL.Todo;
 using JM.UI.DataService.DAL.Stock;
 using JM.UI.DataService.DAL.StockOpenings;
 using JM.UI.DataService.DAL.StockReport;
+using JM.UI.DataService.DAL.Sms;
+using JM.UI.DataService.DAL.Audit;
 using JM.UI.DataService.DAL.Stores;
 using JM.UI.DataService.DAL.CostCenters;
 using JM.UI.DataService.DAL.SubGroups;
@@ -127,6 +132,7 @@ namespace JM.UI.DataService.DAL.UnitOfWork
         public ICurrentStockReportRepository CurrentStockReportRepository { get; }
         public ITransferRepository TransferRepository { get; }
         public IStockRepository StockRepository { get; }
+        public ITodoRepository TodoRepository { get; }
         public IBarcodePrintConfigRepository BarcodePrintConfigRepository { get; }
         public IMembershipTypeRepository MembershipTypeRepository { get; }
         public ICustomerDetailsRepository CustomerDetailsRepository { get; }
@@ -138,7 +144,12 @@ namespace JM.UI.DataService.DAL.UnitOfWork
         public ISaleRepository SaleRepository { get; }
         public IReportingRepository ReportingRepository { get; }
         public IDailyExpenseRepository DailyExpenseRepository { get; }
+        public ITreasuryRepository TreasuryRepository { get; }
+        public IDashboardRepository DashboardRepository { get; }
         public ICounterClosingRepository CounterClosingRepository { get; }
+        public ISmsSettingsRepository SmsSettingsRepository { get; }
+        public ISmsLogRepository SmsLogRepository { get; }
+        public IAuditLogRepository AuditLogRepository { get; }
 
         public RepositoryUnitOfWork(
             IHttpClientFactory factory,
@@ -193,6 +204,7 @@ namespace JM.UI.DataService.DAL.UnitOfWork
             CurrentStockReportRepository = new CurrentStockReportRepository(factory, tokenProvider, loggerFactory.CreateLogger<CurrentStockReportRepository>());
             TransferRepository = new TransferRepository(factory, tokenProvider, loggerFactory.CreateLogger<TransferRepository>());
             StockRepository = new StockRepository(factory, tokenProvider, loggerFactory.CreateLogger<StockRepository>());
+            TodoRepository = new TodoRepository(factory, tokenProvider, loggerFactory.CreateLogger<TodoRepository>());
             BarcodePrintConfigRepository = new BarcodePrintConfigRepository(factory, tokenProvider, loggerFactory.CreateLogger<BarcodePrintConfigRepository>());
             MembershipTypeRepository = new MembershipTypeRepository(factory, tokenProvider, loggerFactory.CreateLogger<MembershipTypeRepository>());
             CustomerDetailsRepository = new CustomerDetailsRepository(factory, tokenProvider, loggerFactory.CreateLogger<CustomerDetailsRepository>());
@@ -204,7 +216,12 @@ namespace JM.UI.DataService.DAL.UnitOfWork
             SaleRepository = new SaleRepository(factory, tokenProvider, loggerFactory.CreateLogger<SaleRepository>());
             ReportingRepository = new ReportingRepository(factory, tokenProvider, loggerFactory.CreateLogger<ReportingRepository>());
             DailyExpenseRepository = new DailyExpenseRepository(factory, tokenProvider, loggerFactory.CreateLogger<DailyExpenseRepository>());
+            TreasuryRepository = new TreasuryRepository(factory, tokenProvider, loggerFactory.CreateLogger<TreasuryRepository>());
+            DashboardRepository = new DashboardRepository(factory, tokenProvider, loggerFactory.CreateLogger<DashboardRepository>());
             CounterClosingRepository = new CounterClosingRepository(factory, tokenProvider, loggerFactory.CreateLogger<CounterClosingRepository>());
+            SmsSettingsRepository = new SmsSettingsRepository(factory, tokenProvider, loggerFactory.CreateLogger<SmsSettingsRepository>());
+            SmsLogRepository = new SmsLogRepository(factory, tokenProvider, loggerFactory.CreateLogger<SmsLogRepository>());
+            AuditLogRepository = new AuditLogRepository(factory, tokenProvider, loggerFactory.CreateLogger<AuditLogRepository>());
         }
 
         public void Dispose()
