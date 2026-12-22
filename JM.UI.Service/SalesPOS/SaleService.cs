@@ -248,5 +248,15 @@ namespace JM.UI.Service.SalesPOS
 
             return Math.Max(net, 0);
         }
+
+        // ── Return/Exchange PIN ──
+        public async Task<ReturnPinVerificationResultDTO> VerifyReturnPin(VerifyReturnPinRequestDTO request)
+            => await _repositoryUnitOfWork.SaleRepository.VerifyReturnPin(request);
+
+        public async Task<ReturnPinVerificationResultDTO> ManagerOverrideReturn(ManagerOverrideRequestDTO request)
+            => await _repositoryUnitOfWork.SaleRepository.ManagerOverrideReturn(request);
+
+        public async Task<string?> GetReturnPin(int saleMasterId)
+            => await _repositoryUnitOfWork.SaleRepository.GetReturnPin(saleMasterId);
     }
 }

@@ -9,6 +9,10 @@ namespace JM.UI.Client.Services
         public const string Create = "CREATE";
         public const string Edit = "EDIT";
         public const string Delete = "DELETE";
+        /// <summary>Approve a Return/Exchange without a PIN (manager).</summary>
+        public const string Override = "OVERRIDE";
+        /// <summary>Reprint an invoice including its Return/Exchange PIN.</summary>
+        public const string ReprintPin = "REPRINT_PIN";
     }
 
     public interface IPermissionService

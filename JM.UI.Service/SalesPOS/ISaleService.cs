@@ -36,5 +36,10 @@ namespace JM.UI.Service.SalesPOS
         decimal CalculateSubTotal(List<SaleDetailDTO> details);
         decimal CalculateVat(decimal subTotal, decimal vatPercentage);
         decimal CalculateNetAmount(SaleMasterDTO sale);
+
+        // ── Return/Exchange PIN ──
+        Task<ReturnPinVerificationResultDTO> VerifyReturnPin(VerifyReturnPinRequestDTO request);
+        Task<ReturnPinVerificationResultDTO> ManagerOverrideReturn(ManagerOverrideRequestDTO request);
+        Task<string?> GetReturnPin(int saleMasterId);
     }
 }

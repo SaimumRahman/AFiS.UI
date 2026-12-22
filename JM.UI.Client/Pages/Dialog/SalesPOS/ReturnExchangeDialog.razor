@@ -9,16 +9,52 @@
 
 <div style="display:flex;flex-direction:column;gap:12px;min-width:640px">
 
-    @* ── Step 1: search the original invoice ── *@
-    <div>
-        <label style="font-size:0.8rem;font-weight:600">Original Invoice</label>
-        <div style="display:flex;gap:8px">
-            <RadzenTextBox @bind-Value="InvoiceSearch" Placeholder="Enter invoice number..." class="rz-w-100" @onkeydown="@OnInvoiceKeyPress" />
-            <RadzenButton Text="Search" ButtonStyle="ButtonStyle.Primary" Click="@SearchInvoice" />
-        </div>
-    </div>
+    @* ── Step 1: verify the invoice number + Return/Exchange PIN ── *@
+    @if (string.IsNullOrEmpty(VerificationToken))
+    {
+        <div style="display:flex;flex-direction:column;gap:8px">
+            <div>
+                <label style="font-size:0.8rem;font-weight:600">Invoice Number</label>
+                <RadzenTextBox @bind-Value="InvoiceSearch" Placeholder="Enter invoice number..." class="rz-w-100" @onkeydown="@OnInvoiceKeyPress" />
+            </div>
+            <div>
+                <label style="font-size:0.8rem;font-weight:600">PIN</label>
+                <RadzenPassword @bind-Value="PinInput" Placeholder="6-digit PIN from the invoice slip" MaxLength="6"
+                                Style="width:100%;" @onkeydown="@OnPinKeyPress" />
+            </div>
+            @if (!string.IsNullOrEmpty(PinError))
+            {
+                <div style="color:#c62828;font-size:0.8rem">@PinError</div>
+            }
+            <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center">
+                <RadzenButton Text="Manager override" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                              Click="@(() => ShowOverride = !ShowOverride)" />
+                <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="@Cancel" />
+                <RadzenButton Text="Verify" ButtonStyle="ButtonStyle.Primary" IsBusy="@IsVerifying" Click="@VerifyPin" />
+            </div>
 
-    @if (OriginalSale != null)
+            @if (ShowOverride)
+            {
+                <div style="border:1px solid #e2e8f0;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fff8e1">
+                    <div style="font-size:0.75rem;color:#856404">
+                        For a lost slip or an old invoice without a PIN. The approving manager needs the override permission.
+                    </div>
+                    <RadzenTextBox @bind-Value="OverrideUsername" Placeholder="Manager username" Style="width:100%" />
+                    <RadzenPassword @bind-Value="OverridePassword" Placeholder="Manager password" Style="width:100%" />
+                    <RadzenTextBox @bind-Value="OverrideReason" Placeholder="Reason (required)" Style="width:100%" />
+                    @if (!string.IsNullOrEmpty(OverrideError))
+                    {
+                        <div style="color:#c62828;font-size:0.8rem">@OverrideError</div>
+                    }
+                    <div style="display:flex;justify-content:flex-end">
+                        <RadzenButton Text="Approve override" ButtonStyle="ButtonStyle.Warning" IsBusy="@IsOverriding" Click="@ApproveOverride" />
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(VerificationToken) && OriginalSale != null)
     {
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:#555">
             <span>
@@ -93,12 +129,6 @@
                           Disabled="@(TotalCredit <= 0 || TotalCredit > BillingTotal || IsExchangeBlocked || HasCustomerMismatch)" />
         </div>
     }
-    else
-    {
-        <div style="display:flex;justify-content:flex-end">
-            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="@Cancel" />
-        </div>
-    }
 </div>
 
 @code {
@@ -115,6 +145,18 @@
     protected List<ReturnEditLine> ReturnLines { get; set; } = new();
     protected string? ExchangeBlockReason { get; set; }
     protected bool IsExchangeBlocked => !string.IsNullOrEmpty(ExchangeBlockReason);
+
+    // ── Return/Exchange PIN gate ──
+    protected string PinInput { get; set; } = "";
+    protected string? PinError { get; set; }
+    protected string? OverrideError { get; set; }
+    protected string? VerificationToken { get; set; }
+    protected bool IsVerifying { get; set; }
+    protected bool ShowOverride { get; set; }
+    protected bool IsOverriding { get; set; }
+    protected string OverrideUsername { get; set; } = "";
+    protected string OverridePassword { get; set; } = "";
+    protected string OverrideReason { get; set; } = "";
 
     /// <summary>
     /// True when the cart already has a customer and the invoice being exchanged
@@ -142,6 +184,99 @@
     protected async Task OnInvoiceKeyPress(KeyboardEventArgs e)
     {
         if (e.Key == "Enter") await SearchInvoice();
+    }
+
+    protected async Task OnPinKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await VerifyPin();
+    }
+
+    /// <summary>
+    /// Verifies invoice number + PIN on the server. On success the invoice is
+    /// loaded; on failure only the generic message is shown and nothing loads.
+    /// </summary>
+    protected async Task VerifyPin()
+    {
+        PinError = null;
+        if (string.IsNullOrWhiteSpace(InvoiceSearch) || string.IsNullOrWhiteSpace(PinInput))
+        {
+            PinError = "Invoice number or PIN is incorrect.";
+            return;
+        }
+
+        IsVerifying = true;
+        try
+        {
+            var res = await ServiceUnitOfWork.SaleService.VerifyReturnPin(new VerifyReturnPinRequestDTO
+            {
+                InvoiceNo = InvoiceSearch.Trim(),
+                Pin = PinInput.Trim(),
+                StoreId = StoreId > 0 ? StoreId : null,
+                Terminal = "WEB"
+            });
+
+            if (res.Success && !string.IsNullOrWhiteSpace(res.Token))
+            {
+                VerificationToken = res.Token;
+                await SearchInvoice();
+            }
+            else
+            {
+                PinError = "Invoice number or PIN is incorrect.";
+            }
+        }
+        catch
+        {
+            PinError = "Invoice number or PIN is incorrect.";
+        }
+        finally
+        {
+            IsVerifying = false;
+        }
+    }
+
+    /// <summary>Manager approval for a lost slip / an invoice without a PIN.</summary>
+    protected async Task ApproveOverride()
+    {
+        OverrideError = null;
+        if (OverrideReason.Trim().Length < 5)
+        {
+            OverrideError = "A reason is required.";
+            return;
+        }
+
+        IsOverriding = true;
+        try
+        {
+            var res = await ServiceUnitOfWork.SaleService.ManagerOverrideReturn(new ManagerOverrideRequestDTO
+            {
+                InvoiceNo = InvoiceSearch.Trim(),
+                ManagerUsername = OverrideUsername.Trim(),
+                ManagerPassword = OverridePassword,
+                Reason = OverrideReason.Trim(),
+                StoreId = StoreId > 0 ? StoreId : null,
+                Terminal = "WEB"
+            });
+
+            if (res.Success && !string.IsNullOrWhiteSpace(res.Token))
+            {
+                VerificationToken = res.Token;
+                ShowOverride = false;
+                await SearchInvoice();
+            }
+            else
+            {
+                OverrideError = string.IsNullOrWhiteSpace(res.Message) ? "Manager override failed." : res.Message;
+            }
+        }
+        catch
+        {
+            OverrideError = "Manager override failed.";
+        }
+        finally
+        {
+            IsOverriding = false;
+        }
     }
 
     protected async Task SearchInvoice()
@@ -263,6 +398,7 @@
             ExchangeAmount = TotalCredit,
             InvoiceCustomerId = OriginalSale.CustomerId ?? 0,
             InvoiceCustomerName = OriginalSale.CustomerName,
+            VerificationToken = VerificationToken,
             ReturnedItems = selected.Select(r => new ReturnedItemDTO
             {
                 SalesDetailsId = r.SalesDetailsId,
@@ -274,6 +410,15 @@
 
     protected void Cancel()
     {
+        // Never keep a PIN or a verification token after the dialog closes.
+        InvoiceSearch = "";
+        PinInput = "";
+        VerificationToken = null;
+        PinError = null;
+        OverrideError = null;
+        OverrideUsername = "";
+        OverridePassword = "";
+        OverrideReason = "";
         DialogService.Close(null);
     }
 

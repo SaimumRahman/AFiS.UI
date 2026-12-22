@@ -24,9 +24,10 @@ public class PosInvoicePdfService
         string servedBy = "",
         string terms = "",
         IReadOnlyDictionary<int, string>? paymentTypeNames = null,
-        string branchName = "")
+        string branchName = "",
+        string? returnPin = null)
         => BuildDocument(sale, companyName, companyAddress, companyContact, companyVat,
-                          servedBy, terms, paymentTypeNames, branchName).GeneratePdf();
+                          servedBy, terms, paymentTypeNames, branchName, returnPin).GeneratePdf();
 
     /// <summary>
     /// Builds the invoice document (useful for previews/tests as well as PDF output).
@@ -40,7 +41,8 @@ public class PosInvoicePdfService
         string servedBy = "",
         string terms = "",
         IReadOnlyDictionary<int, string>? paymentTypeNames = null,
-        string branchName = "")
+        string branchName = "",
+        string? returnPin = null)
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
@@ -71,6 +73,10 @@ public class PosInvoicePdfService
         if (!string.IsNullOrWhiteSpace(sale.BookingNo))
             heightMm += 10f;
 
+        // The Return/Exchange PIN line (paying slip / authorized reprint only).
+        if (!string.IsNullOrWhiteSpace(returnPin))
+            heightMm += 6f;
+
         var document = Document.Create(container =>
         {
             container.Page(page =>
@@ -92,7 +98,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
                     ComposeItems(col, sale);
                     ComposeTotals(col, sale, paymentTypeNames);
                     // Payment breakdown sits after the Net Payable block and before the terms.
-                    ComposePayments(col, sale, paymentTypeNames);
+                    ComposePayments(col, sale, paymentTypeNames, returnPin);
                     ComposeTerms(col, terms);
                     ComposeFooter(col);
                 });
@@ -256,7 +262,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
     }
 
     // ── 5.5. Payment breakdown (per payment method, like the payment dialog) ──
-    private static void ComposePayments(ColumnDescriptor col, SaleMasterDTO sale, IReadOnlyDictionary<int, string>? paymentTypeNames)
+    private static void ComposePayments(ColumnDescriptor col, SaleMasterDTO sale, IReadOnlyDictionary<int, string>? paymentTypeNames, string? returnPin = null)
     {
         var payments = sale.PaymentTransactions;
         if (payments == null || payments.Count == 0) return;
@@ -310,6 +316,16 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
             row.RelativeItem().Text("Total Paid").FontSize(9.5f).Bold();
             row.ConstantItem(66).AlignRight().Text($"{totalPaid:N2}").FontSize(9.5f).Bold();
         });
+
+        // Return/Exchange PIN: only on the paying slip or an authorized reprint.
+        if (!string.IsNullOrWhiteSpace(returnPin))
+        {
+            col.Item().PaddingTop(2).Row(row =>
+            {
+                row.RelativeItem().Text("Return/Exchange PIN").FontSize(9.5f).Bold();
+                row.ConstantItem(66).AlignRight().Text(returnPin).FontSize(11f).Bold();
+            });
+        }
 
         col.Item().PaddingTop(2).LineHorizontal(0.6f).LineColor(Black);
     }

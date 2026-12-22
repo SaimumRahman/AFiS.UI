@@ -1431,6 +1431,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 Sale.ReturnInvoiceNo = exchange.ReturnInvoiceNo;
                 Sale.ReturnedItems = exchange.ReturnedItems;
                 Sale.IsReturnExchange = true;
+                // Proof of the PIN verification - required by the API to save.
+                Sale.ReturnVerificationToken = exchange.VerificationToken;
                 _exchangeInvoiceCustomerId = exchange.InvoiceCustomerId;
                 _exchangeInvoiceCustomerName = exchange.InvoiceCustomerName;
                 _exchangeInvoiceNo = exchange.ReturnInvoiceNo;
@@ -1631,7 +1633,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                     if (paymentResult.BalanceReturned > 0)
                         notificationService.Notify(NotificationSeverity.Info, "Return Change",
                             $"Return {paymentResult.BalanceReturned:N2} to the customer.", 6000);
-                    await DownloadPosInvoice(Sale);
+                    // The server returns the Return/Exchange PIN once, on the save that
+                    // completed the payment - it is printed on this slip only.
+                    await DownloadPosInvoice(Sale, ReadReturnPin(saveResult.Data));
                 }
 
                 // Clear the cart after a successful save and refresh the UI.
@@ -1674,7 +1678,7 @@ namespace JM.UI.Client.Pages.SalesPOS
         }
 
         // ── POS Invoice PDF ──
-        protected async Task DownloadPosInvoice(SaleMasterDTO sale)
+        protected async Task DownloadPosInvoice(SaleMasterDTO sale, string? returnPin = null)
         {
             try
             {
@@ -1723,7 +1727,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                     servedBy: ResolveServedBy(sale),
                     terms: store?.TermsOfService ?? "",
                     paymentTypeNames: paymentTypeNames,
-                    branchName: store?.Name ?? "");
+                    branchName: store?.Name ?? "",
+                    returnPin: returnPin);
 
                 var prefix = (sale.IsBooking == true || (sale.InvoiceNo?.StartsWith("BK-") ?? false)) ? "Booking" : "Invoice";
 var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
@@ -1764,6 +1769,44 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             {
                 return sale;
             }
+        }
+
+        /// <summary>
+        /// Reads the one-time Return/Exchange PIN the API attaches to the save that
+        /// completed the payment (never present on read endpoints).
+        /// </summary>
+        protected static string? ReadReturnPin(object? data)
+        {
+            if (data is System.Text.Json.JsonElement element
+                && element.ValueKind == System.Text.Json.JsonValueKind.Object
+                && element.TryGetProperty("ReturnExchangePin", out var pin)
+                && pin.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                return pin.GetString();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Authorized reprint with the PIN: the API checks the REPRINT_PIN permission,
+        /// decrypts the PIN and logs the access. Without it the normal reprint hides
+        /// the PIN.
+        /// </summary>
+        protected async Task ReprintWithPin(SaleSummaryDTO invoice)
+        {
+            if (invoice == null) return;
+
+            var pin = await _serviceUnitOfWork.SaleService.GetReturnPin(invoice.SaleMasterId);
+            if (string.IsNullOrWhiteSpace(pin))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "No PIN",
+                    "No Return/Exchange PIN is available for this invoice, or you are not allowed to reprint it.", 6000);
+                return;
+            }
+
+            var sale = await _serviceUnitOfWork.SaleService.GetSaleById(invoice.SaleMasterId);
+            if (sale == null) return;
+            await DownloadPosInvoice(sale, pin);
         }
 
         // ── Booking Due Payment Modal ──

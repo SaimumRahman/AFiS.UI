@@ -22,6 +22,8 @@ namespace JM.UI.Entities.Model.SalesPOS
         public decimal? ExchangeAmount { get; set; }
         public decimal? RoundingAmount { get; set; }
         public decimal NetAmount { get; set; }
+        /// <summary>PIN verification / override token when this save carries a return/exchange.</summary>
+        public string? ReturnVerificationToken { get; set; }
         public decimal? PaidAmount { get; set; }
         public decimal? DueAmount { get; set; }
         public string? PaymentStatus { get; set; } = "Due";

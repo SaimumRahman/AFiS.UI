@@ -13,6 +13,8 @@ namespace JM.UI.Entities.Model.SalesPOS
         public int PaymentMethodId { get; set; }
         public string? RefundTransactionNo { get; set; }
         public string? PaymentTransactionNo { get; set; }
+        /// <summary>Proof of a successful PIN verification / manager override.</summary>
+        public string? VerificationToken { get; set; }
     }
 
     public class ReturnLineDTO

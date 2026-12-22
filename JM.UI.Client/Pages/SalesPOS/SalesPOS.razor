@@ -582,6 +582,9 @@
                                         @if (!IsDraftMode && inv.IsDraft != true)
                                         {
                                             <RadzenButton Icon="download" ButtonStyle="ButtonStyle.Secondary" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => DownloadInvoice(inv))" />
+                                            <ActionAuthorize Action="@PermissionActions.ReprintPin">
+                                                <RadzenButton Icon="key" ButtonStyle="ButtonStyle.Warning" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => ReprintWithPin(inv))" title="Reprint with Return/Exchange PIN" />
+                                            </ActionAuthorize>
                                         }
                                         @* Editing an issued invoice is restricted to users in a group
                                            with GroupsRole.IsSystem = 1. Drafts stay editable for

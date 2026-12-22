@@ -17,6 +17,8 @@ namespace JM.UI.Entities.Model.GroupActionPermission
         public bool HasCreatePermission { get; set; }
         public bool HasEditPermission { get; set; }
         public bool HasDeletePermission { get; set; }
+        public bool HasOverridePermission { get; set; }
+        public bool HasReprintPinPermission { get; set; }
         public string? GroupName { get; set; } // For display purposes
         public string? ActionKey { get; set; } // For display purposes (CREATE, EDIT, DELETE, VIEW)
         public DateTime? CreatedDate { get; set; }
@@ -25,5 +27,7 @@ namespace JM.UI.Entities.Model.GroupActionPermission
         public bool CanCreate { get; set; }
         public bool CanEdit { get; set; }
         public bool CanDelete { get; set; }
+        public bool CanOverride { get; set; }
+        public bool CanReprintPin { get; set; }
     }
 }

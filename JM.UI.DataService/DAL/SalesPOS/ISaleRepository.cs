@@ -31,5 +31,15 @@ namespace JM.UI.DataService.DAL.SalesPOS
 
         /// <summary>VAT (%) configured on the item's group; null when no group/VAT is set.</summary>
         Task<decimal?> GetItemVat(int itemId);
+
+        // ── Return/Exchange PIN ──────────────────────────────────────────
+        /// <summary>Verifies invoice number + PIN on the server; returns a short-lived token.</summary>
+        Task<ReturnPinVerificationResultDTO> VerifyReturnPin(VerifyReturnPinRequestDTO request);
+
+        /// <summary>Manager approval for a lost slip / an invoice without a PIN.</summary>
+        Task<ReturnPinVerificationResultDTO> ManagerOverrideReturn(ManagerOverrideRequestDTO request);
+
+        /// <summary>Authorized PIN reprint (null when not permitted or no PIN).</summary>
+        Task<string?> GetReturnPin(int saleMasterId);
     }
 }

@@ -573,6 +573,66 @@ namespace JM.UI.DataService.DAL.SalesPOS
                 return null;
             }
         }
+
+        // ── Return/Exchange PIN ──────────────────────────────────────────────
+
+        public async Task<ReturnPinVerificationResultDTO> VerifyReturnPin(VerifyReturnPinRequestDTO request)
+        {
+            const string generic = "Invoice number or PIN is incorrect.";
+            try
+            {
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.PostAsJsonAsync("api/SalePOS/verify-return-pin", request);
+                if (!response.IsSuccessStatusCode)
+                    return new ReturnPinVerificationResultDTO { Success = false, Message = generic };
+
+                return await response.Content.ReadFromJsonAsync<ReturnPinVerificationResultDTO>()
+                       ?? new ReturnPinVerificationResultDTO { Success = false, Message = generic };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verifying return PIN");
+                return new ReturnPinVerificationResultDTO { Success = false, Message = generic };
+            }
+        }
+
+        public async Task<ReturnPinVerificationResultDTO> ManagerOverrideReturn(ManagerOverrideRequestDTO request)
+        {
+            try
+            {
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.PostAsJsonAsync("api/SalePOS/manager-override", request);
+                if (!response.IsSuccessStatusCode)
+                    return new ReturnPinVerificationResultDTO { Success = false, Message = "Manager override failed." };
+
+                return await response.Content.ReadFromJsonAsync<ReturnPinVerificationResultDTO>()
+                       ?? new ReturnPinVerificationResultDTO { Success = false, Message = "Manager override failed." };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error requesting manager override");
+                return new ReturnPinVerificationResultDTO { Success = false, Message = "Manager override failed." };
+            }
+        }
+
+        public async Task<string?> GetReturnPin(int saleMasterId)
+        {
+            try
+            {
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync($"api/SalePOS/return-pin/{saleMasterId}");
+                if (!response.IsSuccessStatusCode)
+                    return null;
+
+                var result = await response.Content.ReadFromJsonAsync<ReturnPinReprintResultDTO>();
+                return result?.Pin;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching the return PIN for sale {SaleMasterId}", saleMasterId);
+                return null;
+            }
+        }
     }
 
     internal class InvoiceNoResponse
