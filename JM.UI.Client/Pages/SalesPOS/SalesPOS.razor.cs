@@ -101,13 +101,22 @@ namespace JM.UI.Client.Pages.SalesPOS
         // VAT is per item (from its group) and is already folded into each line's
         // TotalAmount, so this is only the informational VAT breakdown of SubTotal.
         protected decimal CalculatedVat => CartItems.Sum(c => CalculateLineVat(c.Qty, c.UnitPrice, c.Vat));
+
+        /// <summary>
+        /// A discount is money, and discount money is always a whole taka rounded
+        /// UP: a fractional discount is never truncated (150.20 becomes 151).
+        /// Percentages are inputs and are never rounded.
+        /// </summary>
+        protected static decimal CeilDiscount(decimal value) => Math.Ceiling(Math.Max(value, 0));
+
         protected decimal InvoiceDiscountAmount
         {
             get
             {
-                if (Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue)
-                    return SubTotal * (Sale.InvoiceDiscount.Value / 100m);
-                return Sale.InvoiceDiscount ?? 0;
+                var raw = Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue
+                    ? SubTotal * (Sale.InvoiceDiscount.Value / 100m)
+                    : Sale.InvoiceDiscount ?? 0;
+                return CeilDiscount(raw);
             }
         }
         // ── Invoice discount limit (from the signed-in user's Group Role) ──
@@ -140,17 +149,18 @@ namespace JM.UI.Client.Pages.SalesPOS
         // Customer/membership discount is only allowed on these lines.
         protected decimal NonCampaignSubTotal => CartItems.Where(i => !i.HasDiscount).Sum(c => c.TotalAmount);
         protected decimal MembershipDiscountAmount => SelectedCustomer != null
-            ? NonCampaignSubTotal * (GetCustomerDiscountRate(SelectedCustomer) / 100m)
+            ? CeilDiscount(NonCampaignSubTotal * (GetCustomerDiscountRate(SelectedCustomer) / 100m))
             : 0;
 
         // Campaign discount aggregated from the cart lines that carry one.
         // Flat discounts (DiscountTypeId == 2) are a per-unit amount;
         // percentage discounts are applied against the line's sale price.
-        protected decimal CampaignDiscountAmount => CartItems
+        // The money total is rounded up to a whole taka like every discount.
+        protected decimal CampaignDiscountAmount => CeilDiscount(CartItems
             .Where(i => i.HasDiscount && (i.Discount ?? 0) > 0)
             .Sum(i => i.DiscountTypeId == 2
                 ? (i.Discount ?? 0) * i.Qty
-                : i.UnitPrice * i.Qty * (i.Discount ?? 0) / 100m);
+                : i.UnitPrice * i.Qty * (i.Discount ?? 0) / 100m));
 
         // ── Discount → Customer rule ──
         // A bill that carries any discount (manual invoice discount, campaign /
@@ -186,11 +196,10 @@ namespace JM.UI.Client.Pages.SalesPOS
         {
             get
             {
+                // Same whole-taka discount amounts the summary shows, so the
+                // payable and the discount rows can never disagree.
                 var net = SubTotal;
-                if (Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue)
-                    net -= net * (Sale.InvoiceDiscount.Value / 100m);
-                else
-                    net -= Sale.InvoiceDiscount ?? 0;
+                net -= InvoiceDiscountAmount;
                 net -= CampaignDiscountAmount;
                 net -= MembershipDiscountAmount;
                 // VAT is already included in each line's TotalAmount (and therefore
@@ -1013,7 +1022,8 @@ namespace JM.UI.Client.Pages.SalesPOS
             var lineGross = Math.Max(item.Qty * item.UnitPrice, 0);
             var discount = Math.Clamp(newDiscount ?? 0, 0, lineGross);
 
-            item.Discount = Math.Round(discount, 2);
+            // A manually entered discount is money: always a whole taka, rounded up.
+            item.Discount = CeilDiscount(discount);
 
             // The manual per-item entries are the source of truth in this mode:
             // keep the bill-level invoice discount in sync with their total so the
@@ -1111,9 +1121,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
-            decimal totalDiscountAmount = Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue
-                ? SubTotal * (Sale.InvoiceDiscount.Value / 100m)
-                : Sale.InvoiceDiscount ?? 0;
+            // Whole-taka discount total, then whole-taka shares.
+            decimal totalDiscountAmount = InvoiceDiscountAmount;
 
             if (totalDiscountAmount <= 0)
             {
@@ -1124,8 +1133,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
-            // Divide the discount equally across eligible items.
-            var share = Math.Floor(totalDiscountAmount / eligible.Count * 100m) / 100m;
+            // Divide the discount across eligible items in whole taka, rounded up
+            // per share but never past the total (the last item takes the rest).
+            var share = Math.Ceiling(totalDiscountAmount / eligible.Count);
             var remaining = totalDiscountAmount;
 
             for (int i = 0; i < eligible.Count; i++)
@@ -1133,12 +1143,12 @@ namespace JM.UI.Client.Pages.SalesPOS
                 var item = eligible[i];
                 if (i == eligible.Count - 1)
                 {
-                    item.Discount = Math.Round(remaining, 2);
+                    item.Discount = Math.Max(remaining, 0);
                 }
                 else
                 {
-                    item.Discount = share;
-                    remaining -= share;
+                    item.Discount = Math.Min(share, remaining);
+                    remaining -= item.Discount ?? 0;
                 }
             }
 
@@ -1209,7 +1219,7 @@ namespace JM.UI.Client.Pages.SalesPOS
             Sale.MembershipTypeId = customer.MemberTypeId;
             var discountRate = GetCustomerDiscountRate(customer);
             Sale.DiscountRate = (int)discountRate;
-            Sale.MembershipDiscount = NonCampaignSubTotal * (discountRate / 100m);
+            Sale.MembershipDiscount = MembershipDiscountAmount;
             DistributeCustomerDiscount();
             StateHasChanged();
         }
@@ -1287,7 +1297,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 .ToList();
             if (!eligible.Any()) return;
 
-            decimal totalDiscountAmount = NonCampaignSubTotal * (discountRate / 100m);
+            // Whole-taka membership discount total, then whole-taka shares.
+            decimal totalDiscountAmount = MembershipDiscountAmount;
             if (totalDiscountAmount <= 0)
             {
                 foreach (var item in eligible) item.Discount = 0;
@@ -1297,8 +1308,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
-            // Divide the discount equally across eligible items.
-            var share = Math.Floor(totalDiscountAmount / eligible.Count * 100m) / 100m;
+            // Divide the discount across eligible items in whole taka, rounded up
+            // per share but never past the total (the last item takes the rest).
+            var share = Math.Ceiling(totalDiscountAmount / eligible.Count);
             var remaining = totalDiscountAmount;
 
             for (int i = 0; i < eligible.Count; i++)
@@ -1306,12 +1318,12 @@ namespace JM.UI.Client.Pages.SalesPOS
                 var item = eligible[i];
                 if (i == eligible.Count - 1)
                 {
-                    item.Discount = Math.Round(remaining, 2);
+                    item.Discount = Math.Max(remaining, 0);
                 }
                 else
                 {
-                    item.Discount = share;
-                    remaining -= share;
+                    item.Discount = Math.Min(share, remaining);
+                    remaining -= item.Discount ?? 0;
                 }
             }
 

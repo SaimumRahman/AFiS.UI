@@ -2646,6 +2646,8 @@ Quantity = 0,
         protected void CalculateTotals()
         {
             Purchase.TotalAmount = _serviceUnitOfWork.PurchaseService.CalculatePurchaseTotal(PurchaseItems);
+            // A discount is money: always a whole taka rounded UP, never truncated.
+            Purchase.DiscountAmount = Math.Ceiling(Purchase.DiscountAmount ?? 0);
             Purchase.NetAmount = Purchase.TotalAmount - (Purchase.DiscountAmount ?? 0) + (Purchase.VatAmount ?? 0);
             Purchase.DueAmount = Purchase.NetAmount - (Purchase.PaidAmount ?? 0);
             StateHasChanged();
