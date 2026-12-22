@@ -134,10 +134,12 @@
                         {
                             <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem"
                                          JustifyContent="JustifyContent.Center">
+                                <ActionAuthorize Action="@PermissionActions.Edit">
                                 <RadzenButton Icon="edit" Text="Edit" ButtonStyle="ButtonStyle.Light"
                                               Variant="Variant.Flat" Size="ButtonSize.Small"
                                               Disabled="@IsSaving"
                                               Click="@(() => BeginEdit(row))" />
+                                </ActionAuthorize>
 
                                 @if (!row.IsDefault && row.IsActive)
                                 {

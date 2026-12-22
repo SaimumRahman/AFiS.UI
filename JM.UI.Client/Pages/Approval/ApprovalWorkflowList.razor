@@ -16,11 +16,13 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="Add New Workflow"
                                   Click="@AddApprovalWorkflow"
                                   ButtonStyle="ButtonStyle.Primary"
                                   Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -122,12 +124,14 @@
                 <RadzenDataGridColumn TItem="ApprovalWorkflowModelDTO" Title="Actions" Width="160px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                     <Template Context="workflow">
                         <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" JustifyContent="JustifyContent.Center">
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditApprovalWorkflow(workflow))"
                                           MouseEnter="@(args => ShowTooltip(args, "Edit Workflow"))" />
+                            </ActionAuthorize>
 
                             <RadzenButton Icon="@(workflow.IsActive ? "toggle_on" : "toggle_off")"
                                           ButtonStyle="@(workflow.IsActive ? ButtonStyle.Success : ButtonStyle.Warning)"
@@ -136,12 +140,14 @@
                                           Click="@(() => ToggleStatus(workflow))"
                                           MouseEnter="@(args => ShowTooltip(args, workflow.IsActive ? "Deactivate" : "Activate"))" />
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => DeleteApprovalWorkflow(workflow))"
                                           MouseEnter="@(args => ShowTooltip(args, "Delete Workflow"))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

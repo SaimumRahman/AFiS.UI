@@ -19,10 +19,12 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="New Purchase"
                                   Click="@AddPurchase"
                                   ButtonStyle="ButtonStyle.Primary" />
+                    </ActionAuthorize>
                     <RadzenButton Icon="refresh"
                                   Text="Refresh"
                                   Click="@LoadPurchases"
@@ -200,11 +202,13 @@
 
                 <RadzenDataGridColumn TItem="PurchaseSummaryDTO" Width="60px" TextAlign="TextAlign.Center">
                     <Template Context="p">
+                        <ActionAuthorize Action="@PermissionActions.Delete">
                         <RadzenButton Icon="delete"
                                       ButtonStyle="ButtonStyle.Danger"
                                       ButtonSize="ExtraSmall"
                                       Tooltip="Delete Purchase"
                                       Click="@(() => DeletePurchase(p))" />
+                        </ActionAuthorize>
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>

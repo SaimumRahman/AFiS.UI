@@ -15,11 +15,13 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="New Requisition"
                                   Click="@AddRequisition"
                                   ButtonStyle="ButtonStyle.Primary"
                                   Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -137,6 +139,7 @@
                         @if (!item.IsComplete)
                         {
                             <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" JustifyContent="JustifyContent.Center" AlignItems="AlignItems.Center">
+                                <ActionAuthorize Action="@PermissionActions.Edit">
                                 <RadzenButton Icon="edit"
                                               ButtonStyle="ButtonStyle.Info"
                                               Size="ButtonSize.Small"
@@ -144,6 +147,7 @@
                                               Visible="@(item.StatusName != "Rejected" && item.RequisitionTypeID != 2)"
                                               Click="@(() => EditRequisition(item))"
                                               MouseEnter="@(args => ShowTooltip(args, "Edit Requisition"))" />
+                                </ActionAuthorize>
 
                                 <RadzenButton Icon="block"
                                               ButtonStyle="ButtonStyle.Warning"
@@ -153,6 +157,7 @@
                                               Visible="@(IsSystemGroupUser || (UserStoreId > 0 && item.FromStore == UserStoreId))"
                                               MouseEnter="@(args => ShowTooltip(args, "Reject Requisition"))" />
 
+                                <ActionAuthorize Action="@PermissionActions.Delete">
                                 <RadzenButton Icon="delete"
                                               ButtonStyle="ButtonStyle.Danger"
                                               Size="ButtonSize.Small"
@@ -160,6 +165,7 @@
                                               Visible="@(item.RequisitionTypeID != 2)"
                                               Click="@(() => DeleteRequisition(item))"
                                               MouseEnter="@(args => ShowTooltip(args, "Delete Requisition"))" />
+                                </ActionAuthorize>
 
                                 <RadzenButton Icon="arrow_forward"
                                               ButtonStyle="ButtonStyle.Success"

@@ -14,10 +14,12 @@
             <RadzenIcon Icon="work" Style="font-size: 32px; color: var(--rz-primary);" />
             <RadzenText TextStyle="TextStyle.H5"><b>Designations Management</b></RadzenText>
         </RadzenStack>
+        <ActionAuthorize Action="@PermissionActions.Create">
         <RadzenButton Text="Add New Designation"
                       Icon="add"
                       ButtonStyle="ButtonStyle.Primary"
                       Click="@AddDesignation" />
+        </ActionAuthorize>
     </RadzenStack>
 </RadzenCard>
 
@@ -53,17 +55,21 @@
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="DesignationDTO" Title="Actions" Width="220px">
                     <Template Context="data">
+                        <ActionAuthorize Action="@PermissionActions.Edit">
                         <RadzenButton Icon="edit"
                                       ButtonStyle="ButtonStyle.Info"
                                       Size="ButtonSize.Small"
                                       Class="mr-1"
                                       Click="@(() => EditDesignation(data))" />
+                        </ActionAuthorize>
                         
+                        <ActionAuthorize Action="@PermissionActions.Delete">
                         <RadzenButton Icon="delete"
                                       ButtonStyle="ButtonStyle.Danger"
                                       Size="ButtonSize.Small"
                                       Class="mr-1"
                                       Click="@(() => DeleteDesignation(data))" />
+                        </ActionAuthorize>
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>

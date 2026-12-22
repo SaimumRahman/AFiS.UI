@@ -19,10 +19,12 @@
 
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="New Payment"
                                   Click="@AddPayment"
                                   ButtonStyle="ButtonStyle.Primary" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -85,17 +87,21 @@
                                      Gap="0.25rem"
                                      JustifyContent="JustifyContent.Center">
 
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditPayment(payment))" />
+                            </ActionAuthorize>
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => DeletePayment(payment))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
 

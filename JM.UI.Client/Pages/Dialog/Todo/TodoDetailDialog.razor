@@ -307,8 +307,12 @@
                                   Click="@Reopen" IsBusy="@IsWorking" />
                 }
 
+                <ActionAuthorize Action="@PermissionActions.Edit">
                 <RadzenButton Icon="edit" Text="Edit" ButtonStyle="ButtonStyle.Light" Click="@EditTask" />
+                </ActionAuthorize>
+                <ActionAuthorize Action="@PermissionActions.Delete">
                 <RadzenButton Icon="delete" Text="Delete" ButtonStyle="ButtonStyle.Danger" Click="@DeleteTask" />
+                </ActionAuthorize>
             }
 
             <RadzenButton Icon="close" Text="Close" ButtonStyle="ButtonStyle.Light" Click="@Close" />

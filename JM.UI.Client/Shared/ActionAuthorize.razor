@@ -1,0 +1,43 @@
+@using JM.UI.Client.Services
+@inject IPermissionService PermissionService
+@inject NavigationManager NavigationManager
+
+@if (_allowed)
+{
+    @ChildContent
+}
+else
+{
+    @NotAuthorized
+}
+
+@code {
+    /// <summary>VIEW | CREATE | EDIT | DELETE (see <see cref="PermissionActions"/>).</summary>
+    [Parameter] public string Action { get; set; } = PermissionActions.View;
+
+    /// <summary>
+    /// Route the permission is checked against. Defaults to the current page route.
+    /// Dialogs (which are not routes) must pass the route of the page that opened them.
+    /// </summary>
+    [Parameter] public string? Route { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? NotAuthorized { get; set; }
+
+    private bool _allowed;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var route = Route ?? RoutePathHelper.Normalize(
+            NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('?')[0]);
+
+        try
+        {
+            _allowed = await PermissionService.CanPerformAction(route, Action);
+        }
+        catch
+        {
+            _allowed = false; // fail closed: a permission error never shows the action
+        }
+    }
+}

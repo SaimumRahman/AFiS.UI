@@ -118,12 +118,14 @@
                                               MouseEnter="@(args => ShowTooltip(args, "Approve"))" />
                             }
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => DeleteApprovalLevel(item))"
                                           MouseEnter="@(args => ShowTooltip(args, "Delete"))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

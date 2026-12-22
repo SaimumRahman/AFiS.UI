@@ -23,8 +23,10 @@
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
                     <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Light"
                                   Click="@(() => Grid!.Reload())" Disabled="@IsLoading" />
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add" Text="New Journal" ButtonStyle="ButtonStyle.Primary"
                                   Click="NewJournal" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -146,12 +148,16 @@
                                      JustifyContent="JustifyContent.Center">
                             @if (item.Status == "DRAFT")
                             {
+                                <ActionAuthorize Action="@PermissionActions.Edit">
                                 <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                               Click="@(() => Open(item))" title="Edit draft" />
+                                </ActionAuthorize>
                                 <RadzenButton Icon="task_alt" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
                                               Click="@(() => PostJournal(item))" title="Post" />
+                                <ActionAuthorize Action="@PermissionActions.Delete">
                                 <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
                                               Click="@(() => DeleteDraft(item))" title="Delete draft" />
+                                </ActionAuthorize>
                             }
                             else
                             {

@@ -17,7 +17,9 @@
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem" AlignItems="AlignItems.Center">
                     <RadzenTextBox @bind-Value="SearchText" Placeholder="Search name / phone / company..." Style="width:260px;" Change="@OnSearchChanged" />
-                    <RadzenButton Icon="add_circle_outline" Text="Add New Customer" Click="@AddCustomer" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Medium" />
+                    <ActionAuthorize Action="@PermissionActions.Create">
+                        <RadzenButton Icon="add_circle_outline" Text="Add New Customer" Click="@AddCustomer" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -127,19 +129,23 @@
                                           Click="@(() => ViewCustomer(item))"
                                           MouseEnter="@(args => ShowTooltip(args, "View Customer"))" />
 
-                            <RadzenButton Icon="edit"
-                                          ButtonStyle="ButtonStyle.Info"
-                                          Size="ButtonSize.Small"
-                                          Variant="Variant.Flat"
-                                          Click="@(() => EditCustomer(item))"
-                                          MouseEnter="@(args => ShowTooltip(args, "Edit Customer"))" />
+                            <ActionAuthorize Action="@PermissionActions.Edit">
+                                <RadzenButton Icon="edit"
+                                              ButtonStyle="ButtonStyle.Info"
+                                              Size="ButtonSize.Small"
+                                              Variant="Variant.Flat"
+                                              Click="@(() => EditCustomer(item))"
+                                              MouseEnter="@(args => ShowTooltip(args, "Edit Customer"))" />
+                            </ActionAuthorize>
 
-                            <RadzenButton Icon="delete"
-                                          ButtonStyle="ButtonStyle.Danger"
-                                          Size="ButtonSize.Small"
-                                          Variant="Variant.Flat"
-                                          Click="@(() => DeleteCustomer(item))"
-                                          MouseEnter="@(args => ShowTooltip(args, "Delete Customer"))" />
+                            <ActionAuthorize Action="@PermissionActions.Delete">
+                                <RadzenButton Icon="delete"
+                                              ButtonStyle="ButtonStyle.Danger"
+                                              Size="ButtonSize.Small"
+                                              Variant="Variant.Flat"
+                                              Click="@(() => DeleteCustomer(item))"
+                                              MouseEnter="@(args => ShowTooltip(args, "Delete Customer"))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

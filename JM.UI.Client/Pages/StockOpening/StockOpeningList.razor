@@ -18,10 +18,12 @@ else
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H1">@PageTitleOverride</RadzenText>
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6" Style="display: flex; justify-content: flex-end; align-items: center;">
+                <ActionAuthorize Action="@PermissionActions.Create">
                 <RadzenButton Icon="add" 
                               ButtonStyle="ButtonStyle.Primary" 
                               Click="@AddNewStockOpening" 
                               Text="Add Stock Opening" />
+                </ActionAuthorize>
             </RadzenColumn>
         </RadzenRow>
 
