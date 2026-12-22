@@ -165,6 +165,9 @@ namespace JM.UI.Entities.Model.CounterClosing
         public List<CounterExpenseRowDTO> Expenses { get; set; } = new();
         public List<CounterCashMovementDTO> CashMovements { get; set; } = new();
         public List<CounterCashLedgerRowDTO> CashLedgerRows { get; set; } = new();
+
+        /// <summary>True on the store's default/owner counter, where branch treasury is counted.</summary>
+        public bool IsStoreOwnerCounter { get; set; }
     }
 
     public class CounterClosingDTO

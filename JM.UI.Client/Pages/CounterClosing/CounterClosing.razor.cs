@@ -72,6 +72,11 @@ namespace JM.UI.Client.Pages.CounterClosing
 
         protected decimal PaymentTotal => Preview?.PaymentSummary?.Sum(p => p.Amount) ?? 0;
 
+        protected bool CanAddManualMovements => Preview != null && !Preview.IsClosed && CanManageCounters;
+
+        protected List<CounterCashLedgerRowDTO> TreasuryRows
+            => Preview?.CashLedgerRows ?? new List<CounterCashLedgerRowDTO>();
+
         protected List<CounterClosingSummaryRowDTO> SummaryRows
             => Preview?.SummaryRows ?? new List<CounterClosingSummaryRowDTO>();
 
@@ -240,6 +245,12 @@ namespace JM.UI.Client.Pages.CounterClosing
 
         protected void AddManualMovement()
         {
+            if (!CanAddManualMovements)
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "Not allowed",
+                    "Only an administrator can add manual cash movements.", 4000);
+                return;
+            }
             if (!NewMovementAmount.HasValue || NewMovementAmount.Value <= 0)
             {
                 notificationService.Notify(NotificationSeverity.Warning, "Amount", "Enter an amount greater than zero.", 3000);
