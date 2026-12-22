@@ -8,6 +8,7 @@ namespace JM.UI.Entities.Model.Reporting_D
         public string SalesmanName { get; set; } = string.Empty;
         public string InvoiceNo { get; set; } = string.Empty;
         public DateTime SaleDate { get; set; }
+        public DateTime? BookingDate { get; set; }
         public string Remarks { get; set; } = string.Empty;
         public int StoreId { get; set; }
         public string StoreName { get; set; } = string.Empty;

@@ -135,6 +135,7 @@ public class SalesmanWiseDetailedReportService
     {
         public string InvoiceNo { get; set; } = string.Empty;
         public DateTime SaleDate { get; set; }
+        public DateTime? BookingDate { get; set; }
         public string Remarks { get; set; } = string.Empty;
         public decimal InvDisc { get; set; }
         public decimal TotalAmt { get; set; }
@@ -167,6 +168,7 @@ public class SalesmanWiseDetailedReportService
                 {
                     InvoiceNo = row.InvoiceNo,
                     SaleDate = row.SaleDate,
+                    BookingDate = row.BookingDate,
                     Remarks = row.Remarks,
                     InvDisc = row.InvDisc,
                     TotalAmt = row.TotalAmt,
@@ -204,7 +206,7 @@ public class SalesmanWiseDetailedReportService
                 col.Item().Table(table =>
                 {
                     DefineColumns(table);
-                    table.Cell().ColumnSpan(14).Element(c => c.Border(0.5f).BorderColor(GreyMedium)
+                    table.Cell().ColumnSpan(15).Element(c => c.Border(0.5f).BorderColor(GreyMedium)
                         .AlignCenter().PaddingVertical(8)
                         .Text("No sales records found for the selected period.")
                         .FontColor(GreyDarken1).FontSize(BodyFont));
@@ -224,7 +226,7 @@ public class SalesmanWiseDetailedReportService
         col.Item().Table(table =>
         {
             DefineColumns(table);
-            table.Cell().ColumnSpan(14).Background(GreyLighten2)
+            table.Cell().ColumnSpan(15).Background(GreyLighten2)
                  .Border(0.5f).BorderColor(GreyMedium).Padding(4)
                  .Text(Dash(salesman.Name)).Bold().FontSize(BodyFont);
         });
@@ -244,10 +246,12 @@ public class SalesmanWiseDetailedReportService
                     {
                         table.Cell().Element(GridCell).Text(Dash(invoice.InvoiceNo)).FontSize(BodyFont);
                         table.Cell().Element(GridCell).Text(invoice.SaleDate.ToString("dd-MMM-yy")).FontSize(BodyFont);
+                        table.Cell().Element(GridCell).Text(invoice.BookingDate?.ToString("dd-MMM-yy") ?? "-").FontSize(BodyFont);
                         table.Cell().Element(GridCell).Text(Dash(invoice.Remarks)).FontSize(BodyFont);
                     }
                     else
                     {
+                        table.Cell().Element(GridCell).Text("").FontSize(BodyFont);
                         table.Cell().Element(GridCell).Text("").FontSize(BodyFont);
                         table.Cell().Element(GridCell).Text("").FontSize(BodyFont);
                         table.Cell().Element(GridCell).Text("").FontSize(BodyFont);
@@ -282,7 +286,7 @@ public class SalesmanWiseDetailedReportService
 
             // SubTotal row.
             var lines = salesman.Invoices.SelectMany(i => i.Lines).ToList();
-            table.Cell().ColumnSpan(6).Background(GreyLighten2).Element(TotalCell)
+            table.Cell().ColumnSpan(7).Background(GreyLighten2).Element(TotalCell)
                  .Text("SubTotal").Bold().FontSize(TotalFont);
             table.Cell().Background(GreyLighten2).Element(TotalCell);                                   // Rate blank
             table.Cell().Background(GreyLighten2).Element(TotalCell).AlignRight()
@@ -309,7 +313,7 @@ public class SalesmanWiseDetailedReportService
         var lines = salesmen.SelectMany(s => s.Invoices).SelectMany(i => i.Lines).ToList();
         var invoices = salesmen.SelectMany(s => s.Invoices).ToList();
 
-        table.Cell().ColumnSpan(6).Background(GreyLighten3).Element(TotalCell)
+        table.Cell().ColumnSpan(7).Background(GreyLighten3).Element(TotalCell)
              .Text("GRAND TOTAL").Bold().FontSize(TotalFont);
         table.Cell().Background(GreyLighten3).Element(TotalCell);
         table.Cell().Background(GreyLighten3).Element(TotalCell).AlignRight()
@@ -335,6 +339,7 @@ public class SalesmanWiseDetailedReportService
         DefineColumns(table);
         table.Cell().Background(GreyLighten3).Element(Hdr).Text("Invoice No").Bold().FontSize(HeaderFont);
         table.Cell().Background(GreyLighten3).Element(Hdr).Text("Date").Bold().FontSize(HeaderFont);
+        table.Cell().Background(GreyLighten3).Element(Hdr).Text("Booking Date").Bold().FontSize(HeaderFont);
         table.Cell().Background(GreyLighten3).Element(Hdr).Text("Remarks").Bold().FontSize(HeaderFont);
         table.Cell().Background(GreyLighten3).Element(Hdr).Text("Item Code").Bold().FontSize(HeaderFont);
         table.Cell().Background(GreyLighten3).Element(Hdr).Text("Item Name").Bold().FontSize(HeaderFont);
@@ -374,23 +379,24 @@ public class SalesmanWiseDetailedReportService
     private static void DefineColumns(TableDescriptor table)
     {
         // A4 landscape is 841.89pt wide; with 20pt margins the usable width is
-        // 801.89pt. These 14 columns total 773pt, leaving headroom.
+        // 801.89pt. These 15 columns total 776pt, leaving headroom.
         table.ColumnsDefinition(c =>
         {
             c.ConstantColumn(70);   // Invoice No
             c.ConstantColumn(50);   // Date
+            c.ConstantColumn(50);   // Booking Date
             c.ConstantColumn(50);   // Remarks
-            c.ConstantColumn(60);   // Item Code
-            c.ConstantColumn(95);   // Item Name
-            c.ConstantColumn(46);   // Qty
-            c.ConstantColumn(46);   // Rate
-            c.ConstantColumn(54);   // Gross Amount
-            c.ConstantColumn(48);   // Camp.Disc
-            c.ConstantColumn(44);   // Inv.Disc
-            c.ConstantColumn(54);   // Total Amt
-            c.ConstantColumn(56);   // ExchngeAmt
-            c.ConstantColumn(54);   // Net Paid
-            c.ConstantColumn(46);   // DUES
+            c.ConstantColumn(55);   // Item Code
+            c.ConstantColumn(85);   // Item Name
+            c.ConstantColumn(42);   // Qty
+            c.ConstantColumn(42);   // Rate
+            c.ConstantColumn(50);   // Gross Amount
+            c.ConstantColumn(44);   // Camp.Disc
+            c.ConstantColumn(42);   // Inv.Disc
+            c.ConstantColumn(50);   // Total Amt
+            c.ConstantColumn(52);   // ExchngeAmt
+            c.ConstantColumn(50);   // Net Paid
+            c.ConstantColumn(44);   // DUES
         });
     }
 }

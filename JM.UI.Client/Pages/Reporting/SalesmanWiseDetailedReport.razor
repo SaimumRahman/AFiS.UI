@@ -232,6 +232,7 @@
                                     <tr>
                                         <th>Invoice No</th>
                                         <th>Date</th>
+                                        <th>Booking Date</th>
                                         <th>Remarks</th>
                                         <th>Item Code</th>
                                         <th>Item Name</th>
@@ -256,6 +257,7 @@
                                             <tr class="@(first ? "first-line" : "")">
                                                 <td>@(first ? Dash(invoice.InvoiceNo) : "")</td>
                                                 <td class="muted">@(first ? invoice.SaleDate.ToString("dd-MMM-yy") : "")</td>
+                                                <td class="muted">@(first ? (invoice.BookingDate?.ToString("dd-MMM-yy") ?? "-") : "")</td>
                                                 <td>
                                                     @if (first)
                                                     {
@@ -283,7 +285,7 @@
                                         }
                                     }
                                     <tr class="sw-subtotal">
-                                        <td colspan="6" class="sw-label">SubTotal</td>
+                                        <td colspan="7" class="sw-label">SubTotal</td>
                                         <td></td>
                                         <td class="num">@Fmt(salesman.GrossTotal)</td>
                                         <td class="num">@Fmt(salesman.CampDiscTotal)</td>
@@ -304,7 +306,7 @@
                         <table class="sw-table">
                             <tbody>
                                 <tr class="sw-grand">
-                                    <td colspan="6" class="sw-label">GRAND TOTAL</td>
+                                    <td colspan="7" class="sw-label">GRAND TOTAL</td>
                                     <td></td>
                                     <td class="num">@Fmt(Salesmen.Sum(s => s.GrossTotal))</td>
                                     <td class="num">@Fmt(Salesmen.Sum(s => s.CampDiscTotal))</td>

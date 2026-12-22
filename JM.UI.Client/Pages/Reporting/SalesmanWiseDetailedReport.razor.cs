@@ -67,6 +67,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
     {
         public string InvoiceNo { get; set; } = string.Empty;
         public DateTime SaleDate { get; set; }
+        public DateTime? BookingDate { get; set; }
         public string Remarks { get; set; } = string.Empty;
         public decimal InvDisc { get; set; }
         public decimal TotalAmt { get; set; }
@@ -209,6 +210,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
                 {
                     InvoiceNo = row.InvoiceNo,
                     SaleDate = row.SaleDate,
+                    BookingDate = row.BookingDate,
                     Remarks = row.Remarks,
                     InvDisc = row.InvDisc,
                     TotalAmt = row.TotalAmt,
@@ -284,7 +286,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
             StateHasChanged();
 
             var sb = new StringBuilder();
-            sb.AppendLine("Salesman,Branch,Invoice No,Date,Remarks,Item Code,Item Name,Qty,UOM,Rate,Gross,Camp.Disc,Inv.Disc,Total Amt,Exchange,Net Paid,Dues");
+            sb.AppendLine("Salesman,Branch,Invoice No,Date,Booking Date,Remarks,Item Code,Item Name,Qty,UOM,Rate,Gross,Camp.Disc,Inv.Disc,Total Amt,Exchange,Net Paid,Dues");
 
             foreach (var salesman in Salesmen)
             {
@@ -297,6 +299,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
                           .Append(Csv(SelectedStoreName ?? string.Empty)).Append(',')
                           .Append(Csv(invoice.InvoiceNo)).Append(',')
                           .Append(invoice.SaleDate.ToString("dd-MMM-yyyy")).Append(',')
+                          .Append(invoice.BookingDate?.ToString("dd-MMM-yyyy") ?? string.Empty).Append(',')
                           .Append(Csv(invoice.Remarks)).Append(',')
                           .Append(Csv(line.ItemCode)).Append(',')
                           .Append(Csv(line.ItemName)).Append(',')
