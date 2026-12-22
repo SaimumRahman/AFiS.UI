@@ -208,7 +208,166 @@ public class ItemStatementPdfService
 
                 col.Item().PaddingVertical(4).LineHorizontal(0.5f).LineColor(GreyLighten2);
             }
+
+            AddSalesSection(col, statement);
+            AddBookingsSection(col, statement);
         });
+    }
+
+    private void AddSalesSection(ColumnDescriptor col, ItemStatementDTO statement)
+    {
+        var sales = statement.Sales ?? new List<ItemStatementSaleDTO>();
+        col.Item().PaddingTop(8).Text("SALES TRANSACTIONS (ALL BRANCHES)").Bold().FontSize(9.5f).FontColor(GreyDarken1);
+
+        col.Item().PaddingTop(2).Table(t =>
+        {
+            t.ColumnsDefinition(c =>
+            {
+                c.ConstantColumn(48);   // Date
+                c.ConstantColumn(68);   // Invoice No
+                c.ConstantColumn(52);   // Branch
+                c.ConstantColumn(66);   // Barcode
+                c.ConstantColumn(70);   // Customer
+                c.ConstantColumn(70);   // Salesman
+                c.ConstantColumn(34);   // Qty
+                c.ConstantColumn(32);   // UOM
+                c.ConstantColumn(44);   // Rate
+                c.ConstantColumn(42);   // Discount
+                c.ConstantColumn(52);   // Line Amount
+                c.RelativeColumn();     // Remarks
+            });
+
+            HeaderCell(t, "Date");
+            HeaderCell(t, "Invoice No");
+            HeaderCell(t, "Branch");
+            HeaderCell(t, "Barcode");
+            HeaderCell(t, "Customer");
+            HeaderCell(t, "Salesman");
+            HeaderCell(t, "Qty");
+            HeaderCell(t, "UOM");
+            HeaderCell(t, "Rate", right: true);
+            HeaderCell(t, "Disc", right: true);
+            HeaderCell(t, "Amount", right: true);
+            HeaderCell(t, "Remarks");
+
+            if (sales.Count == 0)
+            {
+                t.Cell().ColumnSpan(12).BorderBottom(0.3f).BorderColor(GreyMedium).Padding(2)
+                    .Text("No sales transactions found for this barcode in the selected period.").FontSize(BodyFont).FontColor(GreyDarken1);
+                return;
+            }
+
+            foreach (var s in sales)
+            {
+                TextCell(t, s.Date.ToString("dd-MMM-yy"));
+                TextCell(t, Dash(s.InvoiceNo));
+                TextCell(t, Dash(s.StoreName));
+                TextCell(t, Dash(s.Barcode));
+                TextCell(t, Dash(s.CustomerName));
+                TextCell(t, Dash(s.SalesmanName));
+                TextCell(t, FormatNum(s.Quantity));
+                TextCell(t, Dash(s.Uom));
+                TextCell(t, FormatAmount(s.Rate), right: true);
+                TextCell(t, FormatAmount(s.Discount), right: true);
+                TextCell(t, FormatAmount(s.LineAmount), right: true);
+                var remark = Dash(s.Remarks);
+                if (!string.IsNullOrWhiteSpace(s.BookingNo))
+                    remark += $" ({s.BookingNo}{(s.BookingDate.HasValue ? " " + s.BookingDate.Value.ToString("dd-MMM-yy") : "")})";
+                TextCell(t, remark);
+            }
+
+            t.Cell().ColumnSpan(9).Background(GreyLighten2).Border(0.5f).BorderColor(GreyMedium).Padding(2)
+                .AlignRight().Text("Sales Total").Bold().FontSize(TotalFont);
+            TextCell(t, FormatAmount(sales.Sum(s => s.Discount)), right: true, bold: true, shaded: true);
+            TextCell(t, FormatAmount(sales.Sum(s => s.LineAmount)), right: true, bold: true, shaded: true);
+            t.Cell().Background(GreyLighten2).Border(0.5f).BorderColor(GreyMedium).Padding(2).Text("");
+        });
+    }
+
+    private void AddBookingsSection(ColumnDescriptor col, ItemStatementDTO statement)
+    {
+        var bookings = statement.Bookings ?? new List<ItemStatementBookingDTO>();
+        col.Item().PaddingTop(8).Text("BOOKING TRANSACTIONS (ALL BRANCHES)").Bold().FontSize(9.5f).FontColor(GreyDarken1);
+
+        col.Item().PaddingTop(2).Table(t =>
+        {
+            t.ColumnsDefinition(c =>
+            {
+                c.ConstantColumn(48);   // Date
+                c.ConstantColumn(68);   // Booking No
+                c.ConstantColumn(52);   // Branch
+                c.ConstantColumn(66);   // Barcode
+                c.ConstantColumn(70);   // Customer
+                c.ConstantColumn(70);   // Salesman
+                c.ConstantColumn(34);   // Qty
+                c.ConstantColumn(32);   // UOM
+                c.ConstantColumn(44);   // Rate
+                c.ConstantColumn(42);   // Discount
+                c.ConstantColumn(52);   // Amount
+                c.ConstantColumn(48);   // Paid
+                c.ConstantColumn(48);   // Due
+                c.RelativeColumn();     // Status
+            });
+
+            HeaderCell(t, "Booking Date");
+            HeaderCell(t, "Booking No");
+            HeaderCell(t, "Branch");
+            HeaderCell(t, "Barcode");
+            HeaderCell(t, "Customer");
+            HeaderCell(t, "Salesman");
+            HeaderCell(t, "Qty");
+            HeaderCell(t, "UOM");
+            HeaderCell(t, "Rate", right: true);
+            HeaderCell(t, "Disc", right: true);
+            HeaderCell(t, "Amount", right: true);
+            HeaderCell(t, "Paid", right: true);
+            HeaderCell(t, "Due", right: true);
+            HeaderCell(t, "Status");
+
+            if (bookings.Count == 0)
+            {
+                t.Cell().ColumnSpan(14).BorderBottom(0.3f).BorderColor(GreyMedium).Padding(2)
+                    .Text("No booking transactions found for this barcode in the selected period.").FontSize(BodyFont).FontColor(GreyDarken1);
+                return;
+            }
+
+            foreach (var b in bookings)
+            {
+                TextCell(t, b.Date.ToString("dd-MMM-yy"));
+                TextCell(t, Dash(b.BookingNo));
+                TextCell(t, Dash(b.StoreName));
+                TextCell(t, Dash(b.Barcode));
+                TextCell(t, Dash(b.CustomerName));
+                TextCell(t, Dash(b.SalesmanName));
+                TextCell(t, FormatNum(b.Quantity));
+                TextCell(t, Dash(b.Uom));
+                TextCell(t, FormatAmount(b.Rate), right: true);
+                TextCell(t, FormatAmount(b.Discount), right: true);
+                TextCell(t, FormatAmount(b.LineAmount), right: true);
+                TextCell(t, FormatAmount(b.TotalPaid), right: true);
+                TextCell(t, FormatAmount(b.TotalDue), right: true);
+                TextCell(t, Dash(b.Status));
+            }
+
+            t.Cell().ColumnSpan(9).Background(GreyLighten2).Border(0.5f).BorderColor(GreyMedium).Padding(2)
+                .AlignRight().Text("Bookings Total").Bold().FontSize(TotalFont);
+            TextCell(t, FormatAmount(bookings.Sum(b => b.Discount)), right: true, bold: true, shaded: true);
+            TextCell(t, FormatAmount(bookings.Sum(b => b.LineAmount)), right: true, bold: true, shaded: true);
+            TextCell(t, FormatAmount(bookings.Sum(b => b.TotalPaid)), right: true, bold: true, shaded: true);
+            TextCell(t, FormatAmount(bookings.Sum(b => b.TotalDue)), right: true, bold: true, shaded: true);
+            t.Cell().Background(GreyLighten2).Border(0.5f).BorderColor(GreyMedium).Padding(2).Text("");
+        });
+    }
+
+    private static void TextCell(TableDescriptor table, string value, bool right = false, bool bold = false, bool shaded = false)
+    {
+        IContainer cell = table.Cell();
+        cell = shaded
+            ? cell.Background(GreyLighten2).Border(0.5f).BorderColor(GreyMedium).Padding(2)
+            : cell.BorderBottom(0.3f).BorderColor(GreyMedium).Padding(2);
+        if (right) cell = cell.AlignRight();
+        var txt = cell.Text(Dash(value)).FontSize(BodyFont);
+        if (bold) txt.Bold();
     }
 
     private void ComposeFooter(IContainer container, string printedBy)
@@ -265,4 +424,7 @@ public class ItemStatementPdfService
 
     private static string FormatNum(decimal value)
         => value.ToString("N2", CultureInfo.InvariantCulture);
+
+    private static string Dash(string? value)
+        => string.IsNullOrWhiteSpace(value) ? "-" : value;
 }

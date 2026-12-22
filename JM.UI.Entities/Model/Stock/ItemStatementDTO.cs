@@ -24,6 +24,8 @@ namespace JM.UI.Entities.Model.Stock
         public string PurchasedBy { get; set; } = string.Empty;
 
         public List<ItemStatementSizeDTO> Sizes { get; set; } = new();
+        public List<ItemStatementSaleDTO> Sales { get; set; } = new();
+        public List<ItemStatementBookingDTO> Bookings { get; set; } = new();
     }
 
     public class ItemStatementSizeDTO
@@ -47,5 +49,43 @@ namespace JM.UI.Entities.Model.Stock
         public int TransactionTypeID { get; set; }
         public Dictionary<string, decimal> BranchDelta { get; set; } = new();
         public decimal RunningTotal { get; set; }
+    }
+
+    public class ItemStatementSaleDTO
+    {
+        public DateTime Date { get; set; }
+        public string InvoiceNo { get; set; } = string.Empty;
+        public string StoreName { get; set; } = string.Empty;
+        public string Barcode { get; set; } = string.Empty;
+        public string ItemName { get; set; } = string.Empty;
+        public string CustomerName { get; set; } = string.Empty;
+        public string SalesmanName { get; set; } = string.Empty;
+        public decimal Quantity { get; set; }
+        public string Uom { get; set; } = string.Empty;
+        public decimal Rate { get; set; }
+        public decimal Discount { get; set; }
+        public decimal LineAmount { get; set; }
+        public string Remarks { get; set; } = string.Empty;
+        public string BookingNo { get; set; } = string.Empty;
+        public DateTime? BookingDate { get; set; }
+    }
+
+    public class ItemStatementBookingDTO
+    {
+        public DateTime Date { get; set; }
+        public string BookingNo { get; set; } = string.Empty;
+        public string StoreName { get; set; } = string.Empty;
+        public string Barcode { get; set; } = string.Empty;
+        public string ItemName { get; set; } = string.Empty;
+        public string CustomerName { get; set; } = string.Empty;
+        public string SalesmanName { get; set; } = string.Empty;
+        public decimal Quantity { get; set; }
+        public string Uom { get; set; } = string.Empty;
+        public decimal Rate { get; set; }
+        public decimal Discount { get; set; }
+        public decimal LineAmount { get; set; }
+        public decimal TotalPaid { get; set; }
+        public decimal TotalDue { get; set; }
+        public string Status { get; set; } = string.Empty;
     }
 }
