@@ -31,6 +31,7 @@ namespace JM.UI.Entities.Model.Reporting_D
     {
         public int PayTranId { get; set; }
         public int TransactionTypeId { get; set; }
+        public decimal Amount { get; set; }
     }
 
     public class SalesBookingEditRequestDTO

@@ -224,6 +224,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
                 { "Type", "Sale" },
                 { "Id", inv.SaleMasterId },
                 { "StoreId", inv.StoreId },
+                { "InvoiceTotal", inv.NetAmount - inv.ExchangeAmount },
                 { "SourceLines", inv.Lines },
                 { "SourcePayments", inv.Payments },
                 { "Employees", Employees },
@@ -247,6 +248,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
                 { "Type", "Booking" },
                 { "Id", bk.BookingMasterId },
                 { "StoreId", bk.StoreId },
+                { "InvoiceTotal", bk.TotalBill - bk.TotalDiscount },
                 { "SourceLines", bk.Lines },
                 { "SourcePayments", bk.Payments },
                 { "Employees", Employees },
@@ -269,7 +271,7 @@ public partial class SalesBookingReportComponent : PosComponentBase
     protected async Task OnStoreChanged()
     {
         SelectedSalesmanName = null;
-        await Task.WhenAll(LoadEmployees(), LoadServedByUsers());
+        await Task.WhenAll(LoadEmployees(), LoadServedByUsers(), LoadFinancialAccounts());
         StateHasChanged();
     }
 
