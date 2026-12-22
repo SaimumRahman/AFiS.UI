@@ -1678,7 +1678,15 @@ namespace JM.UI.Client.Pages.SalesPOS
         {
             try
             {
-                if (sale == null || sale.SaleDetails == null || sale.SaleDetails.Count == 0) return;
+                if (sale == null) return;
+
+                // Always print the PERSISTED document, never the in-memory cart copy:
+                // the automatic print after save and a reprint from any list then use
+                // the same data and produce the same invoice. If the reload fails the
+                // passed object is printed instead.
+                sale = await ReloadForPrintAsync(sale);
+
+                if (sale.SaleDetails == null || sale.SaleDetails.Count == 0) return;
 
                 // A sale loaded back from the API carries CreatedDate, not SalesDate;
                 // fall back to it so the printed invoice shows the sale date rather
@@ -1725,6 +1733,36 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
             {
                 notificationService.Notify(NotificationSeverity.Error, "Invoice Failed",
                     $"Failed to generate invoice: {ex.Message}", 4000);
+            }
+        }
+
+        /// <summary>
+        /// Re-reads the sale/booking from the API so every print point (automatic
+        /// after save, booking payment/delivery, list reprint) renders the same
+        /// persisted document. Falls back to the given object when the read fails.
+        /// </summary>
+        private async Task<SaleMasterDTO> ReloadForPrintAsync(SaleMasterDTO sale)
+        {
+            try
+            {
+                SaleMasterDTO? fresh = null;
+                if (sale.SaleMasterId > 0)
+                    fresh = await _serviceUnitOfWork.SaleService.GetSaleById(sale.SaleMasterId);
+
+                // A converted booking/draft may have soft-deleted its old SalesMaster
+                // row; the invoice number still resolves the live document.
+                if (fresh == null && !string.IsNullOrWhiteSpace(sale.InvoiceNo))
+                    fresh = await _serviceUnitOfWork.SaleService.GetSaleByInvoiceNo(sale.InvoiceNo);
+
+                if (fresh == null) return sale;
+
+                // Keep the document kind the caller already knows.
+                if (sale.IsBooking == true) fresh.IsBooking = true;
+                return fresh;
+            }
+            catch
+            {
+                return sale;
             }
         }
 

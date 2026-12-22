@@ -208,8 +208,13 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
     {
         var discount = sale.TotalDiscount;
         var exchange = sale.ExchangeAmount ?? 0;
-        var vat = sale.VatAmount ?? 0;
-        var netAmount = sale.NetAmount;
+        // VatAmount/NetAmount are UI-only (not persisted): a re-loaded document
+        // carries TotalVat/TotalBill/TotalDiscount instead. Derive them so a
+        // reprint and the automatic print show the same totals.
+        var vat = sale.VatAmount ?? sale.TotalVat ?? 0;
+        var netAmount = sale.NetAmount != 0
+            ? sale.NetAmount
+            : Math.Max(0, sale.TotalBill - sale.TotalDiscount - exchange);
         var paid = sale.PaidAmount ?? sale.PaymentTransactions?.Sum(p => p.PaidAmount ?? 0) ?? 0;
         var due = sale.DueAmount ?? Math.Max(0, netAmount - paid);
 
