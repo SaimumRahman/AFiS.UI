@@ -206,8 +206,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
 
     private static void ComposeTotals(ColumnDescriptor col, SaleMasterDTO sale, IReadOnlyDictionary<int, string>? paymentTypeNames = null)
     {
-        var discount = (sale.CampaignDiscount ?? 0) + (sale.MembershipDiscount ?? 0)
-                     + (sale.InvoiceDiscount ?? 0);
+        var discount = sale.TotalDiscount;
         var exchange = sale.ExchangeAmount ?? 0;
         var vat = sale.VatAmount ?? 0;
         var netAmount = sale.NetAmount;
@@ -270,7 +269,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
             else
                 name = $"Account #{p.TransactionTypeId}";
 
-            var refNo = string.IsNullOrWhiteSpace(p.TransactionNo) ? "" : $" ({p.TransactionNo})";
+            // Only the ledger name (e.g. "bKash-914") is printed, never the account number.
             // The API already sends the Bangladesh wall clock, so no ToLocalTime().
             var paidOnLocal = p.CreatedDate;
             col.Item().Row(row =>
@@ -278,7 +277,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
                 // Payment method on top, paid date/time underneath, amount right aligned.
                 row.RelativeItem().Column(c =>
                 {
-                    c.Item().Text($"{name}{refNo}").FontSize(9);
+                    c.Item().Text(name).FontSize(9);
                     if (paidOnLocal.HasValue && paidOnLocal.Value.Year > 1900)
                         c.Item().Text(paidOnLocal.Value.ToString("dd/MM/yyyy hh:mm tt"))
                             .FontSize(7.5f).FontColor(GreyMedium);
@@ -287,17 +286,9 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
             });
         }
 
-        // Cash tendered / change returned (only when recorded).
-        var tendered = sale.CashTendered ?? 0;
+        // Change returned (only when recorded). The cash tendered row is not
+        // printed: the payment breakdown already shows what was paid.
         var balance = sale.BalanceReturned ?? 0;
-        if (tendered > 0)
-        {
-            col.Item().Row(row =>
-            {
-                row.RelativeItem().Text("Cash Tendered").FontSize(9);
-                row.ConstantItem(66).AlignRight().Text($"{tendered:N2}").FontSize(9);
-            });
-        }
         if (balance > 0)
         {
             col.Item().Row(row =>

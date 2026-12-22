@@ -1685,9 +1685,10 @@ namespace JM.UI.Client.Pages.SalesPOS
                         .GetFinancialAccountsForDropdown(sale.StoreId);
                     foreach (var a in accounts ?? new List<FinancialAccountDropdownDTO>())
                     {
-                        var name = string.IsNullOrWhiteSpace(a.AccountNo)
-                            ? a.AccountName
-                            : $"{a.AccountName} \u00b7 {a.AccountNo}";
+                        // Only the GL ledger name (e.g. "bKash-914") - no account number.
+                        var name = !string.IsNullOrWhiteSpace(a.LedgerName)
+                            ? a.LedgerName
+                            : a.AccountName;
                         paymentTypeNames[a.Id] = name;
                     }
                 }

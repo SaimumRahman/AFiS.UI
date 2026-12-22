@@ -26,5 +26,8 @@ namespace JM.UI.Entities.Model.FinancialAccounts
 
         /// <summary>GL ledger account code payments on this account post to.</summary>
         public string LedgerCode { get; set; } = string.Empty;
+
+        /// <summary>Name of the GL ledger account (e.g. "bKash-914"), resolved from LedgerCode.</summary>
+        public string LedgerName { get; set; } = string.Empty;
     }
 }
