@@ -239,7 +239,8 @@
                                         <th>Qty</th>
                                         <th class="num">Rate</th>
                                         <th class="num">Gross</th>
-                                        <th class="num">Camp.Disc</th>
+                                        <th class="num">Disc.</th>
+                                        <th class="num">Net</th>
                                         <th class="num">Inv.Disc</th>
                                         <th class="num">Total Amt</th>
                                         <th class="num">ExchngeAmt</th>
@@ -275,7 +276,8 @@
                                                 <td>@QtyDisplay(line.Quantity, line.Uom)</td>
                                                 <td class="num">@Fmt(line.Rate)</td>
                                                 <td class="num">@Fmt(line.GrossAmount)</td>
-                                                <td class="num">@Fmt(line.CampDisc)</td>
+                                                <td class="num">@Fmt(line.LineDisc)</td>
+                                                <td class="num">@Fmt(line.LineNet)</td>
                                                 <td class="num">@(first ? Fmt(invoice.InvDisc) : "-")</td>
                                                 <td class="num">@(first ? Fmt(invoice.TotalAmt) : "-")</td>
                                                 <td class="num">@(first ? ExchangeFmt(invoice.ExchangeAmt) : "-")</td>
@@ -288,7 +290,8 @@
                                         <td colspan="7" class="sw-label">SubTotal</td>
                                         <td></td>
                                         <td class="num">@Fmt(salesman.GrossTotal)</td>
-                                        <td class="num">@Fmt(salesman.CampDiscTotal)</td>
+                                        <td class="num">@Fmt(salesman.LineDiscTotal)</td>
+                                        <td class="num">@Fmt(salesman.LineNetTotal)</td>
                                         <td class="num">@Fmt(salesman.InvDiscTotal)</td>
                                         <td class="num">@Fmt(salesman.TotalAmtTotal)</td>
                                         <td class="num">@ExchangeFmt(salesman.ExchangeTotal)</td>
@@ -309,7 +312,8 @@
                                     <td colspan="7" class="sw-label">GRAND TOTAL</td>
                                     <td></td>
                                     <td class="num">@Fmt(Salesmen.Sum(s => s.GrossTotal))</td>
-                                    <td class="num">@Fmt(Salesmen.Sum(s => s.CampDiscTotal))</td>
+                                    <td class="num">@Fmt(Salesmen.Sum(s => s.LineDiscTotal))</td>
+                                    <td class="num">@Fmt(Salesmen.Sum(s => s.LineNetTotal))</td>
                                     <td class="num">@Fmt(Salesmen.Sum(s => s.InvDiscTotal))</td>
                                     <td class="num">@Fmt(Salesmen.Sum(s => s.TotalAmtTotal))</td>
                                     <td class="num">@ExchangeFmt(Salesmen.Sum(s => s.ExchangeTotal))</td>

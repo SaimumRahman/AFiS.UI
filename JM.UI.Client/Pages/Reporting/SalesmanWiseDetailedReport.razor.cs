@@ -60,7 +60,8 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
         public string Uom { get; set; } = string.Empty;
         public decimal Rate { get; set; }
         public decimal GrossAmount { get; set; }
-        public decimal CampDisc { get; set; }
+        public decimal LineDisc { get; set; }
+        public decimal LineNet { get; set; }
     }
 
     protected class Invoice
@@ -83,7 +84,8 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
         public List<Invoice> Invoices { get; set; } = new();
 
         public decimal GrossTotal => Invoices.Sum(i => i.Lines.Sum(l => l.GrossAmount));
-        public decimal CampDiscTotal => Invoices.Sum(i => i.Lines.Sum(l => l.CampDisc));
+        public decimal LineDiscTotal => Invoices.Sum(i => i.Lines.Sum(l => l.LineDisc));
+        public decimal LineNetTotal => Invoices.Sum(i => i.Lines.Sum(l => l.LineNet));
         public decimal InvDiscTotal => Invoices.Sum(i => i.InvDisc);
         public decimal TotalAmtTotal => Invoices.Sum(i => i.TotalAmt);
         public decimal ExchangeTotal => Invoices.Sum(i => i.ExchangeAmt);
@@ -228,7 +230,8 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
                 Uom = row.Uom,
                 Rate = row.Rate,
                 GrossAmount = row.GrossAmount,
-                CampDisc = row.CampDisc
+                LineDisc = row.LineDisc,
+                LineNet = row.LineNet
             });
         }
 
@@ -286,7 +289,7 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
             StateHasChanged();
 
             var sb = new StringBuilder();
-            sb.AppendLine("Salesman,Branch,Invoice No,Date,Booking Date,Remarks,Item Code,Item Name,Qty,UOM,Rate,Gross,Camp.Disc,Inv.Disc,Total Amt,Exchange,Net Paid,Dues");
+            sb.AppendLine("Salesman,Branch,Invoice No,Date,Booking Date,Remarks,Item Code,Item Name,Qty,UOM,Rate,Gross,Line Disc,Net,Inv.Disc,Total Amt,Exchange,Net Paid,Dues");
 
             foreach (var salesman in Salesmen)
             {
@@ -307,7 +310,8 @@ public partial class SalesmanWiseDetailedReportComponent : PosComponentBase
                           .Append(Csv(line.Uom)).Append(',')
                           .Append(line.Rate.ToString("0.00")).Append(',')
                           .Append(line.GrossAmount.ToString("0.00")).Append(',')
-                          .Append(line.CampDisc.ToString("0.00")).Append(',');
+                          .Append(line.LineDisc.ToString("0.00")).Append(',')
+                          .Append(line.LineNet.ToString("0.00")).Append(',');
 
                         // Invoice-level amounts are written once, on the invoice's first line.
                         if (first)

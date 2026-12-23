@@ -18,7 +18,10 @@ namespace JM.UI.Entities.Model.Reporting_D
         public string Uom { get; set; } = string.Empty;
         public decimal Rate { get; set; }
         public decimal GrossAmount { get; set; }
-        public decimal CampDisc { get; set; }
+        /// <summary>Real discount money on this line (campaign/product or allocated invoice share).</summary>
+        public decimal LineDisc { get; set; }
+        /// <summary>GrossAmount - LineDisc.</summary>
+        public decimal LineNet { get; set; }
         public decimal InvDisc { get; set; }
         public decimal TotalAmt { get; set; }
         public decimal ExchangeAmt { get; set; }
