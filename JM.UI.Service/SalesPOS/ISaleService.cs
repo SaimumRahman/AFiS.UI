@@ -41,5 +41,7 @@ namespace JM.UI.Service.SalesPOS
         Task<ReturnPinVerificationResultDTO> VerifyReturnPin(VerifyReturnPinRequestDTO request);
         Task<ReturnPinVerificationResultDTO> ManagerOverrideReturn(ManagerOverrideRequestDTO request);
         Task<string?> GetReturnPin(int saleMasterId);
+        Task<ReturnPinInfoDTO?> GetReturnPinInfo(int saleMasterId);
+        Task<ReturnPinResetResultDTO> ResetReturnPin(ResetReturnPinRequestDTO request);
     }
 }

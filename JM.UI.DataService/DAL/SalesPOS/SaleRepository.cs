@@ -633,6 +633,43 @@ namespace JM.UI.DataService.DAL.SalesPOS
                 return null;
             }
         }
+
+        public async Task<ReturnPinInfoDTO?> GetReturnPinInfo(int saleMasterId)
+        {
+            try
+            {
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.GetAsync($"api/SalePOS/return-pin-info/{saleMasterId}");
+                if (!response.IsSuccessStatusCode)
+                    return null;
+
+                return await response.Content.ReadFromJsonAsync<ReturnPinInfoDTO>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching return PIN info for sale {SaleMasterId}", saleMasterId);
+                return null;
+            }
+        }
+
+        public async Task<ReturnPinResetResultDTO> ResetReturnPin(ResetReturnPinRequestDTO request)
+        {
+            try
+            {
+                var httpClient = GetAuthenticatedClient("MainApi");
+                var response = await httpClient.PostAsJsonAsync("api/SalePOS/reset-return-pin", request);
+                if (!response.IsSuccessStatusCode)
+                    return new ReturnPinResetResultDTO { Success = false, Message = "Failed to reset the PIN." };
+
+                return await response.Content.ReadFromJsonAsync<ReturnPinResetResultDTO>()
+                       ?? new ReturnPinResetResultDTO { Success = false, Message = "Failed to reset the PIN." };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error resetting return PIN for sale {SaleMasterId}", request.SaleMasterId);
+                return new ReturnPinResetResultDTO { Success = false, Message = "Failed to reset the PIN." };
+            }
+        }
     }
 
     internal class InvoiceNoResponse

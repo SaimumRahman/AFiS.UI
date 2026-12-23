@@ -1,0 +1,246 @@
+@using JM.UI.Entities.Model.SalesPOS
+@using JM.UI.Service.UnitOfWork
+@using Radzen
+@using Radzen.Blazor
+@inject IServiceUnitOfWork ServiceUnitOfWork
+@inject NotificationService NotificationService
+
+<style>
+    .pin-panel {
+        border: 1px solid var(--af-border, #e7e3e1);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--af-menu, #fafafa);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 4px;
+    }
+
+    .pin-panel-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--af-primary, #1d4ed8);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .pin-value {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: .35em;
+        color: var(--af-text, #1f1b1c);
+        padding: 2px 0;
+    }
+
+    .pin-meta {
+        font-size: 0.76rem;
+        color: var(--af-text-2, #555);
+    }
+
+    .pin-expired {
+        font-size: 0.8rem;
+        color: #b71c1c;
+        background: #fdecea;
+        border: 1px solid #f5c2c7;
+        border-radius: 6px;
+        padding: 6px 8px;
+    }
+
+    .pin-error {
+        color: #c62828;
+        font-size: 0.76rem;
+    }
+
+    .pin-reset-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border-top: 1px dashed var(--af-border, #ddd);
+        padding-top: 8px;
+    }
+
+    .pin-reset-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+    }
+</style>
+
+<div class="pin-panel" data-testid="invoice-pin-panel">
+    <div class="pin-panel-title">
+        <RadzenIcon Icon="pin" /> Return / Exchange PIN
+    </div>
+
+    @if (_loading)
+    {
+        <div class="pin-meta">Loading PIN details…</div>
+    }
+    else if (_info != null && _info.Allowed)
+    {
+        @if (_info.HasPin && _info.IsValid)
+        {
+            <div class="pin-value" data-testid="invoice-pin-value">@_info.Pin</div>
+            <div class="pin-meta">
+                Created by <b>@Dash(_info.GeneratedByName)</b> on <b>@Fmt(_info.GeneratedAt)</b>
+            </div>
+            @if (_info.IsReset && _info.ResetAt.HasValue)
+            {
+                <div class="pin-meta">
+                    Reset by <b>@Dash(_info.ResetByName)</b> on <b>@Fmt(_info.ResetAt)</b>
+                </div>
+            }
+            <div class="pin-meta" data-testid="invoice-pin-expiry">
+                Valid until: <b>@Fmt(_info.ExpiresAt)</b>
+            </div>
+        }
+        else if (_info.HasPin)
+        {
+            <div class="pin-expired" data-testid="invoice-pin-expired">
+                PIN expired on <b>@Fmt(_info.ExpiresAt)</b>. Please contact system administrator to reset it.
+            </div>
+            <div class="pin-meta">
+                Created by <b>@Dash(_info.GeneratedByName)</b> on <b>@Fmt(_info.GeneratedAt)</b>
+            </div>
+        }
+        else
+        {
+            <div class="pin-meta">No Return/Exchange PIN exists for this invoice yet.</div>
+        }
+
+        @if (!_showReset)
+        {
+            <div class="pin-reset-actions">
+                <RadzenButton Icon="lock_reset" Text="Reset PIN" ButtonStyle="ButtonStyle.Warning"
+                              Size="ButtonSize.Small" Click="@OpenReset" />
+            </div>
+        }
+        else
+        {
+            <div class="pin-reset-row">
+                <label style="font-size:0.76rem;font-weight:600;">New 6-digit PIN</label>
+                <RadzenPassword @bind-Value="_newPin" MaxLength="6" Placeholder="Enter new 6-digit PIN"
+                                Style="width: 180px;" @onkeydown="@OnPinKeyDown" data-testid="invoice-pin-reset-input" />
+                @if (!string.IsNullOrEmpty(_resetError))
+                {
+                    <div class="pin-error">@_resetError</div>
+                }
+                <div class="pin-reset-actions">
+                    <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                  Click="@CancelReset" />
+                    <RadzenButton Text="Reset PIN" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small"
+                                  Disabled="@(!IsSixDigits)" IsBusy="@_saving" Click="@SaveResetAsync" />
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int SaleMasterId { get; set; }
+
+    private ReturnPinInfoDTO? _info;
+    private bool _loading = true;
+    private bool _showReset;
+    private bool _saving;
+    private string _newPin = "";
+    private string? _resetError;
+
+    private bool IsSixDigits => _newPin.Length == 6 && _newPin.All(char.IsDigit);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _info = await ServiceUnitOfWork.SaleService.GetReturnPinInfo(SaleMasterId);
+        }
+        catch
+        {
+            _info = null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OpenReset()
+    {
+        _showReset = true;
+        _newPin = "";
+        _resetError = null;
+    }
+
+    private void CancelReset()
+    {
+        _showReset = false;
+        _newPin = "";
+        _resetError = null;
+    }
+
+    private async Task OnPinKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && IsSixDigits)
+            await SaveResetAsync();
+    }
+
+    private async Task SaveResetAsync()
+    {
+        _resetError = null;
+        if (!IsSixDigits)
+        {
+            _resetError = "PIN must be exactly 6 digits.";
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            var res = await ServiceUnitOfWork.SaleService.ResetReturnPin(new ResetReturnPinRequestDTO
+            {
+                SaleMasterId = SaleMasterId,
+                InvoiceNo = "",
+                NewPin = _newPin,
+                Terminal = "WEB"
+            });
+
+            if (res.Success)
+            {
+                _info = res.Info ?? _info;
+                _showReset = false;
+                _newPin = "";
+                NotificationService.Notify(NotificationSeverity.Success, "PIN Reset",
+                    string.IsNullOrWhiteSpace(res.Message)
+                        ? "Return/Exchange PIN has been reset. It is valid for 24 hours."
+                        : res.Message);
+            }
+            else
+            {
+                _resetError = string.IsNullOrWhiteSpace(res.Message) ? "Failed to reset the PIN." : res.Message;
+            }
+        }
+        catch
+        {
+            _resetError = "Failed to reset the PIN.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private static string Fmt(DateTime? value) =>
+        value.HasValue ? value.Value.ToString("dd-MMM-yyyy hh:mm tt") : "-";
+
+    private static string Dash(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
+}

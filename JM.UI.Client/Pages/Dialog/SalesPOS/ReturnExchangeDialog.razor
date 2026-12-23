@@ -151,6 +151,8 @@
     protected string? PinError { get; set; }
     protected string? OverrideError { get; set; }
     protected string? VerificationToken { get; set; }
+    /// <summary>True when the verified PIN was a still-valid admin reset (extends the exchange window).</summary>
+    protected bool AllowOutsideWindow { get; set; }
     protected bool IsVerifying { get; set; }
     protected bool ShowOverride { get; set; }
     protected bool IsOverriding { get; set; }
@@ -217,8 +219,25 @@
 
             if (res.Success && !string.IsNullOrWhiteSpace(res.Token))
             {
+                AllowOutsideWindow = res.AllowOutsideWindow;
                 VerificationToken = res.Token;
                 await SearchInvoice();
+            }
+            else if (res.Expired)
+            {
+                // The PIN matched but is past its validity window - tell the cashier
+                // to send the customer to a system administrator (PIN reset).
+                PinError = null;
+                IsVerifying = false;
+                await DialogService.OpenAsync<PinExpiredDialog>("PIN Expired",
+                    new Dictionary<string, object>
+                    {
+                        { nameof(PinExpiredDialog.Message),
+                          string.IsNullOrWhiteSpace(res.Message)
+                              ? "Your PIN has expired. Please contact system administrator."
+                              : res.Message }
+                    },
+                    new DialogOptions { Width = "420px", ShowClose = true });
             }
             else
             {
@@ -260,6 +279,7 @@
 
             if (res.Success && !string.IsNullOrWhiteSpace(res.Token))
             {
+                AllowOutsideWindow = false;
                 VerificationToken = res.Token;
                 ShowOverride = false;
                 await SearchInvoice();
@@ -334,6 +354,9 @@
     protected async Task CheckExchangeWindow()
     {
         ExchangeBlockReason = null;
+        // A reset PIN is valid 24 hours and extends the exchange window for this return.
+        if (AllowOutsideWindow)
+            return;
         try
         {
             if (OriginalSale?.StoreId is not int storeId || storeId <= 0)
@@ -414,6 +437,7 @@
         InvoiceSearch = "";
         PinInput = "";
         VerificationToken = null;
+        AllowOutsideWindow = false;
         PinError = null;
         OverrideError = null;
         OverrideUsername = "";

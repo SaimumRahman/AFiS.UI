@@ -41,5 +41,11 @@ namespace JM.UI.DataService.DAL.SalesPOS
 
         /// <summary>Authorized PIN reprint (null when not permitted or no PIN).</summary>
         Task<string?> GetReturnPin(int saleMasterId);
+
+        /// <summary>PIN details for the Invoice Slip Preview (RESET_PIN permission).</summary>
+        Task<ReturnPinInfoDTO?> GetReturnPinInfo(int saleMasterId);
+
+        /// <summary>Overwrites the PIN with a new 6-digit value valid for 24 hours.</summary>
+        Task<ReturnPinResetResultDTO> ResetReturnPin(ResetReturnPinRequestDTO request);
     }
 }

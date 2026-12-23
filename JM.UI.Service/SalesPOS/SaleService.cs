@@ -258,5 +258,11 @@ namespace JM.UI.Service.SalesPOS
 
         public async Task<string?> GetReturnPin(int saleMasterId)
             => await _repositoryUnitOfWork.SaleRepository.GetReturnPin(saleMasterId);
+
+        public async Task<ReturnPinInfoDTO?> GetReturnPinInfo(int saleMasterId)
+            => await _repositoryUnitOfWork.SaleRepository.GetReturnPinInfo(saleMasterId);
+
+        public async Task<ReturnPinResetResultDTO> ResetReturnPin(ResetReturnPinRequestDTO request)
+            => await _repositoryUnitOfWork.SaleRepository.ResetReturnPin(request);
     }
 }

@@ -184,6 +184,14 @@
                             </Template>
                         </RadzenDataGridColumn>
 
+                        <!-- Reset PIN Permission (view + overwrite the PIN on CustomerSalesReport) -->
+                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Reset PIN" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
+                            <Template Context="route">
+                                <RadzenCheckBox @bind-Value="@route.CanResetPin"
+                                                Name="@($"resetpin_{route.RouteId}")" />
+                            </Template>
+                        </RadzenDataGridColumn>
+
                         <!-- Permission Summary -->
                         <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Permissions" Width="180px" Sortable="false" Filterable="false">
                             <Template Context="route">
@@ -212,7 +220,11 @@
                                     {
                                         <RadzenBadge BadgeStyle="BadgeStyle.Light" Text="Reprint PIN" Style="font-size: 0.7rem;" />
                                     }
-                                    @if (!route.CanView && !route.CanCreate && !route.CanEdit && !route.CanDelete && !route.CanOverride && !route.CanReprintPin)
+                                    @if (route.CanResetPin)
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Reset PIN" Style="font-size: 0.7rem;" />
+                                    }
+                                    @if (!route.CanView && !route.CanCreate && !route.CanEdit && !route.CanDelete && !route.CanOverride && !route.CanReprintPin && !route.CanResetPin)
                                     {
                                         <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-tertiary);">
                                             None

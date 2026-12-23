@@ -1,4 +1,5 @@
 @using System.Linq
+@using JM.UI.Client.Services
 @using JM.UI.Entities.Model.Reporting_D
 @using JM.UI.Service.Reports
 @inject DialogService DialogService
@@ -130,6 +131,10 @@
     <div class="csr-receipt-row">
         <span>Due:</span><b>৳@Invoice.Due.ToString("N2")</b>
     </div>
+
+    <ActionAuthorize Action="@PermissionActions.ResetPin" Route="/CustomerSalesReport">
+        <InvoicePinPanel SaleMasterId="@Invoice.SaleMasterId" />
+    </ActionAuthorize>
 
     <div class="csr-receipt-foot">Thank you for shopping with Asia Fashion</div>
 

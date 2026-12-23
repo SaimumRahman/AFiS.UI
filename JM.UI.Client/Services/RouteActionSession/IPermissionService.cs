@@ -13,6 +13,8 @@ namespace JM.UI.Client.Services
         public const string Override = "OVERRIDE";
         /// <summary>Reprint an invoice including its Return/Exchange PIN.</summary>
         public const string ReprintPin = "REPRINT_PIN";
+        /// <summary>View and reset an invoice Return/Exchange PIN (Customer-wise Sales Report).</summary>
+        public const string ResetPin = "RESET_PIN";
     }
 
     public interface IPermissionService

@@ -87,7 +87,8 @@ namespace JM.UI.Client.Pages.Permission
                     CanEdit = rp.HasEditPermission,
                     CanDelete = rp.HasDeletePermission,
                     CanOverride = rp.HasOverridePermission,
-                    CanReprintPin = rp.HasReprintPinPermission
+                    CanReprintPin = rp.HasReprintPinPermission,
+                    CanResetPin = rp.HasResetPinPermission
                 }).ToList();
 
                 StateHasChanged();
@@ -112,6 +113,7 @@ namespace JM.UI.Client.Pages.Permission
                 route.CanDelete = true;
                 route.CanOverride = true;
                 route.CanReprintPin = true;
+                route.CanResetPin = true;
             }
             StateHasChanged();
         }
@@ -126,6 +128,7 @@ namespace JM.UI.Client.Pages.Permission
                 route.CanDelete = false;
                 route.CanOverride = false;
                 route.CanReprintPin = false;
+                route.CanResetPin = false;
             }
             StateHasChanged();
         }
@@ -138,7 +141,8 @@ namespace JM.UI.Client.Pages.Permission
                 (r.CanEdit ? 1 : 0) +
                 (r.CanDelete ? 1 : 0) +
                 (r.CanOverride ? 1 : 0) +
-                (r.CanReprintPin ? 1 : 0)
+                (r.CanReprintPin ? 1 : 0) +
+                (r.CanResetPin ? 1 : 0)
             );
         }
 
@@ -162,6 +166,7 @@ namespace JM.UI.Client.Pages.Permission
                 var deleteActionId = actions.FirstOrDefault(a => a.ActionKey == "DELETE")?.ActionId ?? 0;
                 var overrideActionId = actions.FirstOrDefault(a => a.ActionKey == "OVERRIDE")?.ActionId ?? 0;
                 var reprintPinActionId = actions.FirstOrDefault(a => a.ActionKey == "REPRINT_PIN")?.ActionId ?? 0;
+                var resetPinActionId = actions.FirstOrDefault(a => a.ActionKey == "RESET_PIN")?.ActionId ?? 0;
 
                 // Build list of permissions to save
                 var permissionsToSave = new List<GroupActionPermissionDTO>();
@@ -220,6 +225,15 @@ namespace JM.UI.Client.Pages.Permission
                             GroupId = SelectedGroupId,
                             RouteId = route.RouteId,
                             ActionId = reprintPinActionId
+                        });
+                    }
+                    if (route.CanResetPin && resetPinActionId > 0)
+                    {
+                        permissionsToSave.Add(new GroupActionPermissionDTO
+                        {
+                            GroupId = SelectedGroupId,
+                            RouteId = route.RouteId,
+                            ActionId = resetPinActionId
                         });
                     }
                 }
