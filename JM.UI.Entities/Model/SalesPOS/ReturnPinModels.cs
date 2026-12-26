@@ -46,12 +46,11 @@ namespace JM.UI.Entities.Model.SalesPOS
         public string Pin { get; set; } = "";
     }
 
-    /// <summary>Admin request to overwrite an invoice PIN (valid for 24 hours).</summary>
+    /// <summary>Admin request to reset an invoice PIN (system generates a new 6-digit PIN valid for 24 hours).</summary>
     public class ResetReturnPinRequestDTO
     {
         public int SaleMasterId { get; set; }
         public string InvoiceNo { get; set; } = "";
-        public string NewPin { get; set; } = "";
         public int? StoreId { get; set; }
         public string? Terminal { get; set; }
     }

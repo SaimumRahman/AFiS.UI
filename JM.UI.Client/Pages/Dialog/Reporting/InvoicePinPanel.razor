@@ -1,4 +1,4 @@
-@using JM.UI.Entities.Model.SalesPOS
+﻿@using JM.UI.Entities.Model.SalesPOS
 @using JM.UI.Service.UnitOfWork
 @using Radzen
 @using Radzen.Blazor
@@ -116,15 +116,15 @@
         {
             <div class="pin-reset-actions">
                 <RadzenButton Icon="lock_reset" Text="Reset PIN" ButtonStyle="ButtonStyle.Warning"
-                              Size="ButtonSize.Small" Click="@OpenReset" />
+                              Size="ButtonSize.Small" Click="@OpenReset" data-testid="invoice-pin-reset-open" />
             </div>
         }
         else
         {
             <div class="pin-reset-row">
-                <label style="font-size:0.76rem;font-weight:600;">New 6-digit PIN</label>
-                <RadzenPassword @bind-Value="_newPin" MaxLength="6" Placeholder="Enter new 6-digit PIN"
-                                Style="width: 180px;" @onkeydown="@OnPinKeyDown" data-testid="invoice-pin-reset-input" />
+                <div class="pin-meta" style="color:var(--af-text,#333);">
+                    A new 6-digit PIN will be generated and shown here. It will be valid for 24 hours.
+                </div>
                 @if (!string.IsNullOrEmpty(_resetError))
                 {
                     <div class="pin-error">@_resetError</div>
@@ -132,8 +132,9 @@
                 <div class="pin-reset-actions">
                     <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                   Click="@CancelReset" />
-                    <RadzenButton Text="Reset PIN" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small"
-                                  Disabled="@(!IsSixDigits)" IsBusy="@_saving" Click="@SaveResetAsync" />
+                    <RadzenButton Text="Generate New PIN" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small"
+                                  Disabled="@_saving" IsBusy="@_saving" Click="@SaveResetAsync"
+                                  data-testid="invoice-pin-reset-confirm" />
                 </div>
             </div>
         }
@@ -147,10 +148,7 @@
     private bool _loading = true;
     private bool _showReset;
     private bool _saving;
-    private string _newPin = "";
     private string? _resetError;
-
-    private bool IsSixDigits => _newPin.Length == 6 && _newPin.All(char.IsDigit);
 
     protected override async Task OnInitializedAsync()
     {
@@ -177,32 +175,18 @@
     private void OpenReset()
     {
         _showReset = true;
-        _newPin = "";
         _resetError = null;
     }
 
     private void CancelReset()
     {
         _showReset = false;
-        _newPin = "";
         _resetError = null;
-    }
-
-    private async Task OnPinKeyDown(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter" && IsSixDigits)
-            await SaveResetAsync();
     }
 
     private async Task SaveResetAsync()
     {
         _resetError = null;
-        if (!IsSixDigits)
-        {
-            _resetError = "PIN must be exactly 6 digits.";
-            return;
-        }
-
         _saving = true;
         try
         {
@@ -210,7 +194,6 @@
             {
                 SaleMasterId = SaleMasterId,
                 InvoiceNo = "",
-                NewPin = _newPin,
                 Terminal = "WEB"
             });
 
@@ -218,7 +201,6 @@
             {
                 _info = res.Info ?? _info;
                 _showReset = false;
-                _newPin = "";
                 NotificationService.Notify(NotificationSeverity.Success, "PIN Reset",
                     string.IsNullOrWhiteSpace(res.Message)
                         ? "Return/Exchange PIN has been reset. It is valid for 24 hours."
