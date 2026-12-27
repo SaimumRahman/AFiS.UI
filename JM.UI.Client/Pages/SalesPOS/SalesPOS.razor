@@ -465,7 +465,7 @@
                                     </RadzenDataGridColumn>
                                     <RadzenDataGridColumn TItem="SaleDetailDTO" Title="Price" Width="80">
                                         <Template Context="item">
-                                            <RadzenNumeric @bind-Value="item.UnitPrice" Min="@item.BaseUnitPrice" Max="999999" Step="0.01" Style="width:70px" Change="@((decimal v) => UpdateCartItemPrice(item, v))" />
+                                            <RadzenNumeric @bind-Value="item.UnitPrice" Min="@(IsBhuiyaHeadOfficePriceAccess && IsHeadOfficeStore(item.StoreId ?? 0) && item.AvgPurchasePrice > 0 ? item.AvgPurchasePrice : item.BaseUnitPrice)" Max="999999" Step="0.01" Style="width:70px" Change="@((decimal v) => UpdateCartItemPrice(item, v))" />
                                         </Template>
                                     </RadzenDataGridColumn>
                                      <RadzenDataGridColumn TItem="SaleDetailDTO" Title="Disc" Width="70">

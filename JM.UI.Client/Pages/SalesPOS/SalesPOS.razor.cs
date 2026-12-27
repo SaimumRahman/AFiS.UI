@@ -281,6 +281,25 @@ namespace JM.UI.Client.Pages.SalesPOS
                 Console.WriteLine($"[DEBUG] LoadInvoiceDiscountLimit failed: {ex.Message}");
             }
         }
+
+        // Privilege gate for the "average purchase price" POS feature: only the
+        // specific user 'bhuiya' and only while selling from the Head Office
+        // branch (store name contains "Head Office" or code WH/HO).
+        protected bool IsBhuiyaHeadOfficePriceAccess =>
+            string.Equals(CurrentUserName, "bhuiya", StringComparison.OrdinalIgnoreCase)
+            && Sale.StoreId.HasValue
+            && IsHeadOfficeStore(Sale.StoreId.Value);
+
+        protected bool IsHeadOfficeStore(int storeId)
+        {
+            var store = Stores.FirstOrDefault(s => s.Id == storeId);
+            if (store == null) return false;
+            var name = store.Name ?? string.Empty;
+            var code = store.Code ?? string.Empty;
+            return name.Contains("Head Office", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(code, "WH", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(code, "HO", StringComparison.OrdinalIgnoreCase);
+        }
         private async Task<int> GetLocalStorageInt(string key)
         {
             try
@@ -774,11 +793,18 @@ namespace JM.UI.Client.Pages.SalesPOS
             if (RejectDifferentBranch(product))
                 return;
 
+            var showAvg = IsBhuiyaHeadOfficePriceAccess && IsHeadOfficeStore(product.StoreId ?? 0);
+            var priceFloor = showAvg && (product.AvgPurchasePrice > 0)
+                ? product.AvgPurchasePrice
+                : product.UnitPrice;
+
             var result = await dialogService.OpenAsync<ItemQuantityDialog>("Item Quantity",
                 new Dictionary<string, object>
                 {
                     { "Product", product },
-                    { "ExistingQty", ExistingCartQty(product) }
+                    { "ExistingQty", ExistingCartQty(product) },
+                    { "ShowAvgPurchasePrice", showAvg },
+                    { "PriceFloor", priceFloor }
                 },
                 new DialogOptions { Width = "420px", AutoFocusFirstElement = false });
 
@@ -872,11 +898,15 @@ namespace JM.UI.Client.Pages.SalesPOS
             // in which case the cart shows 0.
             var vat = await _serviceUnitOfWork.SaleService.GetItemVat(product.ItemId) ?? 0m;
 
+            var privileged = IsBhuiyaHeadOfficePriceAccess && IsHeadOfficeStore(product.StoreId ?? 0) && (product.AvgPurchasePrice > 0);
+
             if (existing != null)
             {
                 existing.Qty += qty;
                 existing.Vat = vat;
-                if (unitPrice.HasValue && unitPrice.Value > existing.BaseUnitPrice)
+                if (unitPrice.HasValue && (
+                        (privileged && unitPrice.Value >= product.AvgPurchasePrice) ||
+                        (unitPrice.Value > existing.BaseUnitPrice)))
                     existing.UnitPrice = unitPrice.Value;
                 existing.TotalAmount = CalculateLineTotal(existing);
             }
@@ -884,7 +914,9 @@ namespace JM.UI.Client.Pages.SalesPOS
             {
                 var detail = SaleDetailDTO.FromProductSearch(product, qty);
                 detail.Vat = vat;
-                if (unitPrice.HasValue && unitPrice.Value > detail.BaseUnitPrice)
+                if (unitPrice.HasValue && (
+                        (privileged && unitPrice.Value >= product.AvgPurchasePrice) ||
+                        (unitPrice.Value > detail.BaseUnitPrice)))
                 {
                     detail.UnitPrice = unitPrice.Value;
                 }
@@ -992,11 +1024,13 @@ namespace JM.UI.Client.Pages.SalesPOS
         // originally loaded price (BaseUnitPrice).
         protected void UpdateCartItemPrice(SaleDetailDTO item, decimal newPrice)
         {
-            if (newPrice < item.BaseUnitPrice)
+            var privileged = IsBhuiyaHeadOfficePriceAccess && IsHeadOfficeStore(item.StoreId ?? 0) && (item.AvgPurchasePrice > 0);
+            var floor = privileged ? item.AvgPurchasePrice : item.BaseUnitPrice;
+            if (newPrice < floor)
             {
                 notificationService.Notify(NotificationSeverity.Warning, "Price Restriction",
-                    $"Sale price cannot be set below the loaded price ({item.BaseUnitPrice:N2}).", 3000);
-                item.UnitPrice = item.BaseUnitPrice;
+                    $"Sale price cannot be set below the allowed price ({floor:N2}).", 3000);
+                item.UnitPrice = floor;
             }
             else
             {

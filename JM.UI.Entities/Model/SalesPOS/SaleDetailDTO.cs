@@ -44,6 +44,12 @@ namespace JM.UI.Entities.Model.SalesPOS
         public string? ProductType { get; set; }
         public string? GroupName { get; set; }
 
+        /// <summary>
+        /// Quantity-weighted average purchase cost for the item. Used by the POS as
+        /// the lowest allowed sale price for privileged users.
+        /// </summary>
+        public decimal AvgPurchasePrice { get; set; }
+
         public static SaleDetailDTO FromProductSearch(ProductSearchDTO product, decimal qty = 1) => new()
         {
             ItemId = product.ItemId,
@@ -65,6 +71,7 @@ namespace JM.UI.Entities.Model.SalesPOS
             IsRawMaterial = product.IsRawMaterial,
             ProductType = product.ProductType,
             GroupName = product.GroupName,
+            AvgPurchasePrice = product.AvgPurchasePrice,
             TotalAmount = product.UnitPrice * qty
         };
     }

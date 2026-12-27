@@ -39,5 +39,11 @@ namespace JM.UI.Entities.Model.SalesPOS
         public bool IsRawMaterial { get; set; }
         public string? ProductType { get; set; }
         public string? GroupName { get; set; }
+
+        /// <summary>
+        /// Quantity-weighted average purchase cost for the item. Used by the POS
+        /// quantity dialog as the lowest allowed sale price for privileged users.
+        /// </summary>
+        public decimal AvgPurchasePrice { get; set; }
     }
 }
