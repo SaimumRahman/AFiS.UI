@@ -165,7 +165,9 @@
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="ReturnRefStockDetailDTO" Title="Action" Width="60px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                                 <Template Context="item">
+                                    <ActionAuthorize Action="@PermissionActions.Delete">
                                     <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.ExtraSmall" Click="@(args => RemoveLineItem(item))" />
+                                    </ActionAuthorize>
                                 </Template>
                             </RadzenDataGridColumn>
                         </Columns>

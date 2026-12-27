@@ -1,0 +1,17 @@
+@inject DialogService DialogService
+
+<RadzenStack Gap="0.75rem" Style="font-family: inherit;">
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+        <RadzenIcon Icon="lock_clock" Style="color:#c62828;font-size:2rem;flex:0 0 auto;" />
+        <div style="font-size:0.9rem;line-height:1.45;">
+            @Message
+        </div>
+    </div>
+    <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+        <RadzenButton Text="OK" ButtonStyle="ButtonStyle.Primary" Click="@(() => DialogService.Close())" />
+    </RadzenStack>
+</RadzenStack>
+
+@code {
+    [Parameter] public string Message { get; set; } = "Your PIN has expired. Please contact system administrator.";
+}

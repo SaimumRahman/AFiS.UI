@@ -582,18 +582,25 @@
                                         @if (!IsDraftMode && inv.IsDraft != true)
                                         {
                                             <RadzenButton Icon="download" ButtonStyle="ButtonStyle.Secondary" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => DownloadInvoice(inv))" />
+                                            <ActionAuthorize Action="@PermissionActions.ReprintPin">
+                                                <RadzenButton Icon="key" ButtonStyle="ButtonStyle.Warning" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => ReprintWithPin(inv))" title="Reprint with Return/Exchange PIN" />
+                                            </ActionAuthorize>
                                         }
                                         @* Editing an issued invoice is restricted to users in a group
                                            with GroupsRole.IsSystem = 1. Drafts stay editable for
                                            everyone — that is how a held sale is resumed. *@
                                         @if (IsDraftMode || IsSystemGroupUser)
                                         {
-                                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => EditInvoice(inv))" />
+                                            <ActionAuthorize Action="@PermissionActions.Edit">
+                                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => EditInvoice(inv))" />
+                                            </ActionAuthorize>
                                         }
                                         @* A held draft can be discarded permanently from the Draft tab. *@
                                         @if (IsDraftMode)
                                         {
-                                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => DeleteDraft(inv))" />
+                                            <ActionAuthorize Action="@PermissionActions.Delete">
+                                                <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" ButtonSize="ExtraSmall" Variant="Variant.Flat" Click="@(() => DeleteDraft(inv))" />
+                                            </ActionAuthorize>
                                         }
                                     </Template>
                                 </RadzenDataGridColumn>
@@ -601,11 +608,13 @@
                                     <Template Context="inv">
                                         @if (IsInvoicesMode && IsSystemGroupUser)
                                         {
-                                            <RadzenButton Text="Void"
-                                                          ButtonStyle="ButtonStyle.Danger"
-                                                          ButtonSize="ExtraSmall"
-                                                          Variant="Variant.Outlined"
-                                                          Click="@(() => VoidInvoice(inv))" />
+                                            <ActionAuthorize Action="@PermissionActions.Delete">
+                                                <RadzenButton Text="Void"
+                                                              ButtonStyle="ButtonStyle.Danger"
+                                                              ButtonSize="ExtraSmall"
+                                                              Variant="Variant.Outlined"
+                                                              Click="@(() => VoidInvoice(inv))" />
+                                            </ActionAuthorize>
                                         }
                                     </Template>
                                 </RadzenDataGridColumn>
@@ -615,17 +624,21 @@
                                         {
                                             @if (inv.TotalDue > 0)
                                             {
-                                                <RadzenButton Text="Payment"
-                                                              ButtonStyle="ButtonStyle.Success"
-                                                              ButtonSize="ExtraSmall"
-                                                              Click="@(() => OpenBookingPayment(inv))" />
+                                                <ActionAuthorize Action="@PermissionActions.Edit">
+                                                    <RadzenButton Text="Payment"
+                                                                  ButtonStyle="ButtonStyle.Success"
+                                                                  ButtonSize="ExtraSmall"
+                                                                  Click="@(() => OpenBookingPayment(inv))" />
+                                                </ActionAuthorize>
                                             }
                                             else
                                             {
-                                                <RadzenButton Text="Deliver"
-                                                              ButtonStyle="ButtonStyle.Primary"
-                                                              ButtonSize="ExtraSmall"
-                                                              Click="@(() => DeliverBooking(inv))" />
+                                                <ActionAuthorize Action="@PermissionActions.Edit">
+                                                    <RadzenButton Text="Deliver"
+                                                                  ButtonStyle="ButtonStyle.Primary"
+                                                                  ButtonSize="ExtraSmall"
+                                                                  Click="@(() => DeliverBooking(inv))" />
+                                                </ActionAuthorize>
                                             }
                                         }
                                     </Template>
@@ -634,11 +647,13 @@
                                     <Template Context="inv">
                                         @if (IsBookingMode && IsSystemGroupUser)
                                         {
-                                            <RadzenButton Text="Cancel"
-                                                          ButtonStyle="ButtonStyle.Danger"
-                                                          ButtonSize="ExtraSmall"
-                                                          Variant="Variant.Outlined"
-                                                          Click="@(() => CancelBooking(inv))" />
+                                            <ActionAuthorize Action="@PermissionActions.Delete">
+                                                <RadzenButton Text="Cancel"
+                                                              ButtonStyle="ButtonStyle.Danger"
+                                                              ButtonSize="ExtraSmall"
+                                                              Variant="Variant.Outlined"
+                                                              Click="@(() => CancelBooking(inv))" />
+                                            </ActionAuthorize>
                                         }
                                     </Template>
                                 </RadzenDataGridColumn>

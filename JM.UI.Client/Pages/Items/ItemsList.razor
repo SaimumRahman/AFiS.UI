@@ -79,18 +79,22 @@
                     <RadzenDataGridColumn TItem="ItemDTO" Title="Actions" Width="120px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                         <Template Context="item">
                             <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" JustifyContent="JustifyContent.Center">
-                                <RadzenButton Icon="edit" 
-                                              ButtonStyle="ButtonStyle.Info" 
-                                              Size="ButtonSize.Small" 
-                                              Variant="Variant.Flat"
-                                              Click="@(args => EditItem(item))" 
-                                              MouseEnter="@(args => TooltipService.Open(args, "Edit Item"))" />
-                                <RadzenButton Icon="delete" 
-                                              ButtonStyle="ButtonStyle.Danger" 
-                                              Size="ButtonSize.Small" 
-                                              Variant="Variant.Flat"
-                                              Click="@(args => DeleteItem(item))" 
-                                              MouseEnter="@(args => TooltipService.Open(args, "Delete Item"))" />
+                                <ActionAuthorize Action="@PermissionActions.Edit">
+                                    <RadzenButton Icon="edit" 
+                                                  ButtonStyle="ButtonStyle.Info" 
+                                                  Size="ButtonSize.Small" 
+                                                  Variant="Variant.Flat"
+                                                  Click="@(args => EditItem(item))" 
+                                                  MouseEnter="@(args => TooltipService.Open(args, "Edit Item"))" />
+                                </ActionAuthorize>
+                                <ActionAuthorize Action="@PermissionActions.Delete">
+                                    <RadzenButton Icon="delete" 
+                                                  ButtonStyle="ButtonStyle.Danger" 
+                                                  Size="ButtonSize.Small" 
+                                                  Variant="Variant.Flat"
+                                                  Click="@(args => DeleteItem(item))" 
+                                                  MouseEnter="@(args => TooltipService.Open(args, "Delete Item"))" />
+                                </ActionAuthorize>
                             </RadzenStack>
                         </Template>
                     </RadzenDataGridColumn>

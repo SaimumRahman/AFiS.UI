@@ -8,5 +8,7 @@ namespace JM.UI.Entities.Model.SalesPOS
         public int InvoiceCustomerId { get; set; }
         public string? InvoiceCustomerName { get; set; }
         public List<ReturnedItemDTO> ReturnedItems { get; set; } = new();
+        /// <summary>PIN verification / override token for this exchange.</summary>
+        public string? VerificationToken { get; set; }
     }
 }

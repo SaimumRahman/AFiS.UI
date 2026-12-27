@@ -134,19 +134,23 @@
                                               Click="@(() => Approve(item))"
                                               MouseEnter="@(args => ShowTooltip(args, "Approve"))" />
                             }
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           Size="ButtonSize.Small"
                                           ButtonStyle="ButtonStyle.Info"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditParcel(item))"
                                           MouseEnter="@(args => ShowTooltip(args, "Edit Parcel"))" />
+                            </ActionAuthorize>
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => DeleteApprovalLevel(item))"
                                           MouseEnter="@(args => ShowTooltip(args, "Delete"))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

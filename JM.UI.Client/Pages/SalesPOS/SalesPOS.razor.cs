@@ -101,13 +101,22 @@ namespace JM.UI.Client.Pages.SalesPOS
         // VAT is per item (from its group) and is already folded into each line's
         // TotalAmount, so this is only the informational VAT breakdown of SubTotal.
         protected decimal CalculatedVat => CartItems.Sum(c => CalculateLineVat(c.Qty, c.UnitPrice, c.Vat));
+
+        /// <summary>
+        /// A discount is money, and discount money is always a whole taka rounded
+        /// UP: a fractional discount is never truncated (150.20 becomes 151).
+        /// Percentages are inputs and are never rounded.
+        /// </summary>
+        protected static decimal CeilDiscount(decimal value) => Math.Ceiling(Math.Max(value, 0));
+
         protected decimal InvoiceDiscountAmount
         {
             get
             {
-                if (Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue)
-                    return SubTotal * (Sale.InvoiceDiscount.Value / 100m);
-                return Sale.InvoiceDiscount ?? 0;
+                var raw = Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue
+                    ? SubTotal * (Sale.InvoiceDiscount.Value / 100m)
+                    : Sale.InvoiceDiscount ?? 0;
+                return CeilDiscount(raw);
             }
         }
         // ── Invoice discount limit (from the signed-in user's Group Role) ──
@@ -140,17 +149,18 @@ namespace JM.UI.Client.Pages.SalesPOS
         // Customer/membership discount is only allowed on these lines.
         protected decimal NonCampaignSubTotal => CartItems.Where(i => !i.HasDiscount).Sum(c => c.TotalAmount);
         protected decimal MembershipDiscountAmount => SelectedCustomer != null
-            ? NonCampaignSubTotal * (GetCustomerDiscountRate(SelectedCustomer) / 100m)
+            ? CeilDiscount(NonCampaignSubTotal * (GetCustomerDiscountRate(SelectedCustomer) / 100m))
             : 0;
 
         // Campaign discount aggregated from the cart lines that carry one.
         // Flat discounts (DiscountTypeId == 2) are a per-unit amount;
         // percentage discounts are applied against the line's sale price.
-        protected decimal CampaignDiscountAmount => CartItems
+        // The money total is rounded up to a whole taka like every discount.
+        protected decimal CampaignDiscountAmount => CeilDiscount(CartItems
             .Where(i => i.HasDiscount && (i.Discount ?? 0) > 0)
             .Sum(i => i.DiscountTypeId == 2
                 ? (i.Discount ?? 0) * i.Qty
-                : i.UnitPrice * i.Qty * (i.Discount ?? 0) / 100m);
+                : i.UnitPrice * i.Qty * (i.Discount ?? 0) / 100m));
 
         // ── Discount → Customer rule ──
         // A bill that carries any discount (manual invoice discount, campaign /
@@ -186,11 +196,10 @@ namespace JM.UI.Client.Pages.SalesPOS
         {
             get
             {
+                // Same whole-taka discount amounts the summary shows, so the
+                // payable and the discount rows can never disagree.
                 var net = SubTotal;
-                if (Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue)
-                    net -= net * (Sale.InvoiceDiscount.Value / 100m);
-                else
-                    net -= Sale.InvoiceDiscount ?? 0;
+                net -= InvoiceDiscountAmount;
                 net -= CampaignDiscountAmount;
                 net -= MembershipDiscountAmount;
                 // VAT is already included in each line's TotalAmount (and therefore
@@ -1013,7 +1022,8 @@ namespace JM.UI.Client.Pages.SalesPOS
             var lineGross = Math.Max(item.Qty * item.UnitPrice, 0);
             var discount = Math.Clamp(newDiscount ?? 0, 0, lineGross);
 
-            item.Discount = Math.Round(discount, 2);
+            // A manually entered discount is money: always a whole taka, rounded up.
+            item.Discount = CeilDiscount(discount);
 
             // The manual per-item entries are the source of truth in this mode:
             // keep the bill-level invoice discount in sync with their total so the
@@ -1111,9 +1121,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
-            decimal totalDiscountAmount = Sale.InvoiceDiscountType == "Percentage" && Sale.InvoiceDiscount.HasValue
-                ? SubTotal * (Sale.InvoiceDiscount.Value / 100m)
-                : Sale.InvoiceDiscount ?? 0;
+            // Whole-taka discount total, then whole-taka shares.
+            decimal totalDiscountAmount = InvoiceDiscountAmount;
 
             if (totalDiscountAmount <= 0)
             {
@@ -1124,8 +1133,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
-            // Divide the discount equally across eligible items.
-            var share = Math.Floor(totalDiscountAmount / eligible.Count * 100m) / 100m;
+            // Divide the discount across eligible items in whole taka, rounded up
+            // per share but never past the total (the last item takes the rest).
+            var share = Math.Ceiling(totalDiscountAmount / eligible.Count);
             var remaining = totalDiscountAmount;
 
             for (int i = 0; i < eligible.Count; i++)
@@ -1133,12 +1143,12 @@ namespace JM.UI.Client.Pages.SalesPOS
                 var item = eligible[i];
                 if (i == eligible.Count - 1)
                 {
-                    item.Discount = Math.Round(remaining, 2);
+                    item.Discount = Math.Max(remaining, 0);
                 }
                 else
                 {
-                    item.Discount = share;
-                    remaining -= share;
+                    item.Discount = Math.Min(share, remaining);
+                    remaining -= item.Discount ?? 0;
                 }
             }
 
@@ -1209,7 +1219,7 @@ namespace JM.UI.Client.Pages.SalesPOS
             Sale.MembershipTypeId = customer.MemberTypeId;
             var discountRate = GetCustomerDiscountRate(customer);
             Sale.DiscountRate = (int)discountRate;
-            Sale.MembershipDiscount = NonCampaignSubTotal * (discountRate / 100m);
+            Sale.MembershipDiscount = MembershipDiscountAmount;
             DistributeCustomerDiscount();
             StateHasChanged();
         }
@@ -1287,7 +1297,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 .ToList();
             if (!eligible.Any()) return;
 
-            decimal totalDiscountAmount = NonCampaignSubTotal * (discountRate / 100m);
+            // Whole-taka membership discount total, then whole-taka shares.
+            decimal totalDiscountAmount = MembershipDiscountAmount;
             if (totalDiscountAmount <= 0)
             {
                 foreach (var item in eligible) item.Discount = 0;
@@ -1297,8 +1308,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                 return;
             }
 
-            // Divide the discount equally across eligible items.
-            var share = Math.Floor(totalDiscountAmount / eligible.Count * 100m) / 100m;
+            // Divide the discount across eligible items in whole taka, rounded up
+            // per share but never past the total (the last item takes the rest).
+            var share = Math.Ceiling(totalDiscountAmount / eligible.Count);
             var remaining = totalDiscountAmount;
 
             for (int i = 0; i < eligible.Count; i++)
@@ -1306,12 +1318,12 @@ namespace JM.UI.Client.Pages.SalesPOS
                 var item = eligible[i];
                 if (i == eligible.Count - 1)
                 {
-                    item.Discount = Math.Round(remaining, 2);
+                    item.Discount = Math.Max(remaining, 0);
                 }
                 else
                 {
-                    item.Discount = share;
-                    remaining -= share;
+                    item.Discount = Math.Min(share, remaining);
+                    remaining -= item.Discount ?? 0;
                 }
             }
 
@@ -1419,6 +1431,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                 Sale.ReturnInvoiceNo = exchange.ReturnInvoiceNo;
                 Sale.ReturnedItems = exchange.ReturnedItems;
                 Sale.IsReturnExchange = true;
+                // Proof of the PIN verification - required by the API to save.
+                Sale.ReturnVerificationToken = exchange.VerificationToken;
                 _exchangeInvoiceCustomerId = exchange.InvoiceCustomerId;
                 _exchangeInvoiceCustomerName = exchange.InvoiceCustomerName;
                 _exchangeInvoiceNo = exchange.ReturnInvoiceNo;
@@ -1619,7 +1633,9 @@ namespace JM.UI.Client.Pages.SalesPOS
                     if (paymentResult.BalanceReturned > 0)
                         notificationService.Notify(NotificationSeverity.Info, "Return Change",
                             $"Return {paymentResult.BalanceReturned:N2} to the customer.", 6000);
-                    await DownloadPosInvoice(Sale);
+                    // The server returns the Return/Exchange PIN once, on the save that
+                    // completed the payment - it is printed on this slip only.
+                    await DownloadPosInvoice(Sale, ReadReturnPin(saveResult.Data));
                 }
 
                 // Clear the cart after a successful save and refresh the UI.
@@ -1662,11 +1678,19 @@ namespace JM.UI.Client.Pages.SalesPOS
         }
 
         // ── POS Invoice PDF ──
-        protected async Task DownloadPosInvoice(SaleMasterDTO sale)
+        protected async Task DownloadPosInvoice(SaleMasterDTO sale, string? returnPin = null)
         {
             try
             {
-                if (sale == null || sale.SaleDetails == null || sale.SaleDetails.Count == 0) return;
+                if (sale == null) return;
+
+                // Always print the PERSISTED document, never the in-memory cart copy:
+                // the automatic print after save and a reprint from any list then use
+                // the same data and produce the same invoice. If the reload fails the
+                // passed object is printed instead.
+                sale = await ReloadForPrintAsync(sale);
+
+                if (sale.SaleDetails == null || sale.SaleDetails.Count == 0) return;
 
                 // A sale loaded back from the API carries CreatedDate, not SalesDate;
                 // fall back to it so the printed invoice shows the sale date rather
@@ -1685,9 +1709,10 @@ namespace JM.UI.Client.Pages.SalesPOS
                         .GetFinancialAccountsForDropdown(sale.StoreId);
                     foreach (var a in accounts ?? new List<FinancialAccountDropdownDTO>())
                     {
-                        var name = string.IsNullOrWhiteSpace(a.AccountNo)
-                            ? a.AccountName
-                            : $"{a.AccountName} \u00b7 {a.AccountNo}";
+                        // Only the GL ledger name (e.g. "bKash-914") - no account number.
+                        var name = !string.IsNullOrWhiteSpace(a.LedgerName)
+                            ? a.LedgerName
+                            : a.AccountName;
                         paymentTypeNames[a.Id] = name;
                     }
                 }
@@ -1702,7 +1727,8 @@ namespace JM.UI.Client.Pages.SalesPOS
                     servedBy: ResolveServedBy(sale),
                     terms: store?.TermsOfService ?? "",
                     paymentTypeNames: paymentTypeNames,
-                    branchName: store?.Name ?? "");
+                    branchName: store?.Name ?? "",
+                    returnPin: returnPin);
 
                 var prefix = (sale.IsBooking == true || (sale.InvoiceNo?.StartsWith("BK-") ?? false)) ? "Booking" : "Invoice";
 var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
@@ -1713,6 +1739,74 @@ var fileName = $"{prefix}_{sale.InvoiceNo}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                 notificationService.Notify(NotificationSeverity.Error, "Invoice Failed",
                     $"Failed to generate invoice: {ex.Message}", 4000);
             }
+        }
+
+        /// <summary>
+        /// Re-reads the sale/booking from the API so every print point (automatic
+        /// after save, booking payment/delivery, list reprint) renders the same
+        /// persisted document. Falls back to the given object when the read fails.
+        /// </summary>
+        private async Task<SaleMasterDTO> ReloadForPrintAsync(SaleMasterDTO sale)
+        {
+            try
+            {
+                SaleMasterDTO? fresh = null;
+                if (sale.SaleMasterId > 0)
+                    fresh = await _serviceUnitOfWork.SaleService.GetSaleById(sale.SaleMasterId);
+
+                // A converted booking/draft may have soft-deleted its old SalesMaster
+                // row; the invoice number still resolves the live document.
+                if (fresh == null && !string.IsNullOrWhiteSpace(sale.InvoiceNo))
+                    fresh = await _serviceUnitOfWork.SaleService.GetSaleByInvoiceNo(sale.InvoiceNo);
+
+                if (fresh == null) return sale;
+
+                // Keep the document kind the caller already knows.
+                if (sale.IsBooking == true) fresh.IsBooking = true;
+                return fresh;
+            }
+            catch
+            {
+                return sale;
+            }
+        }
+
+        /// <summary>
+        /// Reads the one-time Return/Exchange PIN the API attaches to the save that
+        /// completed the payment (never present on read endpoints).
+        /// </summary>
+        protected static string? ReadReturnPin(object? data)
+        {
+            if (data is System.Text.Json.JsonElement element
+                && element.ValueKind == System.Text.Json.JsonValueKind.Object
+                && element.TryGetProperty("ReturnExchangePin", out var pin)
+                && pin.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                return pin.GetString();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Authorized reprint with the PIN: the API checks the REPRINT_PIN permission,
+        /// decrypts the PIN and logs the access. Without it the normal reprint hides
+        /// the PIN.
+        /// </summary>
+        protected async Task ReprintWithPin(SaleSummaryDTO invoice)
+        {
+            if (invoice == null) return;
+
+            var pin = await _serviceUnitOfWork.SaleService.GetReturnPin(invoice.SaleMasterId);
+            if (string.IsNullOrWhiteSpace(pin))
+            {
+                notificationService.Notify(NotificationSeverity.Warning, "No PIN",
+                    "No Return/Exchange PIN is available for this invoice, or you are not allowed to reprint it.", 6000);
+                return;
+            }
+
+            var sale = await _serviceUnitOfWork.SaleService.GetSaleById(invoice.SaleMasterId);
+            if (sale == null) return;
+            await DownloadPosInvoice(sale, pin);
         }
 
         // ── Booking Due Payment Modal ──

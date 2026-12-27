@@ -17,11 +17,13 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="Add New Group Role"
                                   Click="@AddGroupRole"
                                   ButtonStyle="ButtonStyle.Primary"
                                   Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -117,13 +119,16 @@
                 <RadzenDataGridColumn TItem="GroupRoleDTO" Title="Actions" Width="120px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                     <Template Context="groupRole">
                         <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" JustifyContent="JustifyContent.Center">
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditGroupRole(groupRole))"
                                           MouseEnter="@(args => ShowTooltip(args, "Edit Group Role"))" />
+                            </ActionAuthorize>
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
@@ -131,6 +136,7 @@
                                           Click="@(() => DeleteGroupRole(groupRole))"
                                           MouseEnter="@(args => ShowTooltip(args, "Delete Group Role"))"
                                           Disabled="@groupRole.IsSystem" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

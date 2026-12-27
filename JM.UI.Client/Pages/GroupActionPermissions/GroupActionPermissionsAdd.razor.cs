@@ -85,7 +85,10 @@ namespace JM.UI.Client.Pages.Permission
                     CanView = rp.HasViewPermission,
                     CanCreate = rp.HasCreatePermission,
                     CanEdit = rp.HasEditPermission,
-                    CanDelete = rp.HasDeletePermission
+                    CanDelete = rp.HasDeletePermission,
+                    CanOverride = rp.HasOverridePermission,
+                    CanReprintPin = rp.HasReprintPinPermission,
+                    CanResetPin = rp.HasResetPinPermission
                 }).ToList();
 
                 StateHasChanged();
@@ -108,6 +111,9 @@ namespace JM.UI.Client.Pages.Permission
                 route.CanCreate = true;
                 route.CanEdit = true;
                 route.CanDelete = true;
+                route.CanOverride = true;
+                route.CanReprintPin = true;
+                route.CanResetPin = true;
             }
             StateHasChanged();
         }
@@ -120,6 +126,9 @@ namespace JM.UI.Client.Pages.Permission
                 route.CanCreate = false;
                 route.CanEdit = false;
                 route.CanDelete = false;
+                route.CanOverride = false;
+                route.CanReprintPin = false;
+                route.CanResetPin = false;
             }
             StateHasChanged();
         }
@@ -130,7 +139,10 @@ namespace JM.UI.Client.Pages.Permission
                 (r.CanView ? 1 : 0) +
                 (r.CanCreate ? 1 : 0) +
                 (r.CanEdit ? 1 : 0) +
-                (r.CanDelete ? 1 : 0)
+                (r.CanDelete ? 1 : 0) +
+                (r.CanOverride ? 1 : 0) +
+                (r.CanReprintPin ? 1 : 0) +
+                (r.CanResetPin ? 1 : 0)
             );
         }
 
@@ -152,6 +164,9 @@ namespace JM.UI.Client.Pages.Permission
                 var createActionId = actions.FirstOrDefault(a => a.ActionKey == "CREATE")?.ActionId ?? 0;
                 var editActionId = actions.FirstOrDefault(a => a.ActionKey == "EDIT")?.ActionId ?? 0;
                 var deleteActionId = actions.FirstOrDefault(a => a.ActionKey == "DELETE")?.ActionId ?? 0;
+                var overrideActionId = actions.FirstOrDefault(a => a.ActionKey == "OVERRIDE")?.ActionId ?? 0;
+                var reprintPinActionId = actions.FirstOrDefault(a => a.ActionKey == "REPRINT_PIN")?.ActionId ?? 0;
+                var resetPinActionId = actions.FirstOrDefault(a => a.ActionKey == "RESET_PIN")?.ActionId ?? 0;
 
                 // Build list of permissions to save
                 var permissionsToSave = new List<GroupActionPermissionDTO>();
@@ -192,6 +207,33 @@ namespace JM.UI.Client.Pages.Permission
                             GroupId = SelectedGroupId,
                             RouteId = route.RouteId,
                             ActionId = deleteActionId
+                        });
+                    }
+                    if (route.CanOverride && overrideActionId > 0)
+                    {
+                        permissionsToSave.Add(new GroupActionPermissionDTO
+                        {
+                            GroupId = SelectedGroupId,
+                            RouteId = route.RouteId,
+                            ActionId = overrideActionId
+                        });
+                    }
+                    if (route.CanReprintPin && reprintPinActionId > 0)
+                    {
+                        permissionsToSave.Add(new GroupActionPermissionDTO
+                        {
+                            GroupId = SelectedGroupId,
+                            RouteId = route.RouteId,
+                            ActionId = reprintPinActionId
+                        });
+                    }
+                    if (route.CanResetPin && resetPinActionId > 0)
+                    {
+                        permissionsToSave.Add(new GroupActionPermissionDTO
+                        {
+                            GroupId = SelectedGroupId,
+                            RouteId = route.RouteId,
+                            ActionId = resetPinActionId
                         });
                     }
                 }

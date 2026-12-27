@@ -132,6 +132,7 @@
                     <RadzenDataGridColumn TItem="PurchaseDraftDTO" Title="Actions" Width="180px" Sortable="false" Filterable="false" Frozen="true" FrozenPosition="FrozenColumnPosition.Right">
                         <Template Context="draft">
                             <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                                <ActionAuthorize Action="@PermissionActions.Edit">
                                 <RadzenButton Icon="edit"
                                               ButtonStyle="ButtonStyle.Primary"
                                               Size="ButtonSize.Small"
@@ -139,6 +140,8 @@
                                               Disabled="@IsDeleting"
                                               title="Load Draft"
                                               Text="Load" />
+                                </ActionAuthorize>
+                                <ActionAuthorize Action="@PermissionActions.Delete">
                                 <RadzenButton Icon="delete"
                                               ButtonStyle="ButtonStyle.Danger"
                                               Size="ButtonSize.Small"
@@ -146,6 +149,7 @@
                                               Disabled="@IsDeleting"
                                               title="Delete Draft"
                                               Text="Delete" />
+                                </ActionAuthorize>
                             </RadzenStack>
                         </Template>
                     </RadzenDataGridColumn>

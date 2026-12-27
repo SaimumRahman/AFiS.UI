@@ -233,18 +233,36 @@ namespace JM.UI.Service.SalesPOS
         {
             decimal net = sale.SubTotal;
 
+            // Discount amounts are whole taka rounded UP, exactly like the POS
+            // page computes them - never a truncated fractional discount.
             if (sale.InvoiceDiscountType == "Percentage" && sale.InvoiceDiscount.HasValue)
-                net -= net * (sale.InvoiceDiscount.Value / 100m);
+                net -= Math.Ceiling(net * (sale.InvoiceDiscount.Value / 100m));
             else if (sale.InvoiceDiscount.HasValue)
-                net -= sale.InvoiceDiscount.Value;
+                net -= Math.Ceiling(sale.InvoiceDiscount.Value);
 
-            net -= sale.CampaignDiscount ?? 0;
-            net -= sale.MembershipDiscount ?? 0;
+            net -= Math.Ceiling(sale.CampaignDiscount ?? 0);
+            net -= Math.Ceiling(sale.MembershipDiscount ?? 0);
             net -= sale.ExchangeAmount ?? 0;
             net += sale.VatAmount ?? 0;
             net += sale.RoundingAmount ?? 0;
 
             return Math.Max(net, 0);
         }
+
+        // ── Return/Exchange PIN ──
+        public async Task<ReturnPinVerificationResultDTO> VerifyReturnPin(VerifyReturnPinRequestDTO request)
+            => await _repositoryUnitOfWork.SaleRepository.VerifyReturnPin(request);
+
+        public async Task<ReturnPinVerificationResultDTO> ManagerOverrideReturn(ManagerOverrideRequestDTO request)
+            => await _repositoryUnitOfWork.SaleRepository.ManagerOverrideReturn(request);
+
+        public async Task<string?> GetReturnPin(int saleMasterId)
+            => await _repositoryUnitOfWork.SaleRepository.GetReturnPin(saleMasterId);
+
+        public async Task<ReturnPinInfoDTO?> GetReturnPinInfo(int saleMasterId)
+            => await _repositoryUnitOfWork.SaleRepository.GetReturnPinInfo(saleMasterId);
+
+        public async Task<ReturnPinResetResultDTO> ResetReturnPin(ResetReturnPinRequestDTO request)
+            => await _repositoryUnitOfWork.SaleRepository.ResetReturnPin(request);
     }
 }

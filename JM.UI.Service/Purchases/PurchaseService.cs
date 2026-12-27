@@ -54,6 +54,8 @@ namespace JM.UI.Service.Purchases
 
             // Calculate totals before sending
             purchase.TotalAmount = CalculatePurchaseTotal(items);
+            // A discount is money: always a whole taka rounded UP, never truncated.
+            purchase.DiscountAmount = Math.Ceiling(purchase.DiscountAmount ?? 0);
             purchase.NetAmount = purchase.TotalAmount - (purchase.DiscountAmount ?? 0) + (purchase.VatAmount ?? 0);
             purchase.DueAmount = purchase.NetAmount - (purchase.PaidAmount ?? 0);
 

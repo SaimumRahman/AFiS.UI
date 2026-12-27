@@ -17,11 +17,13 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="Add New Route"
                                   Click="@AddRoute"
                                   ButtonStyle="ButtonStyle.Primary"
                                   Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -90,12 +92,14 @@
                 <RadzenDataGridColumn TItem="RouteModelDTO" Title="Actions" Width="160px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                     <Template Context="route">
                         <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" JustifyContent="JustifyContent.Center">
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditRoute(route))"
                                           MouseEnter="@(args => ShowTooltip(args, "Edit Route"))" />
+                            </ActionAuthorize>
 
                             <RadzenButton Icon="@(route.IsActive ? "toggle_on" : "toggle_off")"
                                           ButtonStyle="@(route.IsActive ? ButtonStyle.Success : ButtonStyle.Warning)"
@@ -104,12 +108,14 @@
                                           Click="@(() => ToggleStatus(route))"
                                           MouseEnter="@(args => ShowTooltip(args, route.IsActive ? "Deactivate" : "Activate"))" />
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => DeleteRoute(route))"
                                           MouseEnter="@(args => ShowTooltip(args, "Delete Route"))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

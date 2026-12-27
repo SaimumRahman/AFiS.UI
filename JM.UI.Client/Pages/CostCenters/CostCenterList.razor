@@ -18,11 +18,13 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add_circle_outline"
                                   Text="Add New Cost Center"
                                   Click="@AddCostCenter"
                                   ButtonStyle="ButtonStyle.Primary"
                                   Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -107,21 +109,25 @@
                 <RadzenDataGridColumn TItem="CostCenterDTO" Title="Actions" Width="120px" TextAlign="TextAlign.Center" Filterable="false" Sortable="false">
                     <Template Context="costCenter">
                         <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" JustifyContent="JustifyContent.Center">
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditCostCenter(costCenter))"
                                           MouseEnter="@(args => ShowTooltip(args, "Edit Cost Center"))" />
+                            </ActionAuthorize>
 
                             @if (costCenter.IsActive)
                             {
+                                <ActionAuthorize Action="@PermissionActions.Delete">
                                 <RadzenButton Icon="delete"
                                               ButtonStyle="ButtonStyle.Danger"
                                               Size="ButtonSize.Small"
                                               Variant="Variant.Flat"
                                               Click="@(() => DeleteCostCenter(costCenter))"
                                               MouseEnter="@(args => ShowTooltip(args, "Deactivate Cost Center"))" />
+                                </ActionAuthorize>
                             }
                         </RadzenStack>
                     </Template>

@@ -511,7 +511,9 @@
                         {
                             <RadzenDataGridColumn TItem="CounterCashMovementDTO" Title="" Width="80px" TextAlign="TextAlign.Center">
                                 <Template Context="m">
+                                    <ActionAuthorize Action="@PermissionActions.Delete">
                                     <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => RemoveManualMovement(m))" />
+                                    </ActionAuthorize>
                                 </Template>
                             </RadzenDataGridColumn>
                         }

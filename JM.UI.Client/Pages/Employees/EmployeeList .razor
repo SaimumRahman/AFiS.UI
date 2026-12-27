@@ -17,11 +17,13 @@
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="6">
                 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
-                    <RadzenButton Icon="add_circle_outline"
-                                  Text="Add New Employee"
-                                  Click="@AddEmployee"
-                                  ButtonStyle="ButtonStyle.Primary"
-                                  Size="ButtonSize.Medium" />
+                    <ActionAuthorize Action="@PermissionActions.Create">
+                        <RadzenButton Icon="add_circle_outline"
+                                      Text="Add New Employee"
+                                      Click="@AddEmployee"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      Size="ButtonSize.Medium" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -179,19 +181,23 @@
                                                 Size="ButtonSize.Small"
                                                 Change="@((value) => ToggleStatus(employee, value))" />
 
+                                          <ActionAuthorize Action="@PermissionActions.Edit">
                                           <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => EditEmployee(employee))"
                                           MouseEnter="@(args => TooltipService.Open(args, "Edit Employee"))" />
+                                          </ActionAuthorize>
 
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Variant="Variant.Flat"
                                           Click="@(() => DeleteEmployee(employee))"
                                           MouseEnter="@(args => TooltipService.Open(args, "Delete Employee"))" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </Template>
                 </RadzenDataGridColumn>

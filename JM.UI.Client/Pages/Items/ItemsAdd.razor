@@ -249,7 +249,9 @@
         @* Footer *@
         <RadzenRow JustifyContent="JustifyContent.End" Gap="1rem" class="mt-4">
             <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Icon="cancel" Click="@Cancel" Disabled="@IsProcessing" />
-            <RadzenButton Text="Update All Sizes" ButtonStyle="ButtonStyle.Primary" Icon="save" IsBusy="@IsProcessing" Click="@Save" />
+            <ActionAuthorize Action="@(IsEditMode ? PermissionActions.Edit : PermissionActions.Create)">
+                <RadzenButton Text="Update All Sizes" ButtonStyle="ButtonStyle.Primary" Icon="save" IsBusy="@IsProcessing" Click="@Save" />
+            </ActionAuthorize>
         </RadzenRow>
     }
 </RadzenContent>

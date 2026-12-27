@@ -96,7 +96,7 @@ public partial class ItemStatementComponent : PosComponentBase
             }
             catch { }
 
-            var pdfBytes = ItemStatementPdfService.Generate(Statement, FromDate, ToDate, printedBy);
+            var pdfBytes = ItemStatementPdfService.Generate(Statement, FromDate, ToDate, printedBy: printedBy);
             var fileName = $"ItemStatement_{Statement.BaseBarcode}_{AfisClock.Now:yyyyMMdd_HHmmss}.pdf";
             await JS.InvokeVoidAsync("downloadFileFromBytes", fileName, "application/pdf", pdfBytes);
 
@@ -117,6 +117,7 @@ public partial class ItemStatementComponent : PosComponentBase
 
     protected static string Qty(decimal value) => value == 0 ? "-" : value.ToString("N2");
     protected static string Money(decimal value) => value.ToString("N2");
+    protected static string Num(decimal value) => value.ToString("N2");
     protected static string FmtDate(DateTime value) => value.ToString("dd-MMM-yyyy");
 
     protected static string Dash(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;

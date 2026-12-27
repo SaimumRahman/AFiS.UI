@@ -15,10 +15,12 @@
             <RadzenIcon Icon="work" Style="font-size: 32px; color: var(--rz-primary);" />
             <RadzenText TextStyle="TextStyle.H5"><b>Sizes Management</b></RadzenText>
         </RadzenStack>
+        <ActionAuthorize Action="@PermissionActions.Create">
         <RadzenButton Text="Add New Sizes"
                       Icon="add"
                       ButtonStyle="ButtonStyle.Primary"
                       Click="@AddSizes" />
+        </ActionAuthorize>
     </RadzenStack>
 </RadzenCard>
 
@@ -54,17 +56,21 @@
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="SizesDTO" Title="Actions" Width="220px">
                     <Template Context="data">
+                        <ActionAuthorize Action="@PermissionActions.Edit">
                         <RadzenButton Icon="edit"
                                       ButtonStyle="ButtonStyle.Info"
                                       Size="ButtonSize.Small"
                                       Class="mr-1"
                                       Click="@(() => EditSizes(data))" />
+                        </ActionAuthorize>
                         
+                        <ActionAuthorize Action="@PermissionActions.Delete">
                         <RadzenButton Icon="delete"
                                       ButtonStyle="ButtonStyle.Danger"
                                       Size="ButtonSize.Small"
                                       Class="mr-1"
                                       Click="@(() => DeleteSizes(data))" />
+                        </ActionAuthorize>
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>

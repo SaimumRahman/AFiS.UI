@@ -38,12 +38,16 @@
                         <RadzenAlert AlertStyle="AlertStyle.Warning" ShowIcon="true" Variant="Variant.Flat">
                             No registered profile found for @LookupMobile.
                         </RadzenAlert>
-                        <RadzenButton Text="Register New Customer" Icon="person_add" ButtonStyle="ButtonStyle.Success" Click="@OpenNewForm" class="mt-2" />
+                        <ActionAuthorize Action="@PermissionActions.Create">
+                            <RadzenButton Text="Register New Customer" Icon="person_add" ButtonStyle="ButtonStyle.Success" Click="@OpenNewForm" class="mt-2" />
+                        </ActionAuthorize>
                     }
                     else
                     {
                         <RadzenText TextStyle="TextStyle.Subtitle1">@FoundCustomers.Count profile(s) found for this mobile number.</RadzenText>
-                        <RadzenButton Text="Create New Profile (Same Mobile)" Icon="add" ButtonStyle="ButtonStyle.Primary" Variant="Variant.Outlined" Click="@OpenNewForm" class="mb-2" />
+                        <ActionAuthorize Action="@PermissionActions.Create">
+                            <RadzenButton Text="Create New Profile (Same Mobile)" Icon="add" ButtonStyle="ButtonStyle.Primary" Variant="Variant.Outlined" Click="@OpenNewForm" class="mb-2" />
+                        </ActionAuthorize>
                         <RadzenDataGrid Data="@FoundCustomers" TItem="CustomerDetailsDTO" Density="Density.Compact" AllowPaging="false">
                             <Columns>
                                 <RadzenDataGridColumn TItem="CustomerDetailsDTO" Title="Customer ID" Width="120px">
@@ -67,7 +71,9 @@
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="CustomerDetailsDTO" Title="Actions" Width="100px" TextAlign="TextAlign.Center">
                                     <Template Context="c">
-                                        <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small" Variant="Variant.Flat" Click="@(() => OpenEditForm(c))" />
+                                        <ActionAuthorize Action="@PermissionActions.Edit">
+                                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small" Variant="Variant.Flat" Click="@(() => OpenEditForm(c))" />
+                                        </ActionAuthorize>
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
@@ -310,10 +316,14 @@
                             <RadzenButton Text="Cancel" Icon="cancel" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@Cancel" Disabled="@IsProcessing" />
                             @if (!IsEditMode)
                             {
-                                <RadzenButton Text="Save & Add New" Icon="add" ButtonStyle="ButtonStyle.Secondary" Click="@SaveAndNew" IsBusy="@IsProcessing" Disabled="@IsProcessing" />
+                                <ActionAuthorize Action="@PermissionActions.Create">
+                                    <RadzenButton Text="Save & Add New" Icon="add" ButtonStyle="ButtonStyle.Secondary" Click="@SaveAndNew" IsBusy="@IsProcessing" Disabled="@IsProcessing" />
+                                </ActionAuthorize>
                             }
-                            <RadzenButton Text="@(IsEditMode ? "Update" : "Save & Generate ID")" Icon="@(IsEditMode ? "update" : "save")"
-                                          ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" IsBusy="@IsProcessing" BusyText="@(IsEditMode ? "Updating..." : "Saving...")" />
+                            <ActionAuthorize Action="@(IsEditMode ? PermissionActions.Edit : PermissionActions.Create)">
+                                <RadzenButton Text="@(IsEditMode ? "Update" : "Save & Generate ID")" Icon="@(IsEditMode ? "update" : "save")"
+                                              ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" IsBusy="@IsProcessing" BusyText="@(IsEditMode ? "Updating..." : "Saving...")" />
+                            </ActionAuthorize>
                         </RadzenStack>
                     </RadzenStack>
                 </RadzenTemplateForm>

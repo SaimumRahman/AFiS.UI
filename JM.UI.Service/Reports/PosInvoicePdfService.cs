@@ -24,9 +24,10 @@ public class PosInvoicePdfService
         string servedBy = "",
         string terms = "",
         IReadOnlyDictionary<int, string>? paymentTypeNames = null,
-        string branchName = "")
+        string branchName = "",
+        string? returnPin = null)
         => BuildDocument(sale, companyName, companyAddress, companyContact, companyVat,
-                          servedBy, terms, paymentTypeNames, branchName).GeneratePdf();
+                          servedBy, terms, paymentTypeNames, branchName, returnPin).GeneratePdf();
 
     /// <summary>
     /// Builds the invoice document (useful for previews/tests as well as PDF output).
@@ -40,7 +41,8 @@ public class PosInvoicePdfService
         string servedBy = "",
         string terms = "",
         IReadOnlyDictionary<int, string>? paymentTypeNames = null,
-        string branchName = "")
+        string branchName = "",
+        string? returnPin = null)
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
@@ -71,6 +73,10 @@ public class PosInvoicePdfService
         if (!string.IsNullOrWhiteSpace(sale.BookingNo))
             heightMm += 10f;
 
+        // The Return/Exchange PIN line (paying slip / authorized reprint only).
+        if (!string.IsNullOrWhiteSpace(returnPin))
+            heightMm += 6f;
+
         var document = Document.Create(container =>
         {
             container.Page(page =>
@@ -92,7 +98,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
                     ComposeItems(col, sale);
                     ComposeTotals(col, sale, paymentTypeNames);
                     // Payment breakdown sits after the Net Payable block and before the terms.
-                    ComposePayments(col, sale, paymentTypeNames);
+                    ComposePayments(col, sale, paymentTypeNames, returnPin);
                     ComposeTerms(col, terms);
                     ComposeFooter(col);
                 });
@@ -206,11 +212,15 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
 
     private static void ComposeTotals(ColumnDescriptor col, SaleMasterDTO sale, IReadOnlyDictionary<int, string>? paymentTypeNames = null)
     {
-        var discount = (sale.CampaignDiscount ?? 0) + (sale.MembershipDiscount ?? 0)
-                     + (sale.InvoiceDiscount ?? 0);
+        var discount = sale.TotalDiscount;
         var exchange = sale.ExchangeAmount ?? 0;
-        var vat = sale.VatAmount ?? 0;
-        var netAmount = sale.NetAmount;
+        // VatAmount/NetAmount are UI-only (not persisted): a re-loaded document
+        // carries TotalVat/TotalBill/TotalDiscount instead. Derive them so a
+        // reprint and the automatic print show the same totals.
+        var vat = sale.VatAmount ?? sale.TotalVat ?? 0;
+        var netAmount = sale.NetAmount != 0
+            ? sale.NetAmount
+            : Math.Max(0, sale.TotalBill - sale.TotalDiscount - exchange);
         var paid = sale.PaidAmount ?? sale.PaymentTransactions?.Sum(p => p.PaidAmount ?? 0) ?? 0;
         var due = sale.DueAmount ?? Math.Max(0, netAmount - paid);
 
@@ -252,7 +262,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
     }
 
     // ── 5.5. Payment breakdown (per payment method, like the payment dialog) ──
-    private static void ComposePayments(ColumnDescriptor col, SaleMasterDTO sale, IReadOnlyDictionary<int, string>? paymentTypeNames)
+    private static void ComposePayments(ColumnDescriptor col, SaleMasterDTO sale, IReadOnlyDictionary<int, string>? paymentTypeNames, string? returnPin = null)
     {
         var payments = sale.PaymentTransactions;
         if (payments == null || payments.Count == 0) return;
@@ -270,7 +280,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
             else
                 name = $"Account #{p.TransactionTypeId}";
 
-            var refNo = string.IsNullOrWhiteSpace(p.TransactionNo) ? "" : $" ({p.TransactionNo})";
+            // Only the ledger name (e.g. "bKash-914") is printed, never the account number.
             // The API already sends the Bangladesh wall clock, so no ToLocalTime().
             var paidOnLocal = p.CreatedDate;
             col.Item().Row(row =>
@@ -278,7 +288,7 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
                 // Payment method on top, paid date/time underneath, amount right aligned.
                 row.RelativeItem().Column(c =>
                 {
-                    c.Item().Text($"{name}{refNo}").FontSize(9);
+                    c.Item().Text(name).FontSize(9);
                     if (paidOnLocal.HasValue && paidOnLocal.Value.Year > 1900)
                         c.Item().Text(paidOnLocal.Value.ToString("dd/MM/yyyy hh:mm tt"))
                             .FontSize(7.5f).FontColor(GreyMedium);
@@ -287,17 +297,9 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
             });
         }
 
-        // Cash tendered / change returned (only when recorded).
-        var tendered = sale.CashTendered ?? 0;
+        // Change returned (only when recorded). The cash tendered row is not
+        // printed: the payment breakdown already shows what was paid.
         var balance = sale.BalanceReturned ?? 0;
-        if (tendered > 0)
-        {
-            col.Item().Row(row =>
-            {
-                row.RelativeItem().Text("Cash Tendered").FontSize(9);
-                row.ConstantItem(66).AlignRight().Text($"{tendered:N2}").FontSize(9);
-            });
-        }
         if (balance > 0)
         {
             col.Item().Row(row =>
@@ -314,6 +316,16 @@ ComposeHeader(col, companyName, branchName, companyAddress, companyContact, comp
             row.RelativeItem().Text("Total Paid").FontSize(9.5f).Bold();
             row.ConstantItem(66).AlignRight().Text($"{totalPaid:N2}").FontSize(9.5f).Bold();
         });
+
+        // Return/Exchange PIN: only on the paying slip or an authorized reprint.
+        if (!string.IsNullOrWhiteSpace(returnPin))
+        {
+            col.Item().PaddingTop(2).Row(row =>
+            {
+                row.RelativeItem().Text("Return/Exchange PIN").FontSize(9.5f).Bold();
+                row.ConstantItem(66).AlignRight().Text(returnPin).FontSize(11f).Bold();
+            });
+        }
 
         col.Item().PaddingTop(2).LineHorizontal(0.6f).LineColor(Black);
     }

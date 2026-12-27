@@ -14,10 +14,12 @@
             <RadzenIcon Icon="request_quote" Style="font-size: 32px; color: var(--rz-primary);" />
             <RadzenText TextStyle="TextStyle.H5"><b>Expense Entry</b></RadzenText>
         </RadzenStack>
+        <ActionAuthorize Action="@PermissionActions.Create">
         <RadzenButton Text="Add Expense"
                       Icon="add"
                       ButtonStyle="ButtonStyle.Primary"
                       Click="@AddExpense" />
+        </ActionAuthorize>
     </RadzenStack>
 </RadzenCard>
 
@@ -164,15 +166,19 @@
                         }
                         else
                         {
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit"
                                           ButtonStyle="ButtonStyle.Info"
                                           Size="ButtonSize.Small"
                                           Class="mr-1"
                                           Click="@(() => EditExpense(data))" />
+                            </ActionAuthorize>
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Size="ButtonSize.Small"
                                           Click="@(() => DeleteExpense(data))" />
+                            </ActionAuthorize>
                         }
                     </Template>
                 </RadzenDataGridColumn>

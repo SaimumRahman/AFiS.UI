@@ -39,7 +39,9 @@
             <RadzenColumn Size="6">
                 <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.End">
                     <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Secondary" Click="@(() => LoadAccounts())" />
+                    <ActionAuthorize Action="@PermissionActions.Create">
                     <RadzenButton Icon="add" Text="Add Account" ButtonStyle="ButtonStyle.Primary" Click="AddAccount" />
+                    </ActionAuthorize>
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
@@ -95,8 +97,12 @@
                             {
                                 <RadzenButton Icon="playlist_add" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Title="Add child" Click="@(() => AddChild(node.Account))" />
                             }
+                            <ActionAuthorize Action="@PermissionActions.Edit">
                             <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Title="Edit" Click="@(() => EditAccount(node.Account))" />
+                            </ActionAuthorize>
+                            <ActionAuthorize Action="@PermissionActions.Delete">
                             <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Title="Delete" Click="@(() => DeleteAccount(node.Account))" />
+                            </ActionAuthorize>
                         </span>
                     </div>
                 }

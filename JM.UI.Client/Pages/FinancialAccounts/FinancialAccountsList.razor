@@ -14,10 +14,12 @@
             <RadzenIcon Icon="account_balance" Style="font-size: 32px; color: var(--rz-primary);" />
             <RadzenText TextStyle="TextStyle.H5"><b>MFS / POS Setup</b></RadzenText>
         </RadzenStack>
+        <ActionAuthorize Action="@PermissionActions.Create">
         <RadzenButton Text="Add New Financial Account"
                       Icon="add"
                       ButtonStyle="ButtonStyle.Primary"
                       Click="@AddFinancialAccount" />
+        </ActionAuthorize>
     </RadzenStack>
 </RadzenCard>
 
@@ -78,17 +80,21 @@
                 <RadzenDataGridColumn TItem="FinancialAccountDTO" Property="Remarks" Title="Remarks" Width="280px" />
                 <RadzenDataGridColumn TItem="FinancialAccountDTO" Title="Actions" Width="220px">
                     <Template Context="data">
+                        <ActionAuthorize Action="@PermissionActions.Edit">
                         <RadzenButton Icon="edit"
                                       ButtonStyle="ButtonStyle.Info"
                                       Size="ButtonSize.Small"
                                       Class="mr-1"
                                       Click="@(() => EditFinancialAccount(data))" />
+                        </ActionAuthorize>
 
+                        <ActionAuthorize Action="@PermissionActions.Delete">
                         <RadzenButton Icon="delete"
                                       ButtonStyle="ButtonStyle.Danger"
                                       Size="ButtonSize.Small"
                                       Class="mr-1"
                                       Click="@(() => DeleteFinancialAccount(data))" />
+                        </ActionAuthorize>
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>

@@ -22,6 +22,8 @@ namespace JM.UI.Client.Pages.Dashboard
         protected AdminDashboardDTO Data { get; set; } = new();
         protected List<StoreDTO> Stores { get; set; } = new();
         protected int? SelectedStoreId { get; set; }
+        protected bool CanSelectAnyStore { get; set; }
+        protected int UserStoreId { get; set; }
         protected string Period { get; set; } = "Today";
         protected bool Loading { get; set; }
 
@@ -35,17 +37,43 @@ namespace JM.UI.Client.Pages.Dashboard
         {
             try
             {
-                Stores = (await ServiceUnitOfWork.StoreService.GetStores())?
-                    .Where(s => !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase))
-                    .ToList() ?? new List<StoreDTO>();
+                // One branch rule for the whole app: a member of a system group
+                // (GroupsRole.IsSystem = 1) may pick any branch; everyone else is
+                // locked to the store they are signed in to.
+                var access = await ResolveStoreAccessAsync();
+                CanSelectAnyStore = access.CanSelectAnyStore;
+                UserStoreId = access.UserStoreId;
+
+                Stores = access.AllStores
+                    .Where(s => CanSelectAnyStore
+                        ? !string.Equals(s.Name?.Trim(), "Damaged", StringComparison.OrdinalIgnoreCase)
+                        : s.Id == access.UserStoreId)
+                    .ToList();
+
+                SelectedStoreId = CanSelectAnyStore
+                    ? null // all branches
+                    : (access.UserStoreId > 0 ? access.UserStoreId : Stores.FirstOrDefault()?.Id);
             }
-            catch { }
+            catch
+            {
+                // Fail closed: a non-admin never falls back to all-branch data.
+                CanSelectAnyStore = false;
+                Stores = new List<StoreDTO>();
+                SelectedStoreId = null;
+            }
 
             await Task.WhenAll(LoadDashboardAsync(), LoadTodoAsync());
         }
 
         protected async Task OnBranchChanged(object value)
         {
+            if (!CanSelectAnyStore)
+            {
+                // Locked to the signed-in store; ignore any attempt to switch.
+                SelectedStoreId = UserStoreId > 0 ? UserStoreId : SelectedStoreId;
+                return;
+            }
+
             if (value == null) { SelectedStoreId = null; }
             else if (int.TryParse(value.ToString(), out var id)) { SelectedStoreId = id <= 0 ? null : id; }
             await LoadDashboardAsync();
@@ -63,6 +91,14 @@ namespace JM.UI.Client.Pages.Dashboard
             Loading = true;
             try
             {
+                // Non-admins never see aggregate all-branch data: without a
+                // resolved store the dashboard stays empty.
+                if (!CanSelectAnyStore && (SelectedStoreId ?? 0) <= 0)
+                {
+                    Data = new AdminDashboardDTO();
+                    return;
+                }
+
                 Data = await ServiceUnitOfWork.DashboardService.GetAdminDashboardAsync(SelectedStoreId, Period)
                        ?? new AdminDashboardDTO();
             }

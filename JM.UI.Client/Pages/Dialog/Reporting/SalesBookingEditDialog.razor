@@ -12,6 +12,9 @@
     .sbe-line { display:grid; grid-template-columns:1fr 220px; gap:8px; align-items:center; padding:6px 0; border-bottom:1px dashed #e3e7ec; }
     .sbe-pay { display:grid; grid-template-columns:1fr 200px; gap:8px; align-items:center; padding:6px 0; border-bottom:1px dashed #e3e7ec; }
     .sbe-actions { display:flex; justify-content:flex-end; gap:8px; border-top:1px solid #e3e7ec; padding-top:12px; }
+    .sbe-total { display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:12px; padding:6px 8px; border-radius:6px; background:#f1f5f9; margin-bottom:4px; }
+    .sbe-total.bad { background:#fdecea; color:#b91c1c; }
+    .sbe-total.ok { background:#dcfce7; color:#166534; }
 </style>
 
 <div class="sbe-wrap">
@@ -41,6 +44,11 @@
 
     <div>
         <div class="sbe-section">Payment method</div>
+        <div class="sbe-total @(IsBalanced ? "ok" : "bad")">
+            <span>Invoice total: <b>@Money(InvoiceTotal)</b></span>
+            <span>Allocated: <b>@Money(AllocatedTotal)</b></span>
+            <span><b>@BalanceText</b></span>
+        </div>
         @if (Payments.Count == 0)
         {
             <div style="color:#6c7480; font-size:12px;">No payments.</div>
@@ -50,8 +58,8 @@
             @foreach (var pay in Payments)
             {
                 <div class="sbe-pay">
-                    <div style="font-size:12px;">Amount: <b>@pay.Amount.ToString("N2")</b></div>
-                    <RadzenDropDown TValue="int" Data="@PaymentMethodOptions" ValueProperty="Id"
+                    <RadzenNumeric TValue="decimal" @bind-Value="pay.Amount" Min="0" Step="0.01" Style="width:100%;" />
+                    <RadzenDropDown TValue="int" Data="@PaymentMethodOptions" TextProperty="AccountName" ValueProperty="Id"
                                     @bind-Value="pay.TransactionTypeId" Style="width:100%;">
                         <Template Context="acc">
                             @acc.AccountName
@@ -73,7 +81,7 @@
 
     <div class="sbe-actions">
         <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Click="@(() => DialogService.Close(false))" />
-        <RadzenButton Text="Save" Icon="save" ButtonStyle="ButtonStyle.Primary" Disabled="@IsSaving" Click="@Save" />
+        <RadzenButton Text="Save" Icon="save" ButtonStyle="ButtonStyle.Primary" Disabled="@(IsSaving || !IsBalanced)" Click="@Save" />
     </div>
 </div>
 
@@ -82,6 +90,7 @@
     [Parameter] public string Type { get; set; } = "Sale"; // Sale | Booking
     [Parameter] public int Id { get; set; }
     [Parameter] public int StoreId { get; set; }
+    [Parameter] public decimal InvoiceTotal { get; set; }
     [Parameter] public List<SalesBookingLineDTO> SourceLines { get; set; } = new();
     [Parameter] public List<SalesBookingPaymentDTO> SourcePayments { get; set; } = new();
     [Parameter] public List<EmployeeModelDTO> Employees { get; set; } = new();
@@ -89,8 +98,18 @@
 
     protected List<SalesBookingLineDTO> Lines { get; set; } = new();
     protected List<SalesBookingPaymentDTO> Payments { get; set; } = new();
+    protected List<FinancialAccountDropdownDTO> AccountOptions { get; set; } = new();
     protected bool IsSaving { get; set; }
     protected string? ErrorMessage { get; set; }
+
+    protected decimal AllocatedTotal => Math.Round(Payments.Sum(p => p.Amount), 2);
+    protected decimal Difference => Math.Round(InvoiceTotal - AllocatedTotal, 2);
+    protected bool IsBalanced => Difference == 0;
+    protected string BalanceText => IsBalanced
+        ? "Balanced"
+        : Difference > 0 ? $"Remaining {Money(Difference)}" : $"Excess {Money(-Difference)}";
+
+    protected static string Money(decimal value) => value.ToString("N2");
 
     protected List<FinancialAccountDropdownDTO> PaymentMethodOptions
     {
@@ -100,12 +119,12 @@
             {
                 new FinancialAccountDropdownDTO { Id = 0, AccountName = "Cash", AccountNo = "" }
             };
-            list.AddRange(FinancialAccounts ?? new List<FinancialAccountDropdownDTO>());
+            list.AddRange(AccountOptions);
             return list;
         }
     }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         Lines = SourceLines.Select(l => new SalesBookingLineDTO
         {
@@ -128,13 +147,64 @@
             PaymentMethod = p.PaymentMethod,
             PaymentType = p.PaymentType
         }).ToList();
-        // Map PayTranId? Need PayTranId. SalesBookingPaymentDTO doesn't have PayTranId. We need it.
+
+        await LoadAccountOptionsAsync();
+    }
+
+    /// <summary>
+    /// Payment method options for THIS invoice's branch. The page's list can be
+    /// stale (it follows the branch filter), so it is re-loaded here and merged,
+    /// and every payment's account is guaranteed to be present - otherwise the
+    /// dropdown has no matching option and renders blank.
+    /// </summary>
+    private async Task LoadAccountOptionsAsync()
+    {
+        List<FinancialAccountDropdownDTO> accounts;
+        try
+        {
+            accounts = (await _serviceUnitOfWork.FinancialAccountsService
+                            .GetFinancialAccountsForDropdown(StoreId > 0 ? StoreId : null))?
+                        .ToList() ?? new();
+        }
+        catch { accounts = new(); }
+
+        foreach (var a in FinancialAccounts ?? new())
+        {
+            if (accounts.All(x => x.Id != a.Id)) accounts.Add(a);
+        }
+
+        foreach (var p in Payments.Where(p => p.TransactionTypeId > 0))
+        {
+            if (accounts.All(x => x.Id != p.TransactionTypeId))
+            {
+                accounts.Add(new FinancialAccountDropdownDTO
+                {
+                    Id = p.TransactionTypeId,
+                    AccountName = string.IsNullOrWhiteSpace(p.PaymentMethod)
+                        ? $"Account {p.TransactionTypeId}"
+                        : p.PaymentMethod
+                });
+            }
+        }
+
+        AccountOptions = accounts;
     }
 
     protected async Task Save()
     {
-        IsSaving = true;
         ErrorMessage = null;
+        if (!IsBalanced)
+        {
+            ErrorMessage = $"Payment total {Money(AllocatedTotal)} must equal the invoice total {Money(InvoiceTotal)}.";
+            return;
+        }
+        if (Payments.Any(p => p.Amount < 0))
+        {
+            ErrorMessage = "Payment amount cannot be negative.";
+            return;
+        }
+
+        IsSaving = true;
         try
         {
             var req = new SalesBookingEditRequestDTO
@@ -151,11 +221,11 @@
                 Payments = Payments.Select(p => new SalesBookingPaymentEditDTO
                 {
                     PayTranId = p.PayTranId,
-                    TransactionTypeId = p.TransactionTypeId
+                    TransactionTypeId = p.TransactionTypeId,
+                    Amount = p.Amount
                 }).ToList()
             };
 
-            // We don't have PayTranId in the DTO; skip payment edit for now unless we extend.
             var res = await _serviceUnitOfWork.ReportingService.UpdateSalesBooking(req);
             if (res != null && res.Success)
             {
