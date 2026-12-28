@@ -34,6 +34,10 @@ public partial class SalesSvReportComponent : PosComponentBase
 
     protected bool IsLoading { get; set; }
     protected bool IsPrinting { get; set; }
+    protected bool HasGenerated { get; set; }
+    protected DateTime? GeneratedFrom { get; set; }
+    protected DateTime? GeneratedTo { get; set; }
+    protected string GeneratedBranchText { get; set; } = "";
     protected List<SalesSvDailyModel> Rows { get; set; } = new();
 
     protected string BranchScopeText
@@ -85,6 +89,11 @@ public partial class SalesSvReportComponent : PosComponentBase
         }
 
         IsLoading = true;
+        // Capture the values actually used for this generation (summary display only).
+        GeneratedFrom = FromDate;
+        GeneratedTo = ToDate;
+        GeneratedBranchText = BranchScopeText;
+        HasGenerated = true;
         try
         {
             int? storeId = CanSelectAnyStore ? SelectedStoreId : UserStoreId;
