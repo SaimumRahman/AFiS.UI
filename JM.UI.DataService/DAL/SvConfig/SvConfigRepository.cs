@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -42,6 +43,19 @@ namespace JM.UI.DataService.DAL.SvConfig
             var client = GetAuthenticatedClient("MainApi");
             var resp = await client.PutAsJsonAsync("api/SvConfig", payload);
             return resp.IsSuccessStatusCode ? "Saved" : await resp.Content.ReadAsStringAsync();
+        }
+
+        public async Task<List<SalesSvDailyModel>> GetSalesSvReportAsync(DateTime fromDate, DateTime toDate, int? storeId)
+        {
+            var client = GetAuthenticatedClient("MainApi");
+            var url = $"api/SalesSv/report?fromDate={fromDate:yyyy-MM-dd}&toDate={toDate:yyyy-MM-dd}";
+            if (storeId.HasValue && storeId.Value > 0) url += $"&storeId={storeId.Value}";
+            using var resp = await client.GetAsync(url);
+            if (!resp.IsSuccessStatusCode) return new List<SalesSvDailyModel>();
+            var body = await resp.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(body) || body.Trim() == "null") return new List<SalesSvDailyModel>();
+            return System.Text.Json.JsonSerializer.Deserialize<List<SalesSvDailyModel>>(body,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)) ?? new List<SalesSvDailyModel>();
         }
     }
 }

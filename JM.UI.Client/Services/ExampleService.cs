@@ -722,6 +722,15 @@ namespace JM.UI.Client.Services
                     },
                     new Example
                     {
+                        Name        = "Sales SV Report",
+                        Path        = "/SalesSvReport",
+                        Icon        = "\ue8f9",
+                        Title       = "Sales SV Report",
+                        Description = "Daily SV target vs flagged fully-paid sales totals and snapshotted group VAT",
+                        Tags        = new[] { "sales", "sv", "report", "vat", "target" }
+                    },
+                    new Example
+                    {
                         Name        = "Sales & Booking Report",
                         Path        = "/SalesBookingReport",
                         Icon        = "\ue8f9",

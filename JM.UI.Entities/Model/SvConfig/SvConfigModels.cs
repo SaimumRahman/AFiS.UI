@@ -16,6 +16,17 @@ namespace JM.UI.Entities.Model.SvConfig
         public List<SvConfigDayModel> Days { get; set; } = new();
         public List<SvConfigLogModel> Logs { get; set; } = new();
     }
+    // One daily row of the Sales SV Report.
+    public class SalesSvDailyModel
+    {
+        public int StoreId { get; set; }
+        public string StoreName { get; set; } = "";
+        public DateTime BusinessDate { get; set; }
+        public decimal SvTarget { get; set; }
+        public int InvoiceCount { get; set; }
+        public decimal NetSales { get; set; }
+        public decimal VatAmount { get; set; }
+    }
     public class SvConfigOptionsStoreModel { public int Id { get; set; } public string Name { get; set; } = ""; public string Code { get; set; } = ""; }
     public class SvConfigOptionsModel
     {

@@ -1,0 +1,114 @@
+@page "/SalesSvReport"
+@using JM.UI.Entities.Model.SvConfig
+@attribute [Authorize]
+@inherits SalesSvReportComponent
+
+<PageTitle>Sales SV Report</PageTitle>
+
+<style>
+    .svr-card { background:#fff; border:1px solid var(--af-border,#E7E3E1); border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,.05); padding:18px; margin-bottom:18px; }
+    .svr-title { font-size:1.25rem; font-weight:700; display:flex; align-items:center; gap:.5rem; }
+    .svr-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .svr-table th, .svr-table td { padding:8px 10px; border:1px solid #dee2e6; }
+    .svr-table th { background:#f8f9fa; font-weight:600; text-align:left; }
+    .svr-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .svr-total td { font-weight:700; background:#f0f7ff; }
+    .svr-empty { text-align:center; color:#6c7480; padding:2rem; }
+</style>
+
+<RadzenContent Container="main" class="p-4">
+    <div class="svr-card">
+        <div class="flex justify-between items-center mb-4">
+            <div class="svr-title">
+                <RadzenIcon Icon="receipt_long" Style="font-size:1.75rem;color:var(--rz-primary);" />
+                Sales SV Report
+            </div>
+            <div class="flex gap-2">
+                <RadzenButton Icon="download" Text="CSV" ButtonStyle="ButtonStyle.Light"
+                              Click="DownloadCsv" Disabled="@(!Rows.Any())" />
+                <RadzenButton Icon="picture_as_pdf" Text="Download PDF" ButtonStyle="ButtonStyle.Success"
+                              Click="PrintReport" IsBusy="@IsPrinting" Disabled="@(!Rows.Any())" />
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 items-start md:items-end flex-wrap">
+            @if (CanSelectAnyStore)
+            {
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+                    <RadzenDropDown Data="StoreOptions" TextProperty="Name" ValueProperty="Id"
+                                    @bind-Value="SelectedStoreId" AllowClear="true" Placeholder="All Branches"
+                                    Style="width:220px;" />
+                </div>
+            }
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+                <RadzenDatePicker @bind-Value="FromDate" DateFormat="dd/MM/yyyy" Style="width:150px;" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+                <RadzenDatePicker @bind-Value="ToDate" DateFormat="dd/MM/yyyy" Style="width:150px;" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">&nbsp;</label>
+                <RadzenButton Icon="search" Text="Generate" ButtonStyle="ButtonStyle.Primary"
+                              Click="Generate" IsBusy="@IsLoading" Style="height:38px;" />
+            </div>
+            <div class="ml-auto text-right text-sm text-gray-600">
+                <div><strong>Branch:</strong> @BranchScopeText</div>
+                <div><strong>Period:</strong> @FromDate?.ToString("dd-MMM-yyyy") - @ToDate?.ToString("dd-MMM-yyyy")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="svr-card">
+        @if (IsLoading)
+        {
+            <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+        }
+        else if (!Rows.Any())
+        {
+            <div class="svr-empty">No SV data for the selected filters. Press Generate.</div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="svr-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Branch</th>
+                            <th class="num">SV Target</th>
+                            <th class="num">Invoices</th>
+                            <th class="num">Net Sales</th>
+                            <th class="num">SV %</th>
+                            <th class="num">SV VAT Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Rows)
+                        {
+                            <tr>
+                                <td>@r.BusinessDate.ToString("dd-MMM-yyyy")</td>
+                                <td>@r.StoreName</td>
+                                <td class="num">@r.SvTarget.ToString("N2")</td>
+                                <td class="num">@r.InvoiceCount</td>
+                                <td class="num">@r.NetSales.ToString("N2")</td>
+                                <td class="num">@Pct(r).ToString("N2")%</td>
+                                <td class="num">@r.VatAmount.ToString("N2")</td>
+                            </tr>
+                        }
+                        <tr class="svr-total">
+                            <td colspan="2">TOTAL</td>
+                            <td class="num">@Rows.Sum(r => r.SvTarget).ToString("N2")</td>
+                            <td class="num">@Rows.Sum(r => r.InvoiceCount)</td>
+                            <td class="num">@Rows.Sum(r => r.NetSales).ToString("N2")</td>
+                            <td class="num"></td>
+                            <td class="num">@Rows.Sum(r => r.VatAmount).ToString("N2")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</RadzenContent>
