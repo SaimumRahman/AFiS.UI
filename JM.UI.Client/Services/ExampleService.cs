@@ -764,6 +764,15 @@ namespace JM.UI.Client.Services
                         Title       = "Stock Aging Report",
                         Description = "Stock aging matrix with transfer/dead-stock/broken-size-run actions",
                         Tags        = new[] { "stock", "aging", "transfer", "report", "branch" }
+                    },
+                    new Example
+                    {
+                        Name        = "Stock Audit",
+                        Path        = "/StockAudit",
+                        Icon        = "\ue8f9",
+                        Title       = "Stock Audit",
+                        Description = "Blind stock audit with recount, manager/director approval and voucher posting",
+                        Tags        = new[] { "stock", "audit", "count", "voucher" }
                     }
                 }
             },

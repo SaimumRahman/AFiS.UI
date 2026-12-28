@@ -1,0 +1,136 @@
+@page "/StockAudit"
+@using JM.UI.Entities.Model.StockAudit
+@attribute [Authorize]
+@inherits StockAuditComponent
+
+<PageTitle>Stock Audit</PageTitle>
+
+<RadzenContent Container="main" class="p-4">
+    @if (Screen == "list")
+    {
+        <div class="card">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-lg font-bold">Stock Audit Vouchers</h2>
+                <RadzenButton Text="+ New Stock Audit" Icon="add" ButtonStyle="ButtonStyle.Primary" Click="@(() => Screen = "setup")" />
+            </div>
+            <div class="mb-3">
+                <RadzenDropDown @bind-Value="StatusFilter" Data="@(new[]{"All","In progress","Approved","Rejected"})" Change="@(_ => LoadList())" Style="width:200px;" />
+            </div>
+            @if (IsLoading) { <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" /> }
+            else
+            {
+                <RadzenDataGrid Data="Audits" TItem="SaAuditHeaderModel" AllowPaging="true" PageSize="20">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="AuditNo" Title="Audit No" />
+                        <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="StartedAt" Title="Date" FormatString="{0:dd-MMM-yyyy}" />
+                        <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="StartedByName" Title="Counted by" />
+                        <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="Status" Title="Status" />
+                        <RadzenDataGridColumn TItem="SaAuditHeaderModel" Title="Action" Width="120px">
+                            <Template Context="a">
+                                <RadzenButton Text="Open" Size="ButtonSize.Small" Click="@(() => OpenAudit(a.AuditId, a.Status == "counting"))" />
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            }
+        </div>
+    }
+    else if (Screen == "setup")
+    {
+        <div class="card">
+            <h2 class="text-lg font-bold mb-3">New Stock Audit</h2>
+            <div class="flex gap-3 mb-3 flex-wrap">
+                <div>
+                    <label class="block text-sm mb-1">Group Id (optional)</label>
+                    <RadzenNumeric @bind-Value="ScopeGroup" Style="width:160px;" />
+                </div>
+                <div>
+                    <label class="block text-sm mb-1">Product/SubGroup Id (optional)</label>
+                    <RadzenNumeric @bind-Value="ScopeProduct" Style="width:160px;" />
+                </div>
+                <div>
+                    <label class="block text-sm mb-1">Sub-product/Design Id (optional)</label>
+                    <RadzenNumeric @bind-Value="ScopeSub" Style="width:160px;" />
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Light" Click="@(() => Screen = "list")" />
+                <RadzenButton Text="Start audit" ButtonStyle="ButtonStyle.Success" Click="@StartNew" />
+            </div>
+        </div>
+    }
+    else if (Detail != null && Screen == "count")
+    {
+        <div class="card">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-lg font-bold">@Detail.Header.AuditNo</h2>
+                <RadzenButton Text="Cancel audit" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@Cancel" />
+            </div>
+            <p class="text-sm text-gray-600 mb-3">Scope: @Detail.Header.ScopeLabel | Blind count: expected stock is hidden.</p>
+            <RadzenDataGrid Data="Detail.Lines" TItem="SaAuditLineModel" AllowPaging="true" PageSize="25">
+                <Columns>
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="ItemName" Title="Item" />
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="ItemCode" Title="Code" />
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Title="Counted">
+                        <Template Context="l">
+                            @if (l.CountedQty == null)
+                            {
+                                <RadzenButton Text="Confirm 0" Size="ButtonSize.ExtraSmall" Click="@(() => ConfirmZero(l.ItemId))" />
+                            }
+                            else
+                            {
+                                <span>@l.CountedQty</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Title="Add count">
+                        <Template Context="l">
+                            <RadzenNumeric @bind-Value="l.CountedQty" Style="width:80px;" />
+                            <RadzenButton Text="+" Size="ButtonSize.ExtraSmall" Click="@(() => RecordCount(l.ItemId, l.CountedQty ?? 1))" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+            <div class="mt-3">
+                <RadzenButton Text="Submit report" ButtonStyle="ButtonStyle.Primary" Click="@Submit" />
+                <RadzenButton Text="Back to list" ButtonStyle="ButtonStyle.Light" Click="@BackToList" Class="ml-2" />
+            </div>
+        </div>
+    }
+    else if (Detail != null && (Screen == "mgr" || Screen == "dir"))
+    {
+        <div class="card">
+            <h2 class="text-lg font-bold mb-2">@Detail.Header.AuditNo — Review</h2>
+            <p class="text-sm text-gray-600 mb-3">Shortage: @Detail.ShortageValue.ToString("N2") | Excess: @Detail.ExcessValue.ToString("N2") | Abs: @Detail.AbsVariance.ToString("N2")</p>
+            <RadzenDataGrid Data="Detail.Lines" TItem="SaAuditLineModel" AllowPaging="true" PageSize="25">
+                <Columns>
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="ItemName" Title="Item" />
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="SystemQty" Title="System" />
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="CountedQty" Title="Counted" />
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="Diff" Title="Diff" />
+                    <RadzenDataGridColumn TItem="SaAuditLineModel" Property="Value" Title="Value" />
+                </Columns>
+            </RadzenDataGrid>
+            <div class="mt-3 flex gap-2 flex-wrap">
+                @if (Screen == "mgr")
+                {
+                    <RadzenButton Text="Accept" ButtonStyle="ButtonStyle.Success" Click="@ManagerAccept" />
+                }
+                else
+                {
+                    <RadzenButton Text="Accept & post" ButtonStyle="ButtonStyle.Success" Click="@DirectorAccept" />
+                    <RadzenButton Text="Reject" ButtonStyle="ButtonStyle.Danger" Click="@(() => Reject("Variance too high"))" />
+                }
+                <RadzenButton Text="Back to list" ButtonStyle="ButtonStyle.Light" Click="@BackToList" />
+            </div>
+        </div>
+    }
+    else if (Detail != null && Screen == "vch")
+    {
+        <div class="card">
+            <h2 class="text-lg font-bold mb-2">Voucher & Log</h2>
+            <p class="text-sm text-gray-600 mb-3">Status: @Detail.Header.Status | Voucher: @Detail.Header.VoucherNo</p>
+            <RadzenButton Text="Back to list" ButtonStyle="ButtonStyle.Light" Click="@BackToList" />
+        </div>
+    }
+</RadzenContent>

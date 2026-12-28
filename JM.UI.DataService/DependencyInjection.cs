@@ -38,6 +38,7 @@ using JM.UI.DataService.DAL.Stock;
 using JM.UI.DataService.DAL.Sms;
 using JM.UI.DataService.DAL.StockReport;
 using JM.UI.DataService.DAL.Stores;
+using JM.UI.DataService.DAL.StockAudit;
 using JM.UI.DataService.DAL.SvConfig;
 using JM.UI.DataService.DAL.SubGroups;
 using JM.UI.DataService.DAL.SupplierPayments;
@@ -68,6 +69,7 @@ namespace JM.UI.DataService
           
             services.AddScoped<IUserAuthRepository, UsersAuthRepository>();
             services.AddScoped<ISvConfigRepository, SvConfigRepository>();
+services.AddScoped<IStockAuditRepository, StockAuditRepository>();
             services.AddScoped<IApprovalLevelRepository, ApprovalLevelRepository>();
             services.AddScoped<IApprovalLevelApproverRepository, ApprovalLevelApproverRepository>();
             services.AddScoped<IPendingApprovalRepository, PendingApprovalRepository>();
