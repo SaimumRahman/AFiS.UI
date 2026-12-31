@@ -42,7 +42,21 @@ namespace JM.UI.DataService.DAL.SvConfig
         {
             var client = GetAuthenticatedClient("MainApi");
             var resp = await client.PutAsJsonAsync("api/SvConfig", payload);
-            return resp.IsSuccessStatusCode ? "Saved" : await resp.Content.ReadAsStringAsync();
+            if (!resp.IsSuccessStatusCode) return await resp.Content.ReadAsStringAsync();
+            var body = await resp.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(body)) return "Saved";
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(body);
+                if (doc.RootElement.TryGetProperty("isSuccessStatus", out var ok) && !ok.GetBoolean())
+                {
+                    if (doc.RootElement.TryGetProperty("message", out var msg))
+                        return msg.GetString() ?? "Save failed";
+                    return "Save failed";
+                }
+            }
+            catch { }
+            return "Saved";
         }
 
         public async Task<List<SalesSvDailyModel>> GetSalesSvReportAsync(DateTime fromDate, DateTime toDate, int? storeId)

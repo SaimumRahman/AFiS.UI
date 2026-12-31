@@ -1,6 +1,15 @@
+using JM.UI.DataService.DAL.Designs;
+using JM.UI.DataService.DAL.Groups;
 using JM.UI.DataService.DAL.StockAudit;
+using JM.UI.DataService.DAL.Stores;
+using JM.UI.DataService.DAL.SubGroups;
+using JM.UI.Entities.Model.Designs;
+using JM.UI.Entities.Model.Groups;
 using JM.UI.Entities.Model.StockAudit;
+using JM.UI.Entities.Model.Stores;
+using JM.UI.Entities.Model.SubGroups;
 using JM.UIWeb.CustomBase;
+using Radzen;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using System;
@@ -13,6 +22,10 @@ namespace JM.UI.Client.Pages.Stock;
 public partial class StockAuditComponent : PosComponentBase
 {
     [Inject] public IStockAuditRepository Repo { get; set; } = default!;
+    [Inject] public IStoreRepository StoreRepository { get; set; } = default!;
+    [Inject] public IGroupRepository GroupRepository { get; set; } = default!;
+    [Inject] public ISubGroupRepository SubGroupRepository { get; set; } = default!;
+    [Inject] public IDesignRepository DesignRepository { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState> AuthStateTask { get; set; } = default!;
 
     protected string Screen { get; set; } = "list";
@@ -25,11 +38,49 @@ public partial class StockAuditComponent : PosComponentBase
     protected int? ScopeProduct { get; set; }
     protected int? ScopeSub { get; set; }
     protected bool IsLoading { get; set; }
+    protected bool CanSelectAnyStore { get; set; } = true;
+
+    public sealed class LookupOption { public int Id { get; set; } public string Name { get; set; } = ""; }
+
+    protected List<LookupOption> StoreOptions { get; set; } = new();
+    protected List<LookupOption> GroupOptions { get; set; } = new();
+    protected List<LookupOption> ProductOptions { get; set; } = new();
+    protected List<LookupOption> SubOptions { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
         await TokenService.InitializeTokenAsync();
+        var access = await ResolveStoreAccessAsync();
+        CanSelectAnyStore = access.CanSelectAnyStore;
+        StoreOptions = access.AccessibleStores.Select(s => new LookupOption { Id = s.Id, Name = s.Name }).ToList();
+        SelectedStoreId = access.UserStoreId > 0 ? access.UserStoreId : (StoreOptions.FirstOrDefault()?.Id);
+        var groups = await GroupRepository.GetGroups();
+        GroupOptions = groups.Select(g => new LookupOption { Id = g.Id, Name = g.Name ?? "" }).ToList();
         await LoadList();
+    }
+
+    protected async Task OnGroupChanged(object? value)
+    {
+        ScopeProduct = null;
+        ScopeSub = null;
+        ProductOptions = new();
+        SubOptions = new();
+        if (ScopeGroup.HasValue && ScopeGroup.Value > 0)
+        {
+            var subs = await SubGroupRepository.LoadSubGroupsByGroup(ScopeGroup.Value) ?? new List<SubGroupModelDTO>();
+            ProductOptions = subs.Select(s => new LookupOption { Id = s.Id, Name = s.Name ?? "" }).ToList();
+        }
+    }
+
+    protected async Task OnProductChanged(object? value)
+    {
+        ScopeSub = null;
+        SubOptions = new();
+        if (ScopeProduct.HasValue && ScopeProduct.Value > 0)
+        {
+            var designs = await DesignRepository.LoadDesignsBySubGroup(ScopeProduct.Value) ?? new List<DesignModelDTO>();
+            SubOptions = designs.Select(d => new LookupOption { Id = d.Id, Name = d.Name ?? "" }).ToList();
+        }
     }
 
     protected async Task LoadList()
@@ -43,6 +94,7 @@ public partial class StockAuditComponent : PosComponentBase
     {
         var id = await Repo.StartAsync(SelectedStoreId ?? 0, ScopeGroup, ScopeProduct, ScopeSub);
         if (id > 0) { await OpenAudit(id, true); }
+        else { notificationService.Notify(NotificationSeverity.Warning, "Cannot start audit", "An open audit already exists for this branch, or the request failed. Submit/close the existing audit first."); }
     }
 
     protected async Task OpenAudit(int id, bool blind)

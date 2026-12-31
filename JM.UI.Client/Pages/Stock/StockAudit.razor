@@ -39,20 +39,71 @@
     {
         <div class="card">
             <h2 class="text-lg font-bold mb-3">New Stock Audit</h2>
-            <div class="flex gap-3 mb-3 flex-wrap">
-                <div>
-                    <label class="block text-sm mb-1">Group Id (optional)</label>
-                    <RadzenNumeric @bind-Value="ScopeGroup" Style="width:160px;" />
-                </div>
-                <div>
-                    <label class="block text-sm mb-1">Product/SubGroup Id (optional)</label>
-                    <RadzenNumeric @bind-Value="ScopeProduct" Style="width:160px;" />
-                </div>
-                <div>
-                    <label class="block text-sm mb-1">Sub-product/Design Id (optional)</label>
-                    <RadzenNumeric @bind-Value="ScopeSub" Style="width:160px;" />
-                </div>
-            </div>
+            <RadzenCard class="mb-3" Style="padding:0.6rem 0.75rem;">
+                <RadzenRow Gap="0.5rem">
+                    <RadzenColumn Size="12" SizeMD="3">
+                        <RadzenStack Gap="0.15rem">
+                            <RadzenLabel Text="Branch / Store" Component="StoreFilter" />
+                            <RadzenDropDown @bind-Value="SelectedStoreId"
+                                            Data="@StoreOptions"
+                                            TextProperty="Name"
+                                            ValueProperty="Id"
+                                            Placeholder="Select branch"
+                                            AllowFiltering="true"
+                                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            AllowClear="false"
+                                            Disabled="@(!CanSelectAnyStore)"
+                                            Style="width:100%;" />
+                        </RadzenStack>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="3">
+                        <RadzenStack Gap="0.15rem">
+                            <RadzenLabel Text="Group" Component="GroupFilter" />
+                            <RadzenDropDown @bind-Value="ScopeGroup"
+                                            Data="@GroupOptions"
+                                            TextProperty="Name"
+                                            ValueProperty="Id"
+                                            Placeholder="All Groups"
+                                            AllowFiltering="true"
+                                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            AllowClear="true"
+                                            Change="@OnGroupChanged"
+                                            Style="width:100%;" />
+                        </RadzenStack>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="3">
+                        <RadzenStack Gap="0.15rem">
+                            <RadzenLabel Text="Product / SubGroup" Component="ProductFilter" />
+                            <RadzenDropDown @bind-Value="ScopeProduct"
+                                            Data="@ProductOptions"
+                                            TextProperty="Name"
+                                            ValueProperty="Id"
+                                            Placeholder="All Products"
+                                            AllowFiltering="true"
+                                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            AllowClear="true"
+                                            Disabled="@(ScopeGroup == null)"
+                                            Change="@OnProductChanged"
+                                            Style="width:100%;" />
+                        </RadzenStack>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="3">
+                        <RadzenStack Gap="0.15rem">
+                            <RadzenLabel Text="Sub-product / Design" Component="DesignFilter" />
+                            <RadzenDropDown @bind-Value="ScopeSub"
+                                            Data="@SubOptions"
+                                            TextProperty="Name"
+                                            ValueProperty="Id"
+                                            Placeholder="All Sub-products"
+                                            AllowFiltering="true"
+                                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            AllowClear="true"
+                                            Disabled="@(ScopeProduct == null)"
+                                            Style="width:100%;" />
+                        </RadzenStack>
+                    </RadzenColumn>
+                </RadzenRow>
+            </RadzenCard>
             <div class="flex gap-2">
                 <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Light" Click="@(() => Screen = "list")" />
                 <RadzenButton Text="Start audit" ButtonStyle="ButtonStyle.Success" Click="@StartNew" />
