@@ -100,9 +100,39 @@
                     </RadzenColumn>
                 </RadzenRow>
 
+                <!-- Search Bar -->
+                <RadzenRow AlignItems="AlignItems.Center" Gap="0.5rem">
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <RadzenStack Gap="0.25rem">
+                            <RadzenLabel Text="Search" />
+                            <RadzenTextBox @bind-Value="@SearchText"
+                                           Placeholder="Search by route name or path..."
+                                           Style="width: 100%;"
+                                           @oninput="@((args) => OnSearchChanged(args.Value?.ToString() ?? string.Empty))"
+                                           aria-label="Search routes" />
+                        </RadzenStack>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End" Gap="0.5rem" Style="margin-top: 1.5rem;">
+                            @if (!string.IsNullOrWhiteSpace(SearchText))
+                            {
+                                <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-tertiary);">
+                                    Showing @FilteredRoutePermissions.Count of @RoutePermissions.Count routes
+                                </RadzenText>
+                                <RadzenButton Icon="close"
+                                              ButtonStyle="ButtonStyle.Light"
+                                              Size="ButtonSize.Small"
+                                              Variant="Variant.Flat"
+                                              Click="@ClearSearch"
+                                              aria-label="Clear search" />
+                            }
+                        </RadzenStack>
+                    </RadzenColumn>
+                </RadzenRow>
+
                 <!-- Permissions Grid -->
                 <RadzenDataGrid @ref="PermissionsGrid"
-                                Data="@RoutePermissions"
+                                Data="@FilteredRoutePermissions"
                                 TItem="GroupActionPermissionDTO"
                                 AllowFiltering="true"
                                 AllowColumnResize="true"

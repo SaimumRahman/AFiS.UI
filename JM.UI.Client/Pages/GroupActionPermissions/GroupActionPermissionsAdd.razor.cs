@@ -17,6 +17,8 @@ namespace JM.UI.Client.Pages.Permission
         protected string? SelectedGroupName { get; set; }
         protected List<GroupRoleDTO> Groups { get; set; } = new();
         protected List<GroupActionPermissionDTO> RoutePermissions { get; set; } = new();
+        protected List<GroupActionPermissionDTO> FilteredRoutePermissions { get; set; } = new();
+        protected string SearchText { get; set; } = string.Empty;
         protected RadzenDataGrid<GroupActionPermissionDTO> PermissionsGrid = default!;
         protected bool IsSaving { get; set; } = false;
         protected bool IsLoading { get; set; } = false;
@@ -59,6 +61,8 @@ namespace JM.UI.Client.Pages.Permission
                 SelectedGroupId = 0;
                 SelectedGroupName = null;
                 RoutePermissions = new List<GroupActionPermissionDTO>();
+                SearchText = string.Empty;
+                ApplyFilter();
             }
         }
 
@@ -91,6 +95,7 @@ namespace JM.UI.Client.Pages.Permission
                     CanResetPin = rp.HasResetPinPermission
                 }).ToList();
 
+                ApplyFilter();
                 StateHasChanged();
             }
             catch (Exception ex)
@@ -105,7 +110,7 @@ namespace JM.UI.Client.Pages.Permission
 
         protected void SelectAllPermissions()
         {
-            foreach (var route in RoutePermissions)
+            foreach (var route in FilteredRoutePermissions)
             {
                 route.CanView = true;
                 route.CanCreate = true;
@@ -120,7 +125,7 @@ namespace JM.UI.Client.Pages.Permission
 
         protected void ClearAllPermissions()
         {
-            foreach (var route in RoutePermissions)
+            foreach (var route in FilteredRoutePermissions)
             {
                 route.CanView = false;
                 route.CanCreate = false;
@@ -130,6 +135,32 @@ namespace JM.UI.Client.Pages.Permission
                 route.CanReprintPin = false;
                 route.CanResetPin = false;
             }
+            StateHasChanged();
+        }
+
+        protected void ApplyFilter()
+        {
+            var query = RoutePermissions.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                query = query.Where(r =>
+                    (r.RouteName?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (r.RoutePath?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false));
+            }
+            FilteredRoutePermissions = query.ToList();
+        }
+
+        protected void OnSearchChanged(string value)
+        {
+            SearchText = value ?? string.Empty;
+            ApplyFilter();
+            StateHasChanged();
+        }
+
+        protected void ClearSearch()
+        {
+            SearchText = string.Empty;
+            ApplyFilter();
             StateHasChanged();
         }
 
