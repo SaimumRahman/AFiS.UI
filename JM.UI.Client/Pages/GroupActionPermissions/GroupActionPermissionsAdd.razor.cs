@@ -18,6 +18,18 @@ namespace JM.UI.Client.Pages.Permission
         protected List<GroupRoleDTO> Groups { get; set; } = new();
         protected List<GroupActionPermissionDTO> RoutePermissions { get; set; } = new();
         protected List<GroupActionPermissionDTO> FilteredRoutePermissions { get; set; } = new();
+
+        public sealed class MenuGroup
+        {
+            public string Name { get; set; } = "";
+            public List<SubmenuGroup> Submenus { get; set; } = new();
+        }
+        public sealed class SubmenuGroup
+        {
+            public string? Name { get; set; }
+            public List<GroupActionPermissionDTO> Pages { get; set; } = new();
+        }
+        protected List<MenuGroup> GroupedPermissions { get; set; } = new();
         protected string SearchText { get; set; } = string.Empty;
         protected RadzenDataGrid<GroupActionPermissionDTO> PermissionsGrid = default!;
         protected bool IsSaving { get; set; } = false;
@@ -81,19 +93,30 @@ namespace JM.UI.Client.Pages.Permission
                     .GetGroupActionPermissions(SelectedGroupId);
 
                 // Transform the result into RoutePermissionModel
-                RoutePermissions = routePermissions.Select(rp => new GroupActionPermissionDTO
-                {
-                    RouteId = rp.RouteId,
-                    RouteName = rp.RouteName,
-                    RoutePath = rp.RoutePath ?? rp.RouteName,
-                    CanView = rp.HasViewPermission,
-                    CanCreate = rp.HasCreatePermission,
-                    CanEdit = rp.HasEditPermission,
-                    CanDelete = rp.HasDeletePermission,
-                    CanOverride = rp.HasOverridePermission,
-                    CanReprintPin = rp.HasReprintPinPermission,
-                    CanResetPin = rp.HasResetPinPermission
-                }).ToList();
+                RoutePermissions = routePermissions
+                    .Where(rp => rp.IsPermitted)
+                    .Select(rp => new GroupActionPermissionDTO
+                    {
+                        RouteId = rp.RouteId,
+                        RouteName = rp.RouteName,
+                        RoutePath = rp.RoutePath ?? rp.RouteName,
+                        IsActive = rp.IsActive,
+                        ParentRouteId = rp.ParentRouteId,
+                        ParentRouteName = rp.ParentRouteName,
+                        MenuTitle = rp.MenuTitle,
+                        SortOrder = rp.SortOrder,
+                        IsMenuItem = rp.IsMenuItem,
+                        MenuPath = rp.MenuPath,
+                        MenuRootName = rp.MenuRootName,
+                        IsPermitted = rp.IsPermitted,
+                        CanView = rp.HasViewPermission,
+                        CanCreate = rp.HasCreatePermission,
+                        CanEdit = rp.HasEditPermission,
+                        CanDelete = rp.HasDeletePermission,
+                        CanOverride = rp.HasOverridePermission,
+                        CanReprintPin = rp.HasReprintPinPermission,
+                        CanResetPin = rp.HasResetPinPermission
+                    }).ToList();
 
                 ApplyFilter();
                 StateHasChanged();
@@ -145,9 +168,36 @@ namespace JM.UI.Client.Pages.Permission
             {
                 query = query.Where(r =>
                     (r.RouteName?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    (r.RoutePath?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false));
+                    (r.RoutePath?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (r.MenuRootName?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (r.MenuPath?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false));
             }
             FilteredRoutePermissions = query.ToList();
+            BuildGroupedPermissions();
+        }
+
+        protected void BuildGroupedPermissions()
+        {
+            GroupedPermissions = FilteredRoutePermissions
+                .GroupBy(r => string.IsNullOrWhiteSpace(r.MenuRootName) ? (r.MenuTitle ?? r.RouteName) : r.MenuRootName!)
+                .Select(menu => new MenuGroup
+                {
+                    Name = menu.Key,
+                    Submenus = menu
+                        .GroupBy(r =>
+                        {
+                            var segments = (r.MenuPath ?? "").Split(" / ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                            return segments.Length >= 2 ? segments[1] : null;
+                        })
+                        .Select(sub => new SubmenuGroup
+                        {
+                            Name = sub.Key,
+                            Pages = sub.OrderBy(p => p.SortOrder).ThenBy(p => p.RouteName).ToList()
+                        })
+                        .ToList()
+                })
+                .OrderBy(m => m.Name)
+                .ToList();
         }
 
         protected void OnSearchChanged(string value)

@@ -130,141 +130,60 @@
                     </RadzenColumn>
                 </RadzenRow>
 
-                <!-- Permissions Grid -->
-                <RadzenDataGrid @ref="PermissionsGrid"
-                                Data="@FilteredRoutePermissions"
-                                TItem="GroupActionPermissionDTO"
-                                AllowFiltering="true"
-                                AllowColumnResize="true"
-                                AllowSorting="true"
-                                FilterMode="FilterMode.Simple"
-                                IsLoading="@IsLoading"
-                                GridLines="DataGridGridLines.Both"
-                                Density="Density.Compact"
-                                AllowPaging="false"
-                                Style="height: 500px; overflow: auto;">
-
-                    <Columns>
-                        <!-- Route Name -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Property="RouteName" Title="Route Name" Width="200px" Frozen="true">
-                            <Template Context="route">
-                                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
-                                    <RadzenIcon Icon="folder" Style="color: var(--rz-primary);" />
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="font-weight: 500;">
-                                        @route.RouteName
-                                    </RadzenText>
-                                </RadzenStack>
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Route Path -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Property="RoutePath" Title="Route Path" Width="250px">
-                            <Template Context="route">
-                                <RadzenText TextStyle="TextStyle.Body2" Style="color: var(--rz-text-secondary); font-family: monospace;">
-                                    @route.RoutePath
-                                </RadzenText>
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- View Permission -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="View" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanView"
-                                                Name="@($"view_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Create Permission -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Create" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanCreate"
-                                                Name="@($"view_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Edit Permission -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Edit" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanEdit"
-                                                Name="@($"view_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Delete Permission -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Delete" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanDelete"
-                                                Name="@($"view_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Override Permission: approve a Return/Exchange without a PIN -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Override" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanOverride"
-                                                Name="@($"override_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Reprint PIN Permission -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Reprint PIN" Width="110px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanReprintPin"
-                                                Name="@($"reprintpin_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Reset PIN Permission (view + overwrite the PIN on CustomerSalesReport) -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Reset PIN" Width="100px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenCheckBox @bind-Value="@route.CanResetPin"
-                                                Name="@($"resetpin_{route.RouteId}")" />
-                            </Template>
-                        </RadzenDataGridColumn>
-
-                        <!-- Permission Summary -->
-                        <RadzenDataGridColumn TItem="GroupActionPermissionDTO" Title="Permissions" Width="180px" Sortable="false" Filterable="false">
-                            <Template Context="route">
-                                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" Wrap="FlexWrap.Wrap">
-                                    @if (route.CanView)
+                <!-- Permissions cascade -->
+                <div style="max-height: 620px; overflow: auto; border: 1px solid var(--rz-border-color); border-radius: var(--rz-border-radius);">
+                    @foreach (var menu in GroupedPermissions)
+                    {
+                        <details open class="mb-2" style="border-bottom: 1px solid var(--rz-border-color);">
+                            <summary style="cursor: pointer; padding: 0.75rem 1rem; font-weight: 600; background: var(--rz-base-100);">
+                                <RadzenIcon Icon="folder" Style="color: var(--rz-primary);" /> @menu.Name
+                                <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Text="@($"{menu.Submenus.Sum(s => s.Pages.Count)} pages")" Style="margin-left: 0.5rem;" />
+                            </summary>
+                            <div style="padding: 0.5rem 1rem 1rem 2rem;">
+                                @foreach (var submenu in menu.Submenus)
+                                {
+                                    @if (!string.IsNullOrWhiteSpace(submenu.Name))
                                     {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Text="View" Style="font-size: 0.7rem;" />
+                                        <div style="font-weight: 500; color: var(--rz-text-secondary); margin: 0.5rem 0 0.25rem 0;">@submenu.Name</div>
                                     }
-                                    @if (route.CanCreate)
+                                    @foreach (var route in submenu.Pages)
                                     {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Create" Style="font-size: 0.7rem;" />
+                                        <RadzenCard class="mb-2" Style="padding: 0.75rem;">
+                                            <RadzenStack Gap="0.5rem">
+                                                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem" Wrap="FlexWrap.Wrap">
+                                                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                                                        <RadzenIcon Icon="description" Style="color: var(--rz-secondary);" />
+                                                        <RadzenText TextStyle="TextStyle.Body1" Style="font-weight: 500;">@route.RouteName</RadzenText>
+                                                        <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-tertiary); font-family: monospace;">@route.RoutePath</RadzenText>
+                                                    </RadzenStack>
+                                                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" Wrap="FlexWrap.Wrap">
+                                                        <RadzenButton Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Text="All" Click="@(() => { route.CanView=route.CanCreate=route.CanEdit=route.CanDelete=route.CanOverride=route.CanReprintPin=route.CanResetPin=true; StateHasChanged(); })" />
+                                                        <RadzenButton Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Text="None" Click="@(() => { route.CanView=route.CanCreate=route.CanEdit=route.CanDelete=route.CanOverride=route.CanReprintPin=route.CanResetPin=false; StateHasChanged(); })" />
+                                                    </RadzenStack>
+                                                </RadzenStack>
+                                                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" Wrap="FlexWrap.Wrap">
+                                                    <RadzenButton Size="ButtonSize.Small" Text="View" ButtonStyle="@(route.CanView ? ButtonStyle.Primary : ButtonStyle.Light)" Click="@(() => { route.CanView = !route.CanView; StateHasChanged(); })" />
+                                                    <RadzenButton Size="ButtonSize.Small" Text="Create" ButtonStyle="@(route.CanCreate ? ButtonStyle.Success : ButtonStyle.Light)" Click="@(() => { route.CanCreate = !route.CanCreate; StateHasChanged(); })" />
+                                                    <RadzenButton Size="ButtonSize.Small" Text="Edit" ButtonStyle="@(route.CanEdit ? ButtonStyle.Info : ButtonStyle.Light)" Click="@(() => { route.CanEdit = !route.CanEdit; StateHasChanged(); })" />
+                                                    <RadzenButton Size="ButtonSize.Small" Text="Delete" ButtonStyle="@(route.CanDelete ? ButtonStyle.Danger : ButtonStyle.Light)" Click="@(() => { route.CanDelete = !route.CanDelete; StateHasChanged(); })" />
+                                                    <RadzenButton Size="ButtonSize.Small" Text="Override" ButtonStyle="@(route.CanOverride ? ButtonStyle.Warning : ButtonStyle.Light)" Click="@(() => { route.CanOverride = !route.CanOverride; StateHasChanged(); })" />
+                                                    <RadzenButton Size="ButtonSize.Small" Text="Reprint PIN" ButtonStyle="@(route.CanReprintPin ? ButtonStyle.Secondary : ButtonStyle.Light)" Click="@(() => { route.CanReprintPin = !route.CanReprintPin; StateHasChanged(); })" />
+                                                    <RadzenButton Size="ButtonSize.Small" Text="Reset PIN" ButtonStyle="@(route.CanResetPin ? ButtonStyle.Warning : ButtonStyle.Light)" Click="@(() => { route.CanResetPin = !route.CanResetPin; StateHasChanged(); })" />
+                                                </RadzenStack>
+                                            </RadzenStack>
+                                        </RadzenCard>
                                     }
-                                    @if (route.CanEdit)
-                                    {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Info" Text="Edit" Style="font-size: 0.7rem;" />
-                                    }
-                                    @if (route.CanDelete)
-                                    {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Delete" Style="font-size: 0.7rem;" />
-                                    }
-                                    @if (route.CanOverride)
-                                    {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Override" Style="font-size: 0.7rem;" />
-                                    }
-                                    @if (route.CanReprintPin)
-                                    {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Light" Text="Reprint PIN" Style="font-size: 0.7rem;" />
-                                    }
-                                    @if (route.CanResetPin)
-                                    {
-                                        <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Reset PIN" Style="font-size: 0.7rem;" />
-                                    }
-                                    @if (!route.CanView && !route.CanCreate && !route.CanEdit && !route.CanDelete && !route.CanOverride && !route.CanReprintPin && !route.CanResetPin)
-                                    {
-                                        <RadzenText TextStyle="TextStyle.Caption" Style="color: var(--rz-text-tertiary);">
-                                            None
-                                        </RadzenText>
-                                    }
-                                </RadzenStack>
-                            </Template>
-                        </RadzenDataGridColumn>
-                    </Columns>
-                </RadzenDataGrid>
+                                }
+                            </div>
+                        </details>
+                    }
+                    @if (!GroupedPermissions.Any())
+                    {
+                        <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Shade="Shade.Lighter">
+                            No permitted routes found for this group.
+                        </RadzenAlert>
+                    }
+                </div>
 
                 <!-- Summary Card -->
                 <RadzenCard Style="background-color: var(--rz-base-100); border-left: 4px solid var(--rz-info);">

@@ -13,6 +13,14 @@ namespace JM.UI.Entities.Model.GroupActionPermission
         public string RouteName { get; set; } = string.Empty;
         public string? RoutePath { get; set; }
         public bool IsActive { get; set; }
+        public int? ParentRouteId { get; set; }
+        public string? ParentRouteName { get; set; }
+        public string? MenuTitle { get; set; }
+        public int SortOrder { get; set; }
+        public bool IsMenuItem { get; set; }
+        public string? MenuPath { get; set; }
+        public string? MenuRootName { get; set; }
+        public bool IsPermitted { get; set; }
         public bool HasViewPermission { get; set; }
         public bool HasCreatePermission { get; set; }
         public bool HasEditPermission { get; set; }
