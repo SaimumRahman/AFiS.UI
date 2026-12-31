@@ -14,7 +14,7 @@
                 <RadzenButton Text="+ New Stock Audit" Icon="add" ButtonStyle="ButtonStyle.Primary" Click="@(() => Screen = "setup")" />
             </div>
             <div class="mb-3">
-                <RadzenDropDown @bind-Value="StatusFilter" Data="@(new[]{"All","In progress","Approved","Rejected"})" Change="@(_ => LoadList())" Style="width:200px;" />
+                <RadzenDropDown @bind-Value="StatusFilter" Data="@(new[]{"All","In progress","Approved","Rejected","Cancelled"})" Change="@(_ => LoadList())" Style="width:200px;" />
             </div>
             @if (IsLoading) { <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" /> }
             else
@@ -53,6 +53,7 @@
                                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                             AllowClear="false"
                                             Disabled="@(!CanSelectAnyStore)"
+                                            Change="@(_ => LoadScopeHistory())"
                                             Style="width:100%;" />
                         </RadzenStack>
                     </RadzenColumn>
@@ -104,6 +105,25 @@
                     </RadzenColumn>
                 </RadzenRow>
             </RadzenCard>
+            @if (ScopeHistory.Any())
+            {
+                <div class="card mb-3">
+                    <h3 class="text-md font-bold mb-2">Previous audits for this scope (@ScopeHistory.Count)</h3>
+                    <RadzenDataGrid Data="ScopeHistory" TItem="SaAuditHeaderModel" AllowPaging="true" PageSize="10">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="AuditNo" Title="Audit No" />
+                            <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="StartedAt" Title="Started" FormatString="{0:dd-MMM-yyyy}" />
+                            <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="Status" Title="Status" />
+                            <RadzenDataGridColumn TItem="SaAuditHeaderModel" Property="VoucherNo" Title="Voucher" />
+                            <RadzenDataGridColumn TItem="SaAuditHeaderModel" Title="Action" Width="100px">
+                                <Template Context="a">
+                                    <RadzenButton Text="Open" Size="ButtonSize.Small" Click="@(() => OpenAudit(a.AuditId, a.Status == "counting"))" />
+                                </Template>
+                            </RadzenDataGridColumn>
+                        </Columns>
+                    </RadzenDataGrid>
+                </div>
+            }
             <div class="flex gap-2">
                 <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Light" Click="@(() => Screen = "list")" />
                 <RadzenButton Text="Start audit" ButtonStyle="ButtonStyle.Success" Click="@StartNew" />
@@ -181,7 +201,23 @@
         <div class="card">
             <h2 class="text-lg font-bold mb-2">Voucher & Log</h2>
             <p class="text-sm text-gray-600 mb-3">Status: @Detail.Header.Status | Voucher: @Detail.Header.VoucherNo</p>
-            <RadzenButton Text="Back to list" ButtonStyle="ButtonStyle.Light" Click="@BackToList" />
+            @if (Detail.Header.CancelledAt.HasValue)
+            {
+                <p class="text-sm text-red-600 mb-3">Cancelled at @Detail.Header.CancelledAt?.ToString("dd-MMM-yyyy HH:mm") — @Detail.Header.CancelReason</p>
+            }
+            <RadzenDataGrid Data="Logs" TItem="SaAuditLogModel" AllowPaging="true" PageSize="20" class="mb-3">
+                <Columns>
+                    <RadzenDataGridColumn TItem="SaAuditLogModel" Property="Time" Title="Time" FormatString="{0:dd-MMM-yyyy HH:mm}" />
+                    <RadzenDataGridColumn TItem="SaAuditLogModel" Property="UserName" Title="User" />
+                    <RadzenDataGridColumn TItem="SaAuditLogModel" Property="Role" Title="Role" />
+                    <RadzenDataGridColumn TItem="SaAuditLogModel" Property="Action" Title="Action" />
+                    <RadzenDataGridColumn TItem="SaAuditLogModel" Property="Detail" Title="Detail" />
+                </Columns>
+            </RadzenDataGrid>
+            <div class="flex gap-2">
+                <RadzenButton Text="Start new audit for this scope" ButtonStyle="ButtonStyle.Success" Click="@RestartForScope" />
+                <RadzenButton Text="Back to list" ButtonStyle="ButtonStyle.Light" Click="@BackToList" />
+            </div>
         </div>
     }
 </RadzenContent>

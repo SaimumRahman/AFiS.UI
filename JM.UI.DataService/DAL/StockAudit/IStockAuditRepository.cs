@@ -8,6 +8,7 @@ namespace JM.UI.DataService.DAL.StockAudit
     public interface IStockAuditRepository
     {
         Task<List<SaAuditHeaderModel>> GetListAsync(int? storeId, string? status);
+        Task<List<SaAuditHeaderModel>> GetHistoryAsync(int? storeId, int? groupId, int? productId, int? subProductId);
         Task<SaAuditDetailModel?> GetAsync(int auditId, bool blind);
         Task<int> StartAsync(int storeId, int? groupId, int? productId, int? subProductId);
         Task<bool> RecordCountAsync(int auditId, int itemId, decimal qty, string flag, decimal flagQty, string? note);

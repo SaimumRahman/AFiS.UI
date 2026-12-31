@@ -31,6 +31,8 @@ public partial class StockAuditComponent : PosComponentBase
     protected string Screen { get; set; } = "list";
     protected string StatusFilter { get; set; } = "All";
     protected List<SaAuditHeaderModel> Audits { get; set; } = new();
+    protected List<SaAuditHeaderModel> ScopeHistory { get; set; } = new();
+    protected List<SaAuditLogModel> Logs { get; set; } = new();
     protected SaAuditDetailModel? Detail { get; set; }
     protected bool IsBlind { get; set; } = true;
     protected int? SelectedStoreId { get; set; }
@@ -57,6 +59,7 @@ public partial class StockAuditComponent : PosComponentBase
         var groups = await GroupRepository.GetGroups();
         GroupOptions = groups.Select(g => new LookupOption { Id = g.Id, Name = g.Name ?? "" }).ToList();
         await LoadList();
+        await LoadScopeHistory();
     }
 
     protected async Task OnGroupChanged(object? value)
@@ -70,6 +73,7 @@ public partial class StockAuditComponent : PosComponentBase
             var subs = await SubGroupRepository.LoadSubGroupsByGroup(ScopeGroup.Value) ?? new List<SubGroupModelDTO>();
             ProductOptions = subs.Select(s => new LookupOption { Id = s.Id, Name = s.Name ?? "" }).ToList();
         }
+        await LoadScopeHistory();
     }
 
     protected async Task OnProductChanged(object? value)
@@ -81,6 +85,7 @@ public partial class StockAuditComponent : PosComponentBase
             var designs = await DesignRepository.LoadDesignsBySubGroup(ScopeProduct.Value) ?? new List<DesignModelDTO>();
             SubOptions = designs.Select(d => new LookupOption { Id = d.Id, Name = d.Name ?? "" }).ToList();
         }
+        await LoadScopeHistory();
     }
 
     protected async Task LoadList()
@@ -90,17 +95,23 @@ public partial class StockAuditComponent : PosComponentBase
         IsLoading = false;
     }
 
+    protected async Task LoadScopeHistory()
+    {
+        ScopeHistory = await Repo.GetHistoryAsync(SelectedStoreId, ScopeGroup, ScopeProduct, ScopeSub);
+    }
+
     protected async Task StartNew()
     {
         var id = await Repo.StartAsync(SelectedStoreId ?? 0, ScopeGroup, ScopeProduct, ScopeSub);
         if (id > 0) { await OpenAudit(id, true); }
-        else { notificationService.Notify(NotificationSeverity.Warning, "Cannot start audit", "An open audit already exists for this branch, or the request failed. Submit/close the existing audit first."); }
+        else { notificationService.Notify(NotificationSeverity.Warning, "Cannot start audit", "This scope (or a broader scope covering it) already has an open audit in this branch. Complete or cancel it first."); }
     }
 
     protected async Task OpenAudit(int id, bool blind)
     {
         IsBlind = blind;
         Detail = await Repo.GetAsync(id, blind);
+        Logs = await Repo.GetLogAsync(id);
         Screen = Detail?.Header.Status switch
         {
             "counting" => "count",
@@ -108,6 +119,17 @@ public partial class StockAuditComponent : PosComponentBase
             "with_director" => "dir",
             _ => "vch"
         };
+    }
+
+    protected void RestartForScope()
+    {
+        if (Detail == null) return;
+        SelectedStoreId = Detail.Header.StoreId;
+        ScopeGroup = Detail.Header.ScopeGroupId;
+        ScopeProduct = Detail.Header.ScopeProductId;
+        ScopeSub = Detail.Header.ScopeSubId;
+        Screen = "setup";
+        _ = LoadScopeHistory();
     }
 
     protected void BackToList() { Screen = "list"; Detail = null; _ = LoadList(); }

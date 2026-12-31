@@ -49,6 +49,18 @@ namespace JM.UI.DataService.DAL.StockAudit
             return await GetAsync<List<SaAuditHeaderModel>>(url) ?? new List<SaAuditHeaderModel>();
         }
 
+        public async Task<List<SaAuditHeaderModel>> GetHistoryAsync(int? storeId, int? groupId, int? productId, int? subProductId)
+        {
+            var url = "api/StockAudit/history";
+            var q = new List<string>();
+            if (storeId.HasValue) q.Add($"storeId={storeId.Value}");
+            if (groupId.HasValue) q.Add($"groupId={groupId.Value}");
+            if (productId.HasValue) q.Add($"productId={productId.Value}");
+            if (subProductId.HasValue) q.Add($"subProductId={subProductId.Value}");
+            if (q.Count > 0) url += "?" + string.Join("&", q);
+            return await GetAsync<List<SaAuditHeaderModel>>(url) ?? new List<SaAuditHeaderModel>();
+        }
+
         public async Task<SaAuditDetailModel?> GetAsync(int auditId, bool blind)
             => await GetAsync<SaAuditDetailModel>($"api/StockAudit/{auditId}?blind={blind}");
 

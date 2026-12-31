@@ -20,6 +20,9 @@ namespace JM.UI.Entities.Model.StockAudit
         public DateTime? SubmittedAt { get; set; }
         public DateTime? ClosedAt { get; set; }
         public string? VoucherNo { get; set; }
+    public DateTime? CancelledAt { get; set; }
+    public int? CancelledBy { get; set; }
+    public string? CancelReason { get; set; }
     }
 
     public class SaAuditLineModel
@@ -57,6 +60,7 @@ namespace JM.UI.Entities.Model.StockAudit
     {
         public int LogId { get; set; }
         public int UserId { get; set; }
+        public string UserName { get; set; } = "";
         public string Role { get; set; } = "";
         public string Action { get; set; } = "";
         public string? Detail { get; set; }
